@@ -607,9 +607,9 @@ def is_transient_rocketreach_error(message: str) -> bool:
     return any(marker in lowered for marker in transient_markers)
 
 
-def run_rocketreach_stage(record: dict, *, finalize_retryable_failures: bool = False) -> dict:
-    stdout_log = Path(record["rocketreach_stdout_log"])
-    stderr_log = Path(record["rocketreach_stderr_log"])
+def run_antigravity_stage(record: dict, *, finalize_retryable_failures: bool = False) -> dict:
+    stdout_log = Path(record.get("antigravity_stdout_log", record.get("rocketreach_stdout_log", "")))
+    stderr_log = Path(record.get("antigravity_stderr_log", record.get("rocketreach_stderr_log", "")))
     store_root = Path(record["run_dir"]).resolve().parent
     store = PipelineStore(store_root)
     try:

@@ -23,9 +23,7 @@ from ..core.sentry_config import build_pipeline_tags, capture_exception_with_con
 
 logger = logging.getLogger(__name__)
 
-_ROCKETREACH_MODULE = None
-
-_ROCKETREACH_AUTH_MARKERS = (
+_ANTIGRAVITY_AUTH_MARKERS = (
     "verify your email",
     "authentication failed",
     "unauthorized",
@@ -38,7 +36,7 @@ _ROCKETREACH_AUTH_MARKERS = (
     "access denied",
 )
 
-_ROCKETREACH_TRANSIENT_MARKERS = (
+_ANTIGRAVITY_TRANSIENT_MARKERS = (
     "rate limit",
     "temporarily unavailable",
     "timed out",
@@ -62,28 +60,14 @@ def _workspace_root() -> pathlib.Path:
     return pathlib.Path(__file__).resolve().parents[2]
 
 
-def load_rocketreach_module():
-    global _ROCKETREACH_MODULE
-    if _ROCKETREACH_MODULE is not None:
-        return _ROCKETREACH_MODULE
-    module_path = _workspace_root() / "rocket_reach - testing" / "rocketreach_bulk.py"
-    spec = importlib.util.spec_from_file_location("_local_rocketreach_bulk_pipeline", module_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load RocketReach module from {module_path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    _ROCKETREACH_MODULE = module
-    return module
-
-
-def _is_rocketreach_auth_error(message: str) -> bool:
+def _is_antigravity_auth_error(message: str) -> bool:
     lowered = (message or "").lower()
-    return any(marker in lowered for marker in _ROCKETREACH_AUTH_MARKERS)
+    return any(marker in lowered for marker in _ANTIGRAVITY_AUTH_MARKERS)
 
 
-def _is_rocketreach_transient_error(message: str) -> bool:
+def _is_antigravity_transient_error(message: str) -> bool:
     lowered = (message or "").lower()
-    return any(marker in lowered for marker in _ROCKETREACH_TRANSIENT_MARKERS)
+    return any(marker in lowered for marker in _ANTIGRAVITY_TRANSIENT_MARKERS)
 
 
 def _raise_for_http_error(provider: str, response: requests.Response, payload: Any) -> None:
@@ -129,7 +113,7 @@ def _capture_provider_exception(
     capture_exception_with_context(
         error,
         message="provider request failed",
-        tags=build_pipeline_tags(provider=provider, stage="rocketreach"),
+        tags=build_pipeline_tags(provider=provider, stage="antigravity"),
         extras=payload,
     )
 
@@ -141,97 +125,107 @@ class ProviderClient:
         raise NotImplementedError
 
 
-class RocketReachClient(ProviderClient):
-    provider_name = "rocketreach"
+class AntigravityClient(ProviderClient):
+    provider_name = "antigravity"
 
-    def __init__(self) -> None:
-        rr = load_rocketreach_module()
-        self._rr = rr
-        self._headers = rr.build_rocketreach_headers(rr.ENV_PATH)
+    def __init__(self, api_key: str, base_url: str | None = None, timeout_seconds: int = 30) -> None:
+        self.api_key = api_key.strip()
+        self.base_url = (base_url or "https://api.antigravity.io/v1").rstrip("/")
+        self.timeout_seconds = max(1, int(timeout_seconds))
+        self.session = requests.Session()
 
     @property
     def is_usable(self) -> bool:
-        return True
+        return bool(self.api_key)
 
     def lookup(self, contact: EnrichmentContact, limiter: ProviderRateLimiter) -> ProviderLookupResult:
+        if not self.api_key:
+            raise MissingProfileDataError("Antigravity API key is not configured.", provider=self.provider_name)
         if not contact.hr_profile_link and not (contact.hr_name and contact.company_name):
             raise MissingProfileDataError(
-                "RocketReach lookup requires recruiter LinkedIn URL or recruiter name plus company name.",
+                "Antigravity lookup requires recruiter LinkedIn URL or recruiter name plus company name.",
                 provider=self.provider_name,
             )
-        row = {
-            "Date": contact.date,
-            "Company Name": contact.company_name,
-            "Position": contact.position,
-            "Job Link": contact.job_link,
-            "Submitted": contact.submitted,
-            "HR Name": contact.hr_name,
-            "HR Position": contact.hr_position,
-            "HR Profile Link": contact.hr_profile_link,
+        
+        payload = {
+            "linkedin_url": contact.hr_profile_link,
+            "name": contact.hr_name,
+            "company": contact.company_name,
+            "domain": contact.company_domain
         }
+
         try:
-            result = self._rr.lookup_then_search(contact.hr_profile_link, self._headers, row=row)
+            response = self.session.post(
+                f"{self.base_url}/enrich",
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json=payload,
+                timeout=self.timeout_seconds,
+            )
         except requests.Timeout as error:
             _capture_provider_exception(self.provider_name, error, contact=contact)
-            raise RetryableProviderError(f"RocketReach timeout: {error}", provider=self.provider_name) from error
+            raise RetryableProviderError(f"Antigravity timeout: {error}", provider=self.provider_name) from error
         except requests.ConnectionError as error:
             _capture_provider_exception(self.provider_name, error, contact=contact)
-            raise RetryableProviderError(f"RocketReach connection error: {error}", provider=self.provider_name) from error
+            raise RetryableProviderError(f"Antigravity connection error: {error}", provider=self.provider_name) from error
         except requests.RequestException as error:
             _capture_provider_exception(self.provider_name, error, contact=contact)
-            raise RetryableProviderError(f"RocketReach request error: {error}", provider=self.provider_name) from error
-        except Exception as error:
-            _capture_provider_exception(self.provider_name, error, contact=contact)
-            message = str(error).strip() or "RocketReach lookup failed."
-            if _is_rocketreach_auth_error(message):
+            raise RetryableProviderError(f"Antigravity request error: {error}", provider=self.provider_name) from error
+        
+        try:
+            body = response.json()
+        except ValueError:
+            body = {"message": response.text}
+            
+        if not response.ok:
+            message = str(body.get("message") or body.get("error") or response.text).strip()
+            if _is_antigravity_auth_error(message):
                 raise NonRetryableProviderError(
-                    f"RocketReach authentication failed: {message}",
+                    f"Antigravity authentication failed: {message}",
                     provider=self.provider_name,
-                ) from error
-            if _is_rocketreach_transient_error(message):
+                )
+            if _is_antigravity_transient_error(message):
                 raise RetryableProviderError(
-                    f"RocketReach temporary failure: {message}",
+                    f"Antigravity temporary failure: {message}",
                     provider=self.provider_name,
-                ) from error
-            raise NonRetryableProviderError(
-                f"RocketReach lookup failed: {message}",
-                provider=self.provider_name,
-            ) from error
-        body = dict(result.get("body") or {})
-        clean_row = self._rr.clean_output_row(row, body)
-        status = clean_row.get("RocketReach Status", "")
-        if status == "matched":
+                )
+            _raise_for_http_error(self.provider_name, response, body)
+
+        data = body.get("data") or body
+        email = str(data.get("email") or "").strip()
+        status = str(data.get("status") or ("matched" if email else "no_match")).strip()
+        
+        if status == "matched" and email:
             return ProviderLookupResult(
                 provider=self.provider_name,
                 status=status,
-                email=str(clean_row.get("HR Email") or ""),
-                secondary_email=str(clean_row.get("HR Secondary Email") or ""),
-                email_preview=str(clean_row.get("HR Email Preview") or ""),
-                contact=str(clean_row.get("HR Contact") or ""),
-                contact_preview=str(clean_row.get("HR Contact Preview") or ""),
-                normalized_profile_link=str(clean_row.get("HR Profile Link") or ""),
-                resolved_name=str(clean_row.get("HR Name") or ""),
-                resolved_position=str(clean_row.get("HR Position") or ""),
+                email=email,
+                secondary_email=str(data.get("secondary_email") or ""),
+                email_preview=str(data.get("email_preview") or ""),
+                contact=str(data.get("contact_number") or ""),
+                contact_preview=str(data.get("contact_preview") or ""),
+                normalized_profile_link=str(data.get("linkedin_url") or contact.hr_profile_link or ""),
+                resolved_name=str(data.get("name") or contact.hr_name or ""),
+                resolved_position=str(data.get("position") or contact.hr_position or ""),
                 raw_payload=body,
             )
         if status == "preview_match":
             return ProviderLookupResult(
                 provider=self.provider_name,
                 status=status,
-                email_preview=str(clean_row.get("HR Email Preview") or ""),
-                contact_preview=str(clean_row.get("HR Contact Preview") or ""),
-                normalized_profile_link=str(clean_row.get("HR Profile Link") or ""),
-                resolved_name=str(clean_row.get("HR Name") or ""),
-                resolved_position=str(clean_row.get("HR Position") or ""),
+                email_preview=str(data.get("email_preview") or ""),
+                contact_preview=str(data.get("contact_preview") or ""),
+                normalized_profile_link=str(data.get("linkedin_url") or contact.hr_profile_link or ""),
+                resolved_name=str(data.get("name") or contact.hr_name or ""),
+                resolved_position=str(data.get("position") or contact.hr_position or ""),
                 raw_payload=body,
             )
         if status == "lookup_quota_reached":
-            raise QuotaExceededError("RocketReach quota or rate limit blocked lookup.", provider=self.provider_name)
+            raise QuotaExceededError("Antigravity quota or rate limit blocked lookup.", provider=self.provider_name)
         if status in {"missing_hr_link", "invalid_hr_link"}:
-            raise MissingProfileDataError(f"RocketReach could not use recruiter profile input: {status}.", provider=self.provider_name)
+            raise MissingProfileDataError(f"Antigravity could not use recruiter profile input: {status}.", provider=self.provider_name)
         if status in {"profile_only", "no_match"}:
-            raise NoEmailFoundError(f"RocketReach returned {status}.", provider=self.provider_name)
-        raise NonRetryableProviderError(f"RocketReach returned unsupported status {status!r}.", provider=self.provider_name)
+            raise NoEmailFoundError(f"Antigravity returned {status}.", provider=self.provider_name)
+        raise NonRetryableProviderError(f"Antigravity returned unsupported status {status!r}.", provider=self.provider_name)
 
 
 class HunterClient(ProviderClient):

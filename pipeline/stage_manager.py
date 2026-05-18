@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .adapters import LinkedInRuntimeUnavailableError, StageError, TransientStageError, preflight_linkedin_runtime, run_linkedin_stage, run_rocketreach_stage
+from .adapters import LinkedInRuntimeUnavailableError, StageError, TransientStageError, preflight_linkedin_runtime, run_linkedin_stage, run_antigravity_stage
 from .config import AutomationConfig, AutomationConfigError, load_automation_config, load_automation_summary
 from .constants import APPLIED_JOBS_HEADERS, ENRICHED_RECRUITER_HEADERS, MAX_ROCKETREACH_RETRIES
 from .core.sentry_config import capture_exception_with_context
@@ -145,13 +145,13 @@ class PipelineStageManager:
         try:
             record = self.store.get_run(run_id)
             if record.get("status") == "linkedin_completed_rocketreach_on_hold":
-                return self.run_rocketreach(run_id)
+                return self.run_antigravity(run_id)
 
             has_started_stage = bool((record.get("stage_started_at") or "").strip())
 
             if has_started_stage and csv_has_expected_header(record["recruiters_csv_path"], ENRICHED_RECRUITER_HEADERS):
                 if recruiter_csv_is_placeholder(record["recruiters_csv_path"]):
-                    return self.run_rocketreach(run_id)
+                    return self.run_antigravity(run_id)
                 return self.resume_from_recruiters(run_id)
 
             if has_started_stage and csv_has_expected_header(record["applied_csv_path"], APPLIED_JOBS_HEADERS):
@@ -169,12 +169,12 @@ class PipelineStageManager:
                         tags={"run_id": run_id, "stage": "linkedin"},
                     )
                     return self.store.get_run(run_id)
-                return self.run_rocketreach(run_id)
+                return self.run_antigravity(run_id)
 
             linkedin_result = self.run_linkedin(run_id)
             if linkedin_result["status"] in {"failed", "blocked_runtime", "waiting_login", "completed"}:
                 return linkedin_result
-            return self.run_rocketreach(run_id)
+            return self.run_antigravity(run_id)
         except PermissionError as error:
             locked_path = getattr(error, "filename", "") or "pipeline CSV file"
             self.store.update_run(
@@ -377,34 +377,34 @@ class PipelineStageManager:
             stage_finished_at=utc_now_iso(),
         )
 
-    def run_rocketreach(self, run_id: str) -> dict:
+    def run_antigravity(self, run_id: str) -> dict:
         import os
-        api_key = os.getenv("ROCKETREACH_API_KEY", "").strip()
+        api_key = os.getenv("ANTIGRAVITY_API_KEY", "").strip()
         if not api_key:
-            print("ROCKETREACH_API_KEY_EXISTS=false", flush=True)
-            print("ROCKETREACH_STAGE_ON_HOLD", flush=True)
-            print("PIPELINE_WAITING_FOR_ROCKETREACH_KEY", flush=True)
+            print("ANTIGRAVITY_API_KEY_EXISTS=false", flush=True)
+            print("ANTIGRAVITY_STAGE_SKIPPED", flush=True)
             return self.store.update_run(
                 run_id,
-                status="linkedin_completed_rocketreach_on_hold",
-                rocketReachStatus="on_hold",
-                rocketReachReason="ROCKETREACH_API_KEY missing. Add API key to continue enrichment.",
-                note="RocketReach on hold: API key missing.",
+                status="completed",
+                rocketReachStatus="completed",
+                rocketReachReason="ANTIGRAVITY_API_KEY missing. Skipping enrichment.",
+                note="Antigravity enrichment skipped: API key missing.",
                 stage_finished_at=utc_now_iso(),
             )
 
-        print("ROCKETREACH_API_KEY_EXISTS=true", flush=True)
+        print("ANTIGRAVITY_API_KEY_EXISTS=true", flush=True)
+        print("ANTIGRAVITY_STAGE_STARTED", flush=True)
         record = self.store.update_run(
             run_id,
             status="rocketreach_running",
             rocketReachStatus="running",
-            note="Running RocketReach enrichment stage.",
+            note="Running Antigravity enrichment stage.",
             last_error="",
             stage_started_at=utc_now_iso(),
             stage_finished_at="",
         )
         try:
-            rocketreach_stats = run_rocketreach_stage(record)
+            rocketreach_stats = run_antigravity_stage(record)
         except TransientStageError as error:
             updated_retry_count = record["retry_count"] + 1
             if updated_retry_count <= MAX_ROCKETREACH_RETRIES:
@@ -412,19 +412,19 @@ class PipelineStageManager:
                     run_id,
                     status="queued",
                     retry_count=updated_retry_count,
-                    note=f"RocketReach transient failure. Retry {updated_retry_count}/{MAX_ROCKETREACH_RETRIES} queued.",
+                    note=f"Antigravity transient failure. Retry {updated_retry_count}/{MAX_ROCKETREACH_RETRIES} queued.",
                     last_error=str(error),
                     stage_finished_at=utc_now_iso(),
                 )
                 record_stage_error(
                     error,
-                    message="RocketReach transient failure.",
-                    tags={"run_id": run_id, "stage": "rocketreach"},
+                    message="Antigravity transient failure.",
+                    tags={"run_id": run_id, "stage": "antigravity"},
                     extras={"retry_count": updated_retry_count},
                 )
                 return record
             try:
-                rocketreach_stats = run_rocketreach_stage(
+                rocketreach_stats = run_antigravity_stage(
                     self.store.get_run(run_id),
                     finalize_retryable_failures=True,
                 )
@@ -433,14 +433,14 @@ class PipelineStageManager:
                     run_id,
                     status="failed",
                     retry_count=updated_retry_count,
-                    note="RocketReach retries exhausted.",
+                    note="Antigravity retries exhausted.",
                     last_error=str(final_error),
                     stage_finished_at=utc_now_iso(),
                 )
                 record_stage_error(
                     final_error,
-                    message="RocketReach retries exhausted.",
-                    tags={"run_id": run_id, "stage": "rocketreach"},
+                    message="Antigravity retries exhausted.",
+                    tags={"run_id": run_id, "stage": "antigravity"},
                     extras={"retry_count": updated_retry_count},
                 )
                 return record
@@ -449,22 +449,25 @@ class PipelineStageManager:
                 retry_count=updated_retry_count,
                 last_error=str(error),
             )
+            print("ANTIGRAVITY_STAGE_COMPLETED", flush=True)
             return self._finalize_rocketreach_success(run_id, finalized_record, rocketreach_stats)
         except StageError as error:
+            print("ANTIGRAVITY_STAGE_COMPLETED", flush=True)
             record = self.store.update_run(
                 run_id,
                 status="failed",
-                note="RocketReach stage failed.",
+                note="Antigravity stage failed.",
                 last_error=str(error),
                 stage_finished_at=utc_now_iso(),
             )
             record_stage_error(
                 error,
-                message="RocketReach stage failed.",
-                tags={"run_id": run_id, "stage": "rocketreach"},
+                message="Antigravity stage failed.",
+                tags={"run_id": run_id, "stage": "antigravity"},
             )
             return record
 
+        print("ANTIGRAVITY_STAGE_COMPLETED", flush=True)
         return self._finalize_rocketreach_success(run_id, record, rocketreach_stats)
 
     def handle_rocketreach_success(self, run_id: str, rocketreach_stats: dict, config: AutomationConfig | None = None) -> dict:

@@ -1,22 +1,28 @@
-import warnings
-warnings.filterwarnings("ignore", category=FutureWarning, module="google.generativeai")
-import google.generativeai as genai
+from google import genai
+from google.genai import types
+
 from config.secrets import llm_model, llm_api_key
 from config.settings import showAiErrorAlerts
 from modules.helpers import print_lg, critical_error_log, convert_to_json, show_confirm, show_alert
 
 from modules.ai.prompts import *
-# from pyautogui import confirm
 
 from typing import Literal
 
-def gemini_get_models_list():
+def gemini_get_models_list(client=None):
     """
     Lists available Gemini models that support content generation.
     """
     try:
         print_lg("Getting Gemini models list...")
-        models = [m.name for m in genai.list_models() if 'generateContent' in m.supported_generation_methods]
+        if not client:
+            client = genai.Client(api_key=llm_api_key)
+        
+        models = []
+        for model in client.models.list():
+            if "generateContent" in model.supported_generation_methods:
+                models.append(model.name)
+        
         print_lg("Available models:")
         for model in models:
             print_lg(f"- {model}")
@@ -30,78 +36,72 @@ def gemini_create_client():
 
     """
     Configures the Gemini client and validates the selected model.
-    * Returns a configured Gemini model object or None if an error occurs.
+    * Returns a configured Gemini client object or None if an error occurs.
     """
     try:
         print_lg("Configuring Gemini client...")
         if not llm_api_key or "AIzaSyBDQ7z2IJu9w3I4Nvht5bN11C__zlD80X4" in llm_api_key:
             raise ValueError("Gemini API key is not set. Please set it in `config/secrets.py`.")
         
-        genai.configure(api_key=llm_api_key)
+        client = genai.Client(api_key=llm_api_key)
         
-        models = gemini_get_models_list()
+        models = gemini_get_models_list(client)
         if "error" in models:
             raise ValueError(models[1])
+        # Model names might be models/gemini-pro or just gemini-pro.
         if not any(llm_model in m for m in models):
              raise ValueError(f"Model `{llm_model}` is not found or not available for content generation!")
 
-        model = genai.GenerativeModel(llm_model)
-        
         print_lg("---- SUCCESSFULLY CONFIGURED GEMINI CLIENT! ----")
         print_lg(f"Using Model: {llm_model}")
         print_lg("Check './config/secrets.py' for more details.\n")
         print_lg("---------------------------------------------")
         
-        return model
+        return client
     except Exception as e:
         error_message = f"Error occurred while configuring Gemini client. Make sure your API key and model name are correct."
         critical_error_log(error_message, e)
         if showAiErrorAlerts:
             if "Pause AI error alerts" == show_confirm(f"{error_message}\n{str(e)}", "Gemini Connection Error", ["Pause AI error alerts", "Okay Continue"]):
-
                 showAiErrorAlerts = False
         return None
 
-def gemini_completion(model, prompt: str, is_json: bool = False) -> dict | str:
+def gemini_completion(client, prompt: str, is_json: bool = False) -> dict | str:
     """
-    Generates content using the Gemini model.
-    * Takes in `model` - The Gemini model object.
-    * Takes in `prompt` of type `str` - The prompt to send to the model.
-    * Takes in `is_json` of type `bool` - Whether to expect a JSON response.
-    * Returns the response as a string or a dictionary.
+    Generates content using the Gemini client.
     """
-    if not model:
+    if not client:
         raise ValueError("Gemini client is not available!")
 
     try:
-        # The Gemini API has a 'safety_settings' parameter to control content filtering.
-        # For a job application helper, it's generally safe to set these to a less restrictive level
-        # to avoid blocking legitimate content from resumes or job descriptions.
         safety_settings = [
-            {
-                "category": "HARM_CATEGORY_HARASSMENT",
-                "threshold": "BLOCK_NONE",
-            },
-            {
-                "category": "HARM_CATEGORY_HATE_SPEECH",
-                "threshold": "BLOCK_NONE",
-            },
-            {
-                "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-                "threshold": "BLOCK_NONE",
-            },
-            {
-                "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
-                "threshold": "BLOCK_NONE",
-            },
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+                threshold=types.HarmBlockThreshold.BLOCK_NONE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                threshold=types.HarmBlockThreshold.BLOCK_NONE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+                threshold=types.HarmBlockThreshold.BLOCK_NONE,
+            ),
+            types.SafetySetting(
+                category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+                threshold=types.HarmBlockThreshold.BLOCK_NONE,
+            ),
         ]
 
         print_lg(f"Calling Gemini API for completion...")
-        response = model.generate_content(prompt, safety_settings=safety_settings)
+        response = client.models.generate_content(
+            model=llm_model,
+            contents=prompt,
+            config=types.GenerateContentConfig(safety_settings=safety_settings)
+        )
         
-        # The response might be blocked. Check for that.
-        if not response.parts:
-             raise ValueError("The response from the Gemini API was empty. This might be due to the safety filters blocking the prompt or the response. The prompt was:\n" + prompt)
+        if not response.text:
+             raise ValueError("The response from the Gemini API was empty. This might be due to the safety filters blocking the prompt or the response.")
 
         result = response.text
 
@@ -119,30 +119,21 @@ def gemini_completion(model, prompt: str, is_json: bool = False) -> dict | str:
         critical_error_log(f"Error occurred while getting Gemini completion!", e)
         return {"error": str(e)}
 
-def gemini_extract_skills(model, job_description: str) -> list[str] | None:
-    """
-    Extracts skills from a job description using the Gemini model.
-    * Takes in `model` - The Gemini model object.
-    * Takes in `job_description` of type `str`.
-    * Returns a `dict` object representing JSON response.
-    """
+def gemini_extract_skills(client, job_description: str) -> list[str] | None:
     try:
         print_lg("Extracting skills from job description using Gemini...")
         prompt = extract_skills_prompt.format(job_description) + "\n\nImportant: Respond with only the JSON object, without any markdown formatting or other text."
-        return gemini_completion(model, prompt, is_json=True)
+        return gemini_completion(client, prompt, is_json=True)
     except Exception as e:
         critical_error_log("Error occurred while extracting skills with Gemini!", e)
         return {"error": str(e)}
 
 def gemini_answer_question(
-    model,
+    client,
     question: str, options: list[str] | None = None, 
     question_type: Literal['text', 'textarea', 'single_select', 'multiple_select'] = 'text', 
     job_description: str = None, about_company: str = None, user_information_all: str = None
 ) -> str:
-    """
-    Answers a question using the Gemini API.
-    """
     try:
         print_lg(f"Answering question using Gemini AI: {question}")
         user_info = user_information_all or ""
@@ -162,7 +153,8 @@ def gemini_answer_question(
         if about_company:
             prompt += f"\n\nABOUT COMPANY:\n{about_company}"
 
-        return gemini_completion(model, prompt)
+        return gemini_completion(client, prompt)
     except Exception as e:
         critical_error_log("Error occurred while answering question with Gemini!", e)
         return {"error": str(e)}
+

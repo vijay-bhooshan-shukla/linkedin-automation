@@ -1,9 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import time
 from pathlib import Path
 
-from .adapters import preflight_linkedin_runtime, run_linkedin_stage, run_rocketreach_stage
+from .adapters import preflight_linkedin_runtime, run_linkedin_stage, run_antigravity_stage
 from .constants import DEFAULT_POLL_INTERVAL_SECONDS
 from . import stage_manager as stage_manager_module
 from .stage_manager import PipelineStageManager
@@ -146,4 +146,4 @@ class PipelineWorker:
         # Keep worker-level monkeypatches effective for existing tests and callers.
         stage_manager_module.preflight_linkedin_runtime = preflight_linkedin_runtime
         stage_manager_module.run_linkedin_stage = run_linkedin_stage
-        stage_manager_module.run_rocketreach_stage = run_rocketreach_stage
+        stage_manager_module.run_antigravity_stage = run_antigravity_stage

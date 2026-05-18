@@ -76,12 +76,12 @@ def _build_provider_clients(config_path: str | None) -> list:
     env_values.update({
         key: value
         for key, value in os.environ.items()
-        if key.startswith("ROCKETREACH_") or key.startswith("HUNTER_") or key.startswith("APOLLO_")
+        if key.startswith("ANTIGRAVITY_") or key.startswith("HUNTER_") or key.startswith("APOLLO_")
     })
-    rocketreach_api_key = os.getenv("ROCKETREACH_API_KEY", "").strip()
+    antigravity_api_key = os.getenv("ANTIGRAVITY_API_KEY", "").strip()
     apollo_api_key = os.getenv("APOLLO_API_KEY", "").strip()
     hunter_api_key = os.getenv("HUNTER_API_KEY", "").strip()
-    rr = RocketReachClient()
+    ag = AntigravityClient(api_key=antigravity_api_key)
     try:
         apollo = ApolloClient(
             api_key=apollo_api_key,
@@ -103,7 +103,7 @@ def _build_provider_clients(config_path: str | None) -> list:
         base_url=str(env_values.get("HUNTER_BASE_URL") or "https://api.hunter.io/v2"),
         timeout_seconds=runtime_values.linkedin_idle_timeout_seconds if runtime_values.linkedin_idle_timeout_seconds else 30,
     )
-    providers = [rr, apollo, hunter]
+    providers = [ag, apollo, hunter]
     _structured_log(
         "provider_env_bootstrap",
         config_path=config_path or "",
@@ -111,7 +111,7 @@ def _build_provider_clients(config_path: str | None) -> list:
         stale_apollo_snapshot=bool(env_bootstrap.get("stale_apollo_snapshot")),
         apollo_key_present=bool(apollo_api_key),
         hunter_key_present=bool(hunter_api_key),
-        rocketreach_key_present=bool(rocketreach_api_key),
+        antigravity_key_present=bool(antigravity_api_key),
     )
     _structured_log(
         "provider_chain_initialized",
@@ -157,8 +157,7 @@ def _update_cache_from_result(store: PipelineStore, run_id: str, contact: Enrich
 
 
 def _result_to_row(base_row: dict[str, str], result: ProviderLookupResult, attempts: int) -> dict[str, str]:
-    rr = load_rocketreach_module()
-    row = rr.clean_output_row(base_row, {})
+    row = dict(base_row)
     row["HR Name"] = result.resolved_name or row.get("HR Name") or ""
     row["HR Position"] = result.resolved_position or row.get("HR Position") or ""
     row["HR Profile Link"] = result.normalized_profile_link or row.get("HR Profile Link") or ""
@@ -522,11 +521,10 @@ def enrich_contacts(
                     "Recruiter lookup could not continue because no fallback provider credentials are configured."
                 )
 
-    rr = load_rocketreach_module()
-    written_path, output_note = rr.write_output_csv(record["recruiters_csv_path"], output.getvalue())
+    written_path = Path(record["recruiters_csv_path"])
+    written_path.parent.mkdir(parents=True, exist_ok=True)
+    written_path.write_text(output.getvalue(), encoding="utf-8-sig")
     stats["recruiters_csv_path"] = str(written_path)
-    if output_note:
-        stats["output_note"] = output_note
     if not stats["final_status"]:
         stats["final_status"] = "completed"
         if int(stats.get("sendable_rows", 0) or 0) == 0:
