@@ -704,3 +704,6 @@ def run_antigravity_stage(record: dict, *, finalize_retryable_failures: bool = F
     stats["applied_csv_path"] = record["applied_csv_path"]
     stats["recruiters_csv_path"] = actual_recruiters_csv_path
     return stats
+
+
+run_rocketreach_stage = run_antigravity_stage

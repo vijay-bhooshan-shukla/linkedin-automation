@@ -22,7 +22,7 @@ from .errors import (
     RetryableProviderError,
 )
 from .models import EnrichmentContact, ProviderAttemptLog, ProviderLookupResult
-from .providers import ApolloClient, HunterClient, RocketReachClient, load_rocketreach_module
+from .providers import ApolloClient, HunterClient, AntigravityClient
 from .rate_limit import ProviderRateLimiter
 
 

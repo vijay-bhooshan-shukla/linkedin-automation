@@ -2996,9 +2996,11 @@ def main() -> dict[str, str | int | bool]:
             session_end_reason = error_message
         else:
             pipeline_failed = True
-            session_end_reason = "Stopped because of an unexpected error."
+            session_end_reason = f"Stopped because of an unexpected error: {error_message}"
         critical_error_log("In Applier Main", e)
         show_alert(e,alert_title)
+        if pipeline_mode:
+            raise e
     finally:
         summary = "Total runs: {}\nJobs Applied: {}\nExternal job links collected: {}\nTotal processed outcomes: {}\nFailed jobs: {}\nIrrelevant jobs skipped: {}\n".format(total_runs,easy_applied_count,external_jobs_count,easy_applied_count + external_jobs_count,failed_count,skip_count)
         print_lg(summary)

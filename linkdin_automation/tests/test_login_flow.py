@@ -23,18 +23,19 @@ def _install_ai_stubs() -> None:
     fake_openai_types_chat.ChatCompletionChunk = object
 
     fake_google = types.ModuleType("google")
-    fake_google_generativeai = types.ModuleType("google.generativeai")
-    fake_google_generativeai.configure = lambda **kwargs: None
-    fake_google_generativeai.list_models = lambda: []
-    fake_google_generativeai.GenerativeModel = object
-    fake_google.generativeai = fake_google_generativeai
+    fake_google_genai = types.ModuleType("google.genai")
+    fake_google_genai_types = types.ModuleType("google.genai.types")
+    fake_google_genai.Client = object
+    fake_google_genai.types = fake_google_genai_types
+    fake_google.genai = fake_google_genai
 
     sys.modules["openai"] = fake_openai
     sys.modules["openai.types"] = fake_openai_types
     sys.modules["openai.types.model"] = fake_openai_types_model
     sys.modules["openai.types.chat"] = fake_openai_types_chat
     sys.modules["google"] = fake_google
-    sys.modules["google.generativeai"] = fake_google_generativeai
+    sys.modules["google.genai"] = fake_google_genai
+    sys.modules["google.genai.types"] = fake_google_genai_types
 
 
 class LinkedInLoginFlowTests(unittest.TestCase):

@@ -377,6 +377,9 @@ class PipelineStageManager:
             stage_finished_at=utc_now_iso(),
         )
 
+    def run_rocketreach(self, run_id: str) -> dict:
+        return self.run_antigravity(run_id)
+
     def run_antigravity(self, run_id: str) -> dict:
         import os
         api_key = os.getenv("ANTIGRAVITY_API_KEY", "").strip()
