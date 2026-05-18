@@ -228,6 +228,7 @@ export interface WorkflowRunSummary {
     jobCardsCount?: string | number;
     jobDetailsCount?: string | number;
     easyApplyCount?: string | number;
+    appliedCount?: string | number;
     lastScreenshot?: string;
     latestLog?: string;
     latestError?: string;

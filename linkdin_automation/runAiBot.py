@@ -1775,16 +1775,16 @@ def screenshot(driver: WebDriver, job_id: str, failedAt: str) -> str:
 
 
 APPLIED_JOBS_FIELDNAMES = [
-    'applied_at',
-    'company',
-    'job_title',
-    'job_url',
-    'status',
-    'reason',
-    'screenshot',
+    'Date',
+    'Company Name',
+    'Position',
+    'Job Link',
+    'Submitted',
     'HR Name',
     'HR Position',
     'HR Profile Link',
+    'Reason',
+    'Screenshot',
 ]
 
 RECRUITER_FIELDNAMES = [
@@ -2405,16 +2405,16 @@ def submitted_jobs(job_id: str, title: str, company: str, work_location: str, wo
             rows_missing_hr_profile += 1
 
         saved = upsert_applied_job_row({
-            'applied_at': get_logged_at_value(date_applied),
-            'company': clean_csv_text(company),
-            'job_title': clean_csv_text(title),
-            'job_url': clean_csv_text(job_link),
-            'status': 'Applied',
-            'reason': '',
-            'screenshot': clean_csv_text(screenshot_name),
+            'Date': get_logged_at_value(date_applied),
+            'Company Name': clean_csv_text(company),
+            'Position': clean_csv_text(title),
+            'Job Link': clean_csv_text(job_link),
+            'Submitted': 'Applied',
             'HR Name': clean_csv_text(hr_name),
             'HR Position': clean_csv_text(hr_position),
             'HR Profile Link': clean_hr_link,
+            'Reason': '',
+            'Screenshot': clean_csv_text(globals().get('screenshot_name', '')),
         })
         if not saved:
             return False

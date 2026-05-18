@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Terminal, RefreshCcw, Maximize2, Minimize2 } from 'lucide-react';
+import { Terminal, Maximize2, Minimize2 } from 'lucide-react';
 
 interface LiveLogsProps {
   runId: string | null;

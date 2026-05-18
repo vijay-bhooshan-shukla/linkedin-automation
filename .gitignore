@@ -14,6 +14,8 @@ build/
 .tmp-tests/
 .test-artifacts/
 logs/
+!sendemailwith-code/email-automation-nodejs/src/app/api/pipeline/logs/
+!sendemailwith-code/email-automation-nodejs/src/app/api/pipeline/logs/route.ts
 output.txt
 .git/
 # Ignore nested git directories if we want to commit everything to one repo

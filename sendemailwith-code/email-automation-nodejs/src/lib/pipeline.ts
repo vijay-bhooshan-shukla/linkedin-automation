@@ -43,6 +43,7 @@ type PipelineManifest = {
     failed?: number;
   };
   automation?: WorkflowAutomationSummary;
+  appliedRows?: number;
   paths: {
     run_dir: string;
     applied_csv?: string;
@@ -63,6 +64,7 @@ type PipelineManifest = {
     job_cards_count?: string | number;
     job_details_count?: string | number;
     easy_apply_count?: string | number;
+    applied_count?: string | number;
     last_screenshot?: string;
     latestLog?: string;
     latestError?: string;
@@ -73,6 +75,8 @@ type PipelineManifest = {
     send_report_exists?: boolean;
   };
 };
+
+type LiveStatusUpdate = NonNullable<PipelineManifest['live_status']>;
 
 const LIB_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = path.resolve(LIB_ROOT, '..', '..');
@@ -425,7 +429,7 @@ function buildCounts(
 ): WorkflowCounts {
   const sendableRows = recruiterRows.filter((row) => Boolean(firstUsableEmail(row['HR Email'], row['HR Secondary Email']))).length;
   return {
-    appliedRows: appliedRows.length || manifest.automation?.jobs_applied || 0,
+    appliedRows: appliedRows.length || toInt(manifest.appliedRows) || toInt(manifest.automation?.jobs_applied) || toInt(manifest.live_status?.applied_count),
     recruiterRows: recruiterRows.length,
     sendableRows,
     dedupedSendableRows: contacts.length,
@@ -481,6 +485,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
   const note = cleanString(manifest.note);
   const error = summarizeLastError(manifest.last_error);
   const linkedinMode = manifest.automation?.linkedin?.mode || 'saved_session';
+  const linkedinActiveStatuses = ['starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running'];
 
   const linkedinDetail = counts.appliedRows > 0
     ? `${counts.appliedRows} applied row(s) captured.`
@@ -514,7 +519,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
         status === 'blocked_runtime' ? 'blocked'
           : status === 'waiting_login' ? 'waiting'
           : status === 'failed' && counts.appliedRows === 0 ? 'failed'
-            : ['starting', 'linkedin_running'].includes(status) ? 'running'
+            : linkedinActiveStatuses.includes(status) ? 'running'
               : counts.appliedRows > 0 || ['rocketreach_running', 'email_running', 'waiting_review', 'sending', 'completed', 'manual_review'].includes(status) ? 'completed'
                 : ['queued', 'starting'].includes(status) ? 'queued'
                   : 'idle',
@@ -605,6 +610,11 @@ function buildActiveRunPriority(status: string): number {
     case 'linkedin_completed_rocketreach_on_hold':
       return 5;
     case 'linkedin_running':
+    case 'applying':
+    case 'linkedin_loaded':
+    case 'browser_launched':
+    case 'running':
+    case 'starting':
       return 4;
     case 'queued':
       return 3;
@@ -676,6 +686,7 @@ async function hydrateWorkflowRun(manifest: PipelineManifest): Promise<WorkflowR
       jobCardsCount: manifest.live_status.job_cards_count,
       jobDetailsCount: manifest.live_status.job_details_count,
       easyApplyCount: manifest.live_status.easy_apply_count,
+      appliedCount: manifest.live_status.applied_count,
       lastScreenshot: manifest.live_status.last_screenshot,
       latestLog: manifest.live_status.latestLog,
       latestError: manifest.live_status.latestError,
@@ -939,10 +950,9 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
 
   let started = false;
   let lastActivityAt = Date.now();
-  let currentStatus: any = 'starting';
   let stdoutBuffer = '';
 
-  const STAGE_MATCHERS = [
+  const STAGE_MATCHERS: Array<{ pattern: string; status: PipelineRunStatus; note: string }> = [
     { pattern: 'SCRIPT_STARTED: pipeline.run_once', status: 'running', note: 'Automation script confirmed running.' },
     { pattern: 'LINKEDIN_STAGE_STARTED', status: 'starting', note: 'Preparing LinkedIn automation...' },
     { pattern: 'LINKEDIN_COMMAND_STARTED', status: 'starting', note: 'LinkedIn automation command started.' },
@@ -960,11 +970,12 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
   let commandStarted = false;
   let browserStarted = false;
   let linkedinLoaded = false;
+  const processStartedAt = Date.now();
 
   const checkTimeouts = setInterval(() => {
     const now = Date.now();
     const idleSeconds = (now - lastActivityAt) / 1000;
-    const runtimeSeconds = (now - (child as any).startTime || now) / 1000;
+    const runtimeSeconds = (now - processStartedAt) / 1000;
 
     // Timeout: Command failed to start at all
     if (!commandStarted && runtimeSeconds > 30) {
@@ -987,7 +998,6 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
        handleFailure('Automation stalled with no progress for 180 seconds.');
     }
   }, 5000);
-  (child as any).startTime = Date.now();
 
   function handleFailure(reason: string) {
     clearInterval(checkTimeouts);
@@ -996,7 +1006,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
     console.error(`[Pipeline] RUN_FAILED runId=${runId} reason=${reason}`);
   }
 
-  child.stdout.on('data', async (data) => {
+  child.stdout.on('data', async (data: Buffer) => {
     const chunk = data.toString();
     stdoutBuffer += chunk;
     lastActivityAt = Date.now();
@@ -1004,7 +1014,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
     // Append to log file
     try {
       await fs.appendFile(logFile, chunk);
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
 
     // Process complete lines
     const lines = stdoutBuffer.split(/\r?\n/);
@@ -1022,22 +1032,20 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       for (const matcher of STAGE_MATCHERS) {
         if (line.includes(matcher.pattern)) {
           if (matcher.status === 'running') started = true;
-          currentStatus = matcher.status;
           try {
-            updatePipelineRunStatus(runId, matcher.status as any, matcher.note);
-          } catch (e) { /* ignore */ }
+            updatePipelineRunStatus(runId, matcher.status, matcher.note);
+          } catch { /* ignore */ }
         }
       }
 
       // Live status updates from signals
-      const liveUpdate: any = {};
-      let hasUpdate = false;
+      const liveUpdate: LiveStatusUpdate = {};
 
       if (line.includes('LINKEDIN_PAGE_LOADED')) {
         const matchUrl = line.match(/CURRENT_URL=([^\s|]+)/);
         const matchTitle = line.match(/PAGE_TITLE=([^|]+)/);
-        if (matchUrl) { liveUpdate.current_url = matchUrl[1]; hasUpdate = true; }
-        if (matchTitle) { liveUpdate.page_title = matchTitle[1].trim(); hasUpdate = true; }
+        if (matchUrl) { liveUpdate.current_url = matchUrl[1]; }
+        if (matchTitle) { liveUpdate.page_title = matchTitle[1].trim(); }
       }
       if (line.includes('LOGIN_REQUIRED=')) {
         const required = line.includes('LOGIN_REQUIRED=true');
@@ -1053,7 +1061,6 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         if (match) { 
           const count = parseInt(match[1]);
           liveUpdate.job_cards_count = count; 
-          hasUpdate = true; 
           if (count === 0 && linkedinLoaded) {
              handleFailure('No LinkedIn job cards found.');
           }
@@ -1064,7 +1071,6 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         if (match) { 
           const count = parseInt(match[1]);
           liveUpdate.easy_apply_count = count; 
-          hasUpdate = true; 
           if (count === 0 && linkedinLoaded && line.includes('JOB_CARDS_FOUND=')) {
              // Only fail if we actually looked at cards and found 0 easy apply
              // (Some pages might load cards but buttons come later, so this is sensitive)
@@ -1074,13 +1080,12 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       if (line.includes('APPLIED_ROWS_UPDATED=')) {
         const match = line.match(/APPLIED_ROWS_UPDATED=(\d+)/);
         if (match) { 
-          liveUpdate.applied_count = match[1]; 
-          hasUpdate = true; 
+          liveUpdate.applied_count = parseInt(match[1], 10); 
         }
       }
       if (line.includes('SCREENSHOT_PATH=')) {
         const match = line.match(/SCREENSHOT_PATH=(.+)/);
-        if (match) { liveUpdate.last_screenshot = match[1].trim(); hasUpdate = true; }
+        if (match) { liveUpdate.last_screenshot = match[1].trim(); }
       }
       if (line.includes('No Easy Apply jobs found')) {
         handleFailure('No Easy Apply jobs found.');
@@ -1095,17 +1100,21 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
             ...liveUpdate,
             latestLog: line
           };
-          // Also sync applied count if found
-          if (liveUpdate.applied_count && manifest.automation) {
-            manifest.automation.jobs_applied = parseInt(liveUpdate.applied_count);
+          const appliedCount = toInt(liveUpdate.applied_count);
+          if (appliedCount > 0) {
+            manifest.appliedRows = appliedCount;
+            manifest.automation = {
+              ...(manifest.automation || {}),
+              jobs_applied: appliedCount,
+            };
           }
           await writeManifest(runId, manifest);
         }
-      } catch (e) { /* ignore */ }
+      } catch { /* ignore */ }
     }
   });
 
-  child.stderr.on('data', async (data) => {
+  child.stderr.on('data', async (data: Buffer) => {
     const chunk = data.toString();
     console.error('[automation stderr]', chunk);
     lastActivityAt = Date.now();
@@ -1119,7 +1128,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         };
         await writeManifest(runId, manifest);
       }
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   });
 
   child.on('error', (err) => {
@@ -1256,7 +1265,7 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   try {
     const dashboard = await findWorkflowDashboard(10);
     const active = dashboard.activeRun;
-    if (active && ['starting', 'running', 'linkedin_running', 'rocketreach_running', 'email_running', 'applying'].includes(active.status)) {
+    if (active && ['starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running', 'rocketreach_running', 'email_running'].includes(active.status)) {
        // Check if the run is stale (no update for > 5 minutes)
        const lastUpdate = new Date(active.updatedAt).getTime();
        const now = Date.now();
@@ -1306,7 +1315,7 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   // Initialize in DB too via mark_status (Task 4)
   try {
     updatePipelineRunStatus(runId, 'starting', 'Spawning automation process...');
-  } catch (e) { /* ignore */ }
+  } catch { /* ignore */ }
 
   // 3. Launch Process Attached (Task 5)
   launchAutomationProcess(runId, args);
@@ -1336,10 +1345,10 @@ export async function resetPipelineRun(): Promise<void> {
   // Clear stale lock if any (e.g. mark running as failed)
   try {
     const dashboard = await findWorkflowDashboard(5);
-    if (dashboard.activeRun && ['starting', 'running', 'linkedin_running', 'rocketreach_running', 'email_running', 'applying'].includes(dashboard.activeRun.status)) {
+    if (dashboard.activeRun && ['starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running', 'rocketreach_running', 'email_running'].includes(dashboard.activeRun.status)) {
        updatePipelineRunStatus(dashboard.activeRun.runId, 'failed', 'Run cancelled via manual reset.');
     }
-  } catch (e) { /* ignore */ }
+  } catch { /* ignore */ }
 }
 
 export async function retryPipelineRun(runId: string): Promise<{ runId: string; run: WorkflowRunSummary }> {
