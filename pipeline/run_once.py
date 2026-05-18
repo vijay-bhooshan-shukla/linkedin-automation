@@ -19,11 +19,11 @@ TERMINAL_STATUSES = {"completed", "failed", "waiting_login", "waiting_review", "
 
 def _final_artifact_lines(record: dict) -> list[str]:
     return [
-        f"manifest: {record['manifest_path']}",
-        f"logs: {record['log_dir']}",
-        f"applied_csv: {record['applied_csv_path']}",
-        f"recruiters_csv: {record['recruiters_csv_path']}",
-        f"send_report: {record['send_report_path']}",
+        f"manifest: {record.get('manifest_path', '')}",
+        f"logs: {record.get('log_dir', '')}",
+        f"applied_csv: {record.get('applied_csv_path', '')}",
+        f"recruiters_csv: {record.get('recruiters_csv_path', '')}",
+        f"send_report: {record.get('send_report_path', '')}",
     ]
 
 
