@@ -506,6 +506,19 @@ class PipelineStore:
             if manifest_path.exists():
                 manifest = safe_read_manifest(run_id, str(self.paths.root))
                 if manifest:
+                    # Flatten paths to match database row structure
+                    paths_obj = manifest.get("paths", {})
+                    manifest["run_dir"] = paths_obj.get("run_dir", "")
+                    manifest["applied_csv_path"] = paths_obj.get("applied_csv_path") or paths_obj.get("applied_csv", "")
+                    manifest["external_jobs_csv_path"] = paths_obj.get("external_jobs_csv_path") or paths_obj.get("external_jobs_csv", "")
+                    manifest["recruiters_csv_path"] = paths_obj.get("recruiters_csv_path") or paths_obj.get("recruiters_csv", "")
+                    manifest["send_report_path"] = paths_obj.get("send_report_path") or paths_obj.get("send_report_csv", "")
+                    manifest["manifest_path"] = paths_obj.get("manifest_json", "")
+                    manifest["log_dir"] = paths_obj.get("log_dir") or paths_obj.get("logs_dir", "")
+                    manifest["linkedin_stdout_log"] = paths_obj.get("linkedin_stdout_log", "")
+                    manifest["linkedin_stderr_log"] = paths_obj.get("linkedin_stderr_log", "")
+                    manifest["rocketreach_stdout_log"] = paths_obj.get("rocketreach_stdout_log", "")
+                    manifest["rocketreach_stderr_log"] = paths_obj.get("rocketreach_stderr_log", "")
                     return manifest
             raise KeyError(f"Run not found in database or meta: {run_id}")
         return result

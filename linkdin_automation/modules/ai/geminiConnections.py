@@ -1,3 +1,5 @@
+import warnings
+warnings.filterwarnings("ignore", category=FutureWarning, module="google.generativeai")
 import google.generativeai as genai
 from config.secrets import llm_model, llm_api_key
 from config.settings import showAiErrorAlerts
