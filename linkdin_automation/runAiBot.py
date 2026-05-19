@@ -9,17 +9,6 @@ License:    GNU Affero General Public License
             
 GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
 
-'''
-Author:     Sai Vignesh Golla
-LinkedIn:   https://www.linkedin.com/in/saivigneshgolla/
-
-Copyright (C) 2024 Sai Vignesh Golla
-
-License:    GNU Affero General Public License
-            https://www.gnu.org/licenses/agpl-3.0.en.html
-            
-GitHub:     https://github.com/GodsScion/Auto_job_applier_linkedIn
-
 Support me: https://github.com/sponsors/GodsScion
 
 version:    26.01.20.5.08
@@ -2410,9 +2399,7 @@ def extract_hr_details() -> tuple[str, str, str]:
 
 
 def application_sent_confirmation_present(root: WebElement | None = None) -> bool:
-    '''
-    Check LinkedIn's post-submit success state before treating the application as failed.
-    '''
+    # Check LinkedIn's post-submit success state before treating the application as failed.
     success_selectors = [
         ".//h2[contains(normalize-space(), 'Application sent')]",
         ".//*[contains(normalize-space(), 'Your application was sent to')]",

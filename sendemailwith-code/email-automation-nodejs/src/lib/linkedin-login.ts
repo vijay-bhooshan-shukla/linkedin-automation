@@ -2,6 +2,7 @@ import 'server-only';
 
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
+import os from 'node:os';
 
 type ManualLoginPayload = Record<string, unknown>;
 
@@ -10,7 +11,7 @@ let helperProcess: ChildProcess | null = null;
 const WORKSPACE_ROOT = process.env.PIPELINE_WORKSPACE_ROOT?.trim()
   ? path.resolve(process.env.PIPELINE_WORKSPACE_ROOT)
   : path.resolve(process.cwd(), '..', '..');
-const PYTHON_BIN = process.env.PIPELINE_PYTHON?.trim() || 'python3';
+const PYTHON_BIN = process.env.PIPELINE_PYTHON?.trim() || (os.platform() === 'win32' ? 'python' : 'python3');
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);
 const HELPER_BASE_URL = `http://127.0.0.1:${HELPER_PORT}`;
 
@@ -56,6 +57,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
       LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
+    shell: os.platform() === 'win32',
   });
 
   helperProcess.stdout?.on('data', (chunk: Buffer) => {
