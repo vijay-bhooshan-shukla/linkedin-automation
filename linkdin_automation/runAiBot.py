@@ -2921,9 +2921,92 @@ def main() -> dict[str, str | int | bool]:
         global linkedIn_tab, tabs_count, useNewResume, aiClient, options, driver, actions, wait
         print_lg(f"Starting LinkedIn Automation in PIPELINE_MODE={pipeline_mode}")
         print_lg("CONFIG_LOADED")
+        # Determine source used
+        username_source = "default"
+        u_val = os.environ.get("LINKEDIN_USERNAME", "").strip()
+        if u_val:
+            username_source = "env"
+        else:
+            u_val = os.environ.get("PIPELINE_LINKEDIN_USERNAME", "").strip()
+            if u_val:
+                username_source = "env"
+            else:
+                db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+                if os.path.exists(db_path):
+                    try:
+                        import sqlite3
+                        conn = sqlite3.connect(db_path, timeout=5.0)
+                        conn.row_factory = sqlite3.Row
+                        cursor = conn.cursor()
+                        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='config'")
+                        if cursor.fetchone():
+                            cursor.execute("SELECT value FROM config WHERE key = 'LINKEDIN_USERNAME'")
+                            row = cursor.fetchone()
+                            if row and row["value"] and str(row["value"]).strip():
+                                username_source = "db"
+                        conn.close()
+                    except Exception:
+                        pass
+        
+        password_source = "default"
+        p_val = os.environ.get("LINKEDIN_PASSWORD", "").strip()
+        if p_val:
+            password_source = "env"
+        else:
+            p_val = os.environ.get("PIPELINE_LINKEDIN_PASSWORD", "").strip()
+            if p_val:
+                password_source = "env"
+            else:
+                db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+                if os.path.exists(db_path):
+                    try:
+                        import sqlite3
+                        conn = sqlite3.connect(db_path, timeout=5.0)
+                        conn.row_factory = sqlite3.Row
+                        cursor = conn.cursor()
+                        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='config'")
+                        if cursor.fetchone():
+                            cursor.execute("SELECT value FROM config WHERE key = 'LINKEDIN_PASSWORD'")
+                            row = cursor.fetchone()
+                            if row and row["value"] and str(row["value"]).strip():
+                                password_source = "db"
+                        conn.close()
+                    except Exception:
+                        pass
+
+        auto_login_source = "default"
+        a_val = os.environ.get("LINKEDIN_AUTO_LOGIN", "").strip().lower()
+        if not a_val:
+            a_val = os.environ.get("PIPELINE_LINKEDIN_AUTO_LOGIN", "").strip().lower()
+        if a_val:
+            auto_login_source = "env"
+        else:
+            db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+            if os.path.exists(db_path):
+                try:
+                    import sqlite3
+                    conn = sqlite3.connect(db_path, timeout=5.0)
+                    conn.row_factory = sqlite3.Row
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='config'")
+                    if cursor.fetchone():
+                        cursor.execute("SELECT value FROM config WHERE key = 'LINKEDIN_AUTO_LOGIN'")
+                        row = cursor.fetchone()
+                        if row and row["value"] and str(row["value"]).strip():
+                            auto_login_source = "db"
+                    conn.close()
+                except Exception:
+                    pass
+
+        config_source_used = f"username={username_source}, password={password_source}, auto_login={auto_login_source}"
+        username_len = len(username) if username else 0
+        password_present = bool(password and password.strip() and password.strip() != 'example_password')
+
         print_lg("LINKEDIN_USERNAME_PRESENT={}".format(str(bool(username and username.strip() and username.strip() != 'username@example.com')).lower()))
-        print_lg("LINKEDIN_PASSWORD_PRESENT={}".format(str(bool(password and password.strip() and password.strip() != 'example_password')).lower()))
+        print_lg(f"LINKEDIN_USERNAME_VALUE_LENGTH={username_len}")
+        print_lg(f"LINKEDIN_PASSWORD_PRESENT={str(password_present).lower()}")
         print_lg("LINKEDIN_AUTO_LOGIN={}".format(str(bool(linkedin_auto_login)).lower()))
+        print_lg(f"CONFIG_SOURCE_USED={config_source_used}")
         alert_title = "Error Occurred. Closing Browser!"
         validate_config()
         ensure_applied_jobs_csv_schema()
@@ -2953,7 +3036,6 @@ def main() -> dict[str, str | int | bool]:
         options, driver, actions, wait = initializeChromeSession()
         try:
             import sys
-            import os
             workspace_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
             if workspace_root not in sys.path:
                 sys.path.insert(0, workspace_root)

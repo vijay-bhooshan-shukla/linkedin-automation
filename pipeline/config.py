@@ -324,12 +324,59 @@ def _literal_or_helper_default(node: ast.AST) -> object:
         return ast.literal_eval(node)
     except (ValueError, SyntaxError):
         pass
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and len(node.args) >= 2:
-        if node.func.id in {"_read_str_env", "_read_bool_env", "_read_int_env", "_read_path_env"}:
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        func_name = node.func.id
+        if func_name in {"_read_str_env", "_read_bool_env", "_read_int_env", "_read_path_env", "read_str_env", "read_bool_env"} and len(node.args) >= 2:
             try:
-                return ast.literal_eval(node.args[1])
+                default_val = ast.literal_eval(node.args[1])
             except (ValueError, SyntaxError):
-                return ""
+                default_val = ""
+            try:
+                env_name = ast.literal_eval(node.args[0])
+                import os
+                val = os.getenv(env_name)
+                if val is not None and val != "":
+                    if func_name in {"_read_bool_env", "read_bool_env"}:
+                        return val.lower() in ("1", "true", "yes", "y", "on")
+                    return val
+            except Exception:
+                pass
+            return default_val
+        elif func_name in {"_read_str_config", "_read_bool_config"} and len(node.args) >= 4:
+            try:
+                default_val = ast.literal_eval(node.args[3])
+            except (ValueError, SyntaxError):
+                default_val = ""
+            try:
+                env1 = ast.literal_eval(node.args[0])
+                env2 = ast.literal_eval(node.args[1])
+                db_key = ast.literal_eval(node.args[2])
+                
+                import os
+                val = os.getenv(env1, "").strip()
+                if not val:
+                    val = os.getenv(env2, "").strip()
+                if not val:
+                    db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+                    if os.path.exists(db_path):
+                        import sqlite3
+                        conn = sqlite3.connect(db_path, timeout=5.0)
+                        conn.row_factory = sqlite3.Row
+                        cursor = conn.cursor()
+                        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='config'")
+                        if cursor.fetchone():
+                            cursor.execute("SELECT value FROM config WHERE key = ?", (db_key,))
+                            row = cursor.fetchone()
+                            if row and row["value"]:
+                                val = str(row["value"]).strip()
+                        conn.close()
+                if val:
+                    if func_name == "_read_bool_config":
+                        return val.lower() in ("1", "true", "yes", "on")
+                    return val
+            except Exception:
+                pass
+            return default_val
     return ""
 
 
@@ -446,7 +493,6 @@ def update_editable_linkedin_config(root: str | Path | None, updates: dict[str, 
         if section == "secrets":
             try:
                 import sqlite3
-                import os
                 db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
                 os.makedirs(os.path.dirname(db_path), exist_ok=True)
                 conn = sqlite3.connect(db_path, timeout=5.0)

@@ -425,7 +425,6 @@ class PipelineStageManager:
         return self.run_antigravity(run_id)
 
     def run_antigravity(self, run_id: str) -> dict:
-        import os
         api_key = os.getenv("ANTIGRAVITY_API_KEY", "").strip()
         if not api_key:
             print("ANTIGRAVITY_API_KEY_EXISTS=false", flush=True)
