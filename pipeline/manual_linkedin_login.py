@@ -348,8 +348,60 @@ def cancel_login():
     return jsonify({"status": "CANCELLED"})
 
 
+import socket
+import urllib.request
+import json
+import signal
+import atexit
+
+
+def is_helper_running(port: int) -> bool:
+    try:
+        url = f"http://127.0.0.1:{port}/status"
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=1.0) as response:
+            if response.status == 200:
+                try:
+                    data = json.loads(response.read().decode('utf-8'))
+                    return isinstance(data, dict)
+                except Exception:
+                    return True
+            return True
+    except Exception:
+        # Check TCP socket just in case it is active but not responding properly
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.5)
+                s.connect(("127.0.0.1", port))
+                return True
+        except Exception:
+            return False
+
+
 def main() -> None:
     port = int(os.environ.get("LINKEDIN_LOGIN_HELPER_PORT", "8765"))
+    if is_helper_running(port):
+        print("MANUAL_LOGIN_HELPER_REUSED", flush=True)
+        return
+
+    print("MANUAL_LOGIN_HELPER_STARTED_ON_BOOT", flush=True)
+
+    # Register cleanup
+    def cleanup():
+        print("MANUAL_LOGIN_HELPER_SHUTTING_DOWN", flush=True)
+        try:
+            release_driver()
+        except Exception:
+            pass
+
+    atexit.register(cleanup)
+
+    def sig_handler(signum, frame):
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, sig_handler)
+    signal.signal(signal.SIGINT, sig_handler)
+
     app.run(host="127.0.0.1", port=port, threaded=True)
 
 

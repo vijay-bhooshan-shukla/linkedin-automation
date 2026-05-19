@@ -55,7 +55,6 @@ echo "Starting Python background queue worker..."
 python3 worker.py &
 
 # Start LinkedIn Manual Login Helper
-echo "MANUAL_LOGIN_HELPER_STARTED_ON_WEB_BOOT"
 python3 -m pipeline.manual_linkedin_login &
 
 # Start Next.js App
