@@ -1,0 +1,251 @@
+from __future__ import annotations
+
+import os
+import sys
+import threading
+import time
+import traceback
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_file
+
+
+WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+LINKEDIN_ROOT = WORKSPACE_ROOT / "linkdin_automation"
+if str(LINKEDIN_ROOT) not in sys.path:
+    sys.path.append(str(LINKEDIN_ROOT))
+
+os.environ.setdefault("HEADLESS", "true")
+os.environ.setdefault("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
+
+from selenium.webdriver.common.by import By  # noqa: E402
+
+from modules.open_chrome import createChromeSession  # noqa: E402
+import runAiBot  # noqa: E402
+
+
+app = Flask(__name__)
+driver_lock = threading.RLock()
+driver = None
+options = None
+actions = None
+wait = None
+
+
+def screenshot_path() -> Path:
+    profile_dir = Path(os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile"))
+    profile_dir.mkdir(parents=True, exist_ok=True)
+    return profile_dir / "login_screenshot.png"
+
+
+def _driver_is_alive() -> bool:
+    if driver is None:
+        return False
+    try:
+        _ = driver.current_url
+        return True
+    except Exception:
+        return False
+
+
+def _bind_run_ai_bot() -> None:
+    runAiBot.driver = driver
+    runAiBot.options = options
+    runAiBot.actions = actions
+    runAiBot.wait = wait
+
+
+def ensure_driver():
+    global driver, options, actions, wait
+    with driver_lock:
+        if _driver_is_alive():
+            _bind_run_ai_bot()
+            return driver
+
+        print("MANUAL_LOGIN_BROWSER_STARTING", flush=True)
+        created_options, created_driver, created_actions, created_wait = createChromeSession(force_stable=True)
+        options = created_options
+        driver = created_driver
+        actions = created_actions
+        wait = created_wait
+        _bind_run_ai_bot()
+        print("MANUAL_LOGIN_BROWSER_READY", flush=True)
+        return driver
+
+
+def release_driver() -> None:
+    global driver, options, actions, wait
+    with driver_lock:
+        if driver is not None:
+            try:
+                driver.quit()
+            except Exception:
+                pass
+        driver = None
+        options = None
+        actions = None
+        wait = None
+
+
+def save_screenshot() -> str:
+    browser = ensure_driver()
+    path = screenshot_path()
+    browser.save_screenshot(str(path))
+    print(f"SCREENSHOT_UPDATED path={path}", flush=True)
+    return str(path)
+
+
+def current_state() -> dict[str, object]:
+    browser = ensure_driver()
+    _bind_run_ai_bot()
+    current_url = browser.current_url or ""
+    page_title = browser.title or ""
+    lowered_url = current_url.lower()
+    challenge_required = any(marker in lowered_url for marker in ("/checkpoint", "/challenge", "/captcha"))
+
+    try:
+        logged_in = bool(runAiBot.is_logged_in_LN())
+    except Exception:
+        logged_in = False
+
+    if logged_in:
+        status = "LOGIN_SUCCESS"
+    elif challenge_required:
+        status = "LOGIN_CHALLENGE_REQUIRED"
+    else:
+        status = "LOGIN_REQUIRED"
+
+    return {
+        "status": status,
+        "currentUrl": current_url,
+        "pageTitle": page_title,
+        "loginRequired": status != "LOGIN_SUCCESS",
+        "challengeRequired": challenge_required,
+        "screenshotUrl": f"/api/linkedin-login/screenshot?t={int(time.time() * 1000)}",
+    }
+
+
+def state_with_screenshot() -> dict[str, object]:
+    path = save_screenshot()
+    state = current_state()
+    state["screenshotPath"] = path
+    return state
+
+
+@app.get("/health")
+def health():
+    return jsonify({"ok": True, "hasBrowser": _driver_is_alive()})
+
+
+@app.post("/start")
+def start_login():
+    try:
+        browser = ensure_driver()
+        _bind_run_ai_bot()
+        if not runAiBot.is_logged_in_LN():
+            browser.get("https://www.linkedin.com/login")
+            time.sleep(2)
+        print("MANUAL_LOGIN_MODAL_OPENED", flush=True)
+        return jsonify(state_with_screenshot())
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.get("/screenshot")
+def screenshot():
+    try:
+        path = save_screenshot()
+        return send_file(path, mimetype="image/png", max_age=0)
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.post("/submit")
+def submit_login():
+    payload = request.get_json(silent=True) or {}
+    username = str(payload.get("username") or "").strip()
+    password = str(payload.get("password") or "").strip()
+    if not username or not password:
+        return jsonify({"error": "username and password are required"}), 400
+
+    try:
+        browser = ensure_driver()
+        _bind_run_ai_bot()
+        if runAiBot.is_logged_in_LN():
+            return jsonify(state_with_screenshot())
+
+        current_url = (browser.current_url or "").lower()
+        login_surface_visible = any(
+            marker in current_url
+            for marker in ("/login", "/uas/login", "/checkpoint", "/challenge", "/captcha")
+        )
+        if "linkedin.com" not in current_url or not login_surface_visible:
+            browser.get("https://www.linkedin.com/login")
+            time.sleep(2)
+
+        username_field = runAiBot.find_first_visible_login_element(
+            [
+                (By.ID, "username"),
+                (By.ID, "session_key"),
+                (By.NAME, "session_key"),
+                (By.NAME, "username"),
+                (By.CSS_SELECTOR, 'input[type="email"]'),
+                (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
+            ],
+            timeout=12.0,
+        )
+        password_field = runAiBot.find_first_visible_login_element(
+            [
+                (By.ID, "password"),
+                (By.ID, "session_password"),
+                (By.NAME, "session_password"),
+                (By.NAME, "password"),
+                (By.CSS_SELECTOR, 'input[type="password"]'),
+                (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
+            ],
+            timeout=12.0,
+        )
+        runAiBot.fill_login_input(username_field, username)
+        runAiBot.fill_login_input(password_field, password)
+        print("LOGIN_SUBMIT_CLICKED", flush=True)
+        runAiBot.submit_linkedin_login_form()
+        time.sleep(4)
+        return jsonify(state_with_screenshot())
+    except Exception as error:
+        traceback.print_exc()
+        try:
+            state = state_with_screenshot()
+        except Exception:
+            state = {}
+        return jsonify({"error": str(error), **state}), 500
+
+
+@app.post("/check")
+def check_login():
+    payload = request.get_json(silent=True) or {}
+    release_on_success = bool(payload.get("releaseOnSuccess"))
+    try:
+        state = state_with_screenshot()
+        if state.get("status") == "LOGIN_SUCCESS" and release_on_success:
+            release_driver()
+        return jsonify(state)
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.post("/cancel")
+def cancel_login():
+    release_driver()
+    return jsonify({"status": "CANCELLED"})
+
+
+def main() -> None:
+    port = int(os.environ.get("LINKEDIN_LOGIN_HELPER_PORT", "8765"))
+    app.run(host="127.0.0.1", port=port, threaded=True)
+
+
+if __name__ == "__main__":
+    main()

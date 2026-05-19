@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { getDefaultResumePath } from '@/lib/resume';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
     }
 
     // Determine target path
-    const targetPath = process.env.DEFAULT_RESUME_PATH?.trim() || '/app/data/resumes/default/resume.pdf';
+    const targetPath = getDefaultResumePath();
     const parentDir = path.dirname(targetPath);
 
     // Create directories if missing

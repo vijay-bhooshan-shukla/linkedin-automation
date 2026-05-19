@@ -8,6 +8,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     PIPELINE_CHROME_BINARY=/usr/bin/chromium \
     PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
     PIPELINE_CHROME_HEADLESS=true \
+    DEFAULT_RESUME_PATH=/app/data/resumes/default/resume.pdf \
     DISPLAY=:99 \
     PORT=3000
 
@@ -63,7 +64,7 @@ RUN rm -rf node_modules \
 
 WORKDIR /app
 RUN chmod +x /app/scripts/start-saas.sh /app/scripts/start-worker.sh \
-    && mkdir -p /app/data/pipeline /app/data/chrome /tmp/chrome-profile \
+    && mkdir -p /app/data/pipeline /app/data/chrome /app/data/resumes/default /tmp/chrome-profile \
     && ln -sf /usr/bin/chromium /usr/bin/google-chrome
 
 EXPOSE 3000

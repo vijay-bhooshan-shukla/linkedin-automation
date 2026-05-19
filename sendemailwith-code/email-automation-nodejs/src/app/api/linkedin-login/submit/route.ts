@@ -1,0 +1,33 @@
+import { NextResponse } from 'next/server';
+import { appendPipelineLog } from '@/lib/pipeline';
+import { postManualLoginJson } from '@/lib/linkedin-login';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json().catch(() => ({}));
+    const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
+    const username = typeof body.username === 'string' ? body.username : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    const result = await postManualLoginJson<Record<string, unknown>>('/submit', {
+      username,
+      password,
+      runId,
+    });
+
+    if (runId) {
+      await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
+      if (result.status === 'LOGIN_CHALLENGE_REQUIRED') {
+        await appendPipelineLog(runId, 'warning', 'LOGIN_CHALLENGE_REQUIRED');
+      }
+    }
+
+    return NextResponse.json(result);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to submit LinkedIn login.';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

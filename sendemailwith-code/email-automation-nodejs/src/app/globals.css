@@ -306,6 +306,12 @@ textarea {
   color: #334155;
 }
 
+.stage-action-danger {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
 .stage-connector {
   position: absolute;
   left: 33px;

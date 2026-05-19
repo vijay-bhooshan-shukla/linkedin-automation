@@ -13,6 +13,6 @@ export async function POST(req: Request) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to start pipeline run.';
     console.error(`[API] Error starting pipeline: ${message}`);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: message === 'Upload resume before applying' ? 400 : 500 });
   }
 }

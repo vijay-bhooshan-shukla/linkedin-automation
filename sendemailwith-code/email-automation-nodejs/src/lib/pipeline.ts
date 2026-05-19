@@ -7,6 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
 import { query, execute } from './db';
+import { assertDefaultResumeUploaded } from './resume';
 
 import type {
   AppliedJobPreviewRow,
@@ -771,13 +772,26 @@ function resolveArtifactPath(manifest: PipelineManifest, artifactKey: PipelineAr
   return assertWithinPipelineRoot(targetPath);
 }
 
-function mapDbRowToManifest(row: any): PipelineManifest {
-  const run_id = row.id || row.run_id || '';
-  const status = row.status as PipelineRunStatus;
-  const created_at = row.created_at || '';
-  const updated_at = row.updated_at || '';
-  const note = row.note || '';
-  const last_error = row.last_error || '';
+function rowText(row: Record<string, unknown>, ...keys: string[]): string {
+  for (const key of keys) {
+    const value = row[key];
+    if (typeof value === 'string' && value.trim()) {
+      return value;
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+  }
+  return '';
+}
+
+function mapDbRowToManifest(row: Record<string, unknown>): PipelineManifest {
+  const run_id = rowText(row, 'id', 'run_id');
+  const status = rowText(row, 'status') as PipelineRunStatus;
+  const created_at = rowText(row, 'created_at');
+  const updated_at = rowText(row, 'updated_at');
+  const note = rowText(row, 'note');
+  const last_error = rowText(row, 'last_error');
   const email_total = toInt(row.email_total ?? row.emailtotal);
   const email_sent = toInt(row.email_sent ?? row.emailsent);
   const email_failed = toInt(row.email_failed ?? row.emailfailed);
@@ -806,16 +820,16 @@ function mapDbRowToManifest(row: any): PipelineManifest {
       unexpected_failure: status === 'failed',
     },
     paths: {
-      run_dir: row.run_dir || row.rundir || '',
-      applied_csv: row.applied_csv_path || row.appliedcsvpath || '',
-      recruiters_csv: row.recruiters_csv_path || row.recruiterscsvpath || '',
-      send_report_csv: row.send_report_path || row.sendreportpath || '',
-      manifest_json: row.manifest_path || row.manifestpath || '',
-      logs_dir: row.log_dir || row.logdir || '',
-      linkedin_stdout_log: row.linkedin_stdout_log || row.linkedinstdoutlog || '',
-      linkedin_stderr_log: row.linkedin_stderr_log || row.linkedinstderrlog || '',
-      rocketreach_stdout_log: row.rocketreach_stdout_log || row.rocketreachstdoutlog || '',
-      rocketreach_stderr_log: row.rocketreach_stderr_log || row.rocketreachstderrlog || '',
+      run_dir: rowText(row, 'run_dir', 'rundir'),
+      applied_csv: rowText(row, 'applied_csv_path', 'appliedcsvpath'),
+      recruiters_csv: rowText(row, 'recruiters_csv_path', 'recruiterscsvpath'),
+      send_report_csv: rowText(row, 'send_report_path', 'sendreportpath'),
+      manifest_json: rowText(row, 'manifest_path', 'manifestpath'),
+      logs_dir: rowText(row, 'log_dir', 'logdir'),
+      linkedin_stdout_log: rowText(row, 'linkedin_stdout_log', 'linkedinstdoutlog'),
+      linkedin_stderr_log: rowText(row, 'linkedin_stderr_log', 'linkedinstderrlog'),
+      rocketreach_stdout_log: rowText(row, 'rocketreach_stdout_log', 'rocketreachstdoutlog'),
+      rocketreach_stderr_log: rowText(row, 'rocketreach_stderr_log', 'rocketreachstderrlog'),
     },
     live_status: {
       current_url: '',
@@ -1006,6 +1020,38 @@ export async function updatePipelineRunStatus(runId: string, status: PipelineRun
 
 }
 
+export async function appendPipelineLog(runId: string, level: string, message: string): Promise<void> {
+  if (!runId.trim() || !message.trim()) {
+    return;
+  }
+
+  try {
+    await execute(
+      'INSERT INTO automation_logs (run_id, level, message, created_at) VALUES (?, ?, ?, ?)',
+      [runId, level, message, new Date().toISOString()]
+    );
+  } catch (error) {
+    console.error(`[Pipeline] Failed to append automation log for ${runId}:`, error);
+  }
+
+  try {
+    const manifestPath = path.join(META_ROOT, `${runId}.json`);
+    const content = await fs.readFile(manifestPath, 'utf8').catch(() => null);
+    if (!content) {
+      return;
+    }
+    const manifest = JSON.parse(content) as PipelineManifest;
+    manifest.live_status = {
+      ...(manifest.live_status || {}),
+      latestLog: message,
+    };
+    manifest.updated_at = new Date().toISOString();
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+  } catch (error) {
+    console.error(`[Pipeline] Failed to update latest log in manifest for ${runId}:`, error);
+  }
+}
+
 
 
 
@@ -1040,6 +1086,8 @@ export async function getArtifactForRun(runId: string, artifactKey: PipelineArti
   };
 }
 
+// Kept for the legacy attached-process path used by older deployments.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function launchAutomationProcess(runId: string, args: string[]): Promise<void> {
   const logFile = path.join(PIPELINE_ROOT, runId, 'automation.log');
   await fs.mkdir(path.dirname(logFile), { recursive: true });
@@ -1398,6 +1446,8 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   if (IS_VERCEL_RUNTIME) {
     throw new Error('Connect a local bridge URL before starting browser automation from Vercel.');
   }
+
+  await assertDefaultResumeUploaded();
 
   // 1. Concurrency Check: Prevent multiple overlapping runs
   try {

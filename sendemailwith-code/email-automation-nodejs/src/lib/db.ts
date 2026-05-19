@@ -99,22 +99,25 @@ export function convertQuery(sql: string): string {
   return sql;
 }
 
-export async function query(sql: string, params: any[] = []): Promise<any[]> {
+type DbParam = string | number | boolean | null | Buffer | Date;
+type DbRow = Record<string, string>;
+
+export async function query<T extends DbRow = DbRow>(sql: string, params: DbParam[] = []): Promise<T[]> {
   const convertedSql = convertQuery(sql);
   if (isPostgres) {
     const res = await pgPool!.query(convertedSql, params);
-    return res.rows;
+    return res.rows as T[];
   } else {
     return new Promise((resolve, reject) => {
       sqliteDb!.all(convertedSql, params, (err, rows) => {
         if (err) reject(err);
-        else resolve(rows);
+        else resolve(rows as T[]);
       });
     });
   }
 }
 
-export async function execute(sql: string, params: any[] = []): Promise<any> {
+export async function execute(sql: string, params: DbParam[] = []): Promise<unknown> {
   const convertedSql = convertQuery(sql);
   if (isPostgres) {
     const res = await pgPool!.query(convertedSql, params);

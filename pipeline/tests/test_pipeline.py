@@ -1293,6 +1293,40 @@ class PipelineWorkerTests(unittest.TestCase):
         self.assertIn('manual verification in Chrome', final_record['note'])
         self.assertIn('Automatic LinkedIn login did not complete successfully', final_record['last_error'])
 
+    def test_worker_blocks_linkedin_when_default_resume_missing(self) -> None:
+        missing_resume = self.root / 'resumes' / 'default' / 'resume.pdf'
+
+        with patch.dict(os.environ, {
+            'DEFAULT_RESUME_PATH': str(missing_resume),
+            'SQLITE_DB_PATH': str(self.root / 'pipeline.db'),
+        }):
+            worker = PipelineWorker(root=self.root)
+            record = worker.store.create_run(run_id='run-missing-resume')
+
+        with patch.dict(os.environ, {
+            'DEFAULT_RESUME_PATH': str(missing_resume),
+            'SQLITE_DB_PATH': str(self.root / 'pipeline.db'),
+        }), patch(
+            'pipeline.worker.preflight_linkedin_runtime',
+            return_value=adapters.LinkedInRuntimePreflight(executable='C:\\Python312\\python.exe', source='test', blocked_reason=None),
+        ), patch(
+            'pipeline.worker.run_linkedin_stage',
+            return_value={
+                'jobs_applied': 1,
+                'rows_written_to_applied_csv': 1,
+                'external_links_logged': 0,
+                'rows_missing_hr_profile': 0,
+                'failed_jobs': 0,
+                'unexpected_failure': False,
+            },
+        ) as run_stage:
+            final_record = worker.process_run(record['id'])
+
+        run_stage.assert_not_called()
+        self.assertEqual(final_record['status'], 'failed')
+        self.assertEqual(final_record['note'], 'Upload resume before applying')
+        self.assertIn(str(missing_resume), final_record['last_error'])
+
     def test_worker_marks_missing_runtime_as_blocked(self) -> None:
         worker = PipelineWorker(root=self.root)
         record = worker.store.create_run(run_id='run-runtime-blocked')

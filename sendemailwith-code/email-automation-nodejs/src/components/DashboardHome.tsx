@@ -25,7 +25,7 @@ import WorkflowProgressPanel from '@/components/WorkflowProgressPanel';
 import WorkflowRunsTable from '@/components/WorkflowRunsTable';
 import WorkflowStageCard from '@/components/WorkflowStageCard';
 import LiveLogs from '@/components/LiveLogs';
-import LinkedInLoginSetup from '@/components/LinkedInLoginSetup';
+import LinkedInManualLoginModal from '@/components/LinkedInManualLoginModal';
 import { readApiJson } from '@/lib/api-client';
 import type {
   EditableConfigField,
@@ -89,6 +89,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   const [activeConfigSection, setActiveConfigSection] = useState('personals');
   const [selectedTab, setSelectedTab] = useState<PreviewTab>('applied');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'login-setup'>('dashboard');
+  const [manualLoginRunId, setManualLoginRunId] = useState<string | null>(null);
   const [templateBody, setTemplateBody] = useState(() => getStoredValue('rr_template_body_v3', DEFAULT_BODY));
   const [templateSubject, setTemplateSubject] = useState(() => getStoredValue('rr_template_subject_v3', DEFAULT_SUBJECT));
   const [senderName, setSenderName] = useState(() => getStoredValue('rr_sender_name_v3', ''));
@@ -218,7 +219,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   }, [configPayload]);
 
   useEffect(() => {
-    if (!activeRun || !['queued', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
+    if (!activeRun || !['queued', 'waiting_login', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
       return;
     }
 
@@ -228,6 +229,16 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
 
     return () => window.clearInterval(timer);
   }, [activeRun, loadDashboard]);
+
+  useEffect(() => {
+    if (activeRun?.status === 'waiting_login') {
+      setManualLoginRunId(activeRun.runId);
+      return;
+    }
+    if (manualLoginRunId && activeRun?.runId === manualLoginRunId) {
+      setManualLoginRunId(null);
+    }
+  }, [activeRun?.runId, activeRun?.status, manualLoginRunId]);
 
   const sendBlockedReason = useMemo(() => {
     if (!activeRun) {
@@ -433,7 +444,12 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
       await loadDashboard({ quiet: true });
     } catch (error: unknown) {
-      setPageError(error instanceof Error ? error.message : 'Failed to start workflow run.');
+      const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+      if (message === 'Upload resume before applying') {
+        setPageMessage(message);
+      } else {
+        setPageError(message);
+      }
     } finally {
       setIsStartingRun(false);
     }
@@ -612,6 +628,18 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
 
   const handleRecruiterEnriched = async (payload: ManualRecruiterEnrichmentResponse) => {
     setPageMessage(`Manual RocketReach enrichment completed. Sendable contacts: ${payload.stats.sendable_rows}/${payload.stats.total}.`);
+    await loadDashboard({ quiet: true });
+  };
+
+  const handleManualLoginCompleted = async () => {
+    setManualLoginRunId(null);
+    setPageMessage('LOGIN_SUCCESS. CONTINUING_JOB_APPLY');
+    await loadDashboard({ quiet: true });
+  };
+
+  const handleManualLoginCancelled = async () => {
+    setManualLoginRunId(null);
+    setPageMessage('Manual LinkedIn login was cancelled.');
     await loadDashboard({ quiet: true });
   };
 
@@ -833,6 +861,15 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
                 </div>
               </div>
             </div>
+          ) : null}
+
+          {manualLoginRunId && activeRun?.runId === manualLoginRunId ? (
+            <LinkedInManualLoginModal
+              runId={manualLoginRunId}
+              bridgeUrl={localBridgeUrl}
+              onCompleted={handleManualLoginCompleted}
+              onCancelled={handleManualLoginCancelled}
+            />
           ) : null}
 
           <section className="mb-6 grid gap-4 md:grid-cols-4">

@@ -20,6 +20,7 @@ fi
 export PIPELINE_WORKSPACE_ROOT="${PIPELINE_WORKSPACE_ROOT:-/app}"
 export PIPELINE_ROOT="${PIPELINE_DATA_DIR}"
 export PIPELINE_PYTHON="${PIPELINE_PYTHON:-python3}"
+export DEFAULT_RESUME_PATH="${DEFAULT_RESUME_PATH:-/app/data/resumes/default/resume.pdf}"
 export DIRECT_EXECUTION_MODE="${DIRECT_EXECUTION_MODE:-true}"
 export DISPLAY="${DISPLAY:-:99}"
 export PORT="${PORT:-3000}"
@@ -30,6 +31,7 @@ mkdir -p "$PIPELINE_DATA_DIR"
 mkdir -p "$BROWSER_PROFILE_DIR"
 mkdir -p "$LOG_DIR"
 mkdir -p "$(dirname "$SQLITE_DB_PATH")"
+mkdir -p "$(dirname "$DEFAULT_RESUME_PATH")"
 
 # Start Xvfb
 if ! pgrep Xvfb >/dev/null 2>&1; then

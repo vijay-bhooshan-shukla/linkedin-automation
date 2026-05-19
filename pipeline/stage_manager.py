@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from .adapters import LinkedInRuntimeUnavailableError, StageError, TransientStageError, preflight_linkedin_runtime, run_linkedin_stage, run_antigravity_stage
 from .config import AutomationConfig, AutomationConfigError, load_automation_config, load_automation_summary
 from .constants import APPLIED_JOBS_HEADERS, ENRICHED_RECRUITER_HEADERS, MAX_ROCKETREACH_RETRIES
@@ -137,6 +140,17 @@ def build_waiting_login_note(automation_summary: dict | None, last_error: str | 
     return "Chrome opened with your default profile. Log into LinkedIn there and keep the browser window open."
 
 
+def configured_default_resume_path() -> Path | None:
+    value = os.environ.get("DEFAULT_RESUME_PATH", "").strip()
+    if not value:
+        return None
+    return Path(value).expanduser()
+
+
+def default_resume_missing_message(resume_path: Path) -> str:
+    return f"Missing resume: {resume_path}"
+
+
 class PipelineStageManager:
     def __init__(self, store: PipelineStore) -> None:
         self.store = store
@@ -231,6 +245,30 @@ class PipelineStageManager:
             )
             return self.store.get_run(run_id)
 
+        resume_path = configured_default_resume_path()
+        if resume_path is not None and not resume_path.exists():
+            message = default_resume_missing_message(resume_path)
+            record = self.store.update_run(
+                run_id,
+                status="failed",
+                linkedinStatus="failed",
+                note="Upload resume before applying",
+                last_error=message,
+                retry_count=0,
+                stage_finished_at=utc_now_iso(),
+            )
+            try:
+                self.store.save_log(run_id, "error", "Upload resume before applying")
+            except Exception:
+                pass
+            record_stage_error(
+                StageError(message),
+                message="Upload resume before applying",
+                tags={"run_id": run_id, "stage": "linkedin"},
+                extras={"resume_path": str(resume_path)},
+            )
+            return record
+
         self.store.reset_live_artifacts_for_run(run_id)
         print("LINKEDIN_STAGE_STARTED", flush=True)
         record = self.store.update_run(
@@ -287,6 +325,11 @@ class PipelineStageManager:
                     retry_count=0,
                     stage_finished_at=utc_now_iso(),
                 )
+                try:
+                    self.store.save_log(run_id, "info", "LOGIN_REQUIRED")
+                    self.store.save_log(run_id, "info", "MANUAL_LOGIN_REQUIRED")
+                except Exception:
+                    pass
                 record_stage_error(
                     error,
                     message="LinkedIn stage is waiting for login/manual verification.",

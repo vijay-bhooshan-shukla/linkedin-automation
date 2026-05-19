@@ -855,11 +855,14 @@ def login_LN() -> bool:
     except Exception as e:
         print_lg("Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.")
         if should_fail_fast_linkedin_login():
-            raise RuntimeError(
+            print_lg(
                 "Automatic LinkedIn login did not complete successfully. "
                 "The login page/form was unavailable or the session was blocked by LinkedIn. "
                 "Complete manual login in Chrome and keep the browser window open."
-            ) from e
+            )
+            print_lg("LOGIN_REQUIRED=true")
+            print_lg("MANUAL_LOGIN_REQUIRED")
+            return False
         return prompt_manual_linkedin_login(
             "Automatic LinkedIn login did not complete successfully. Please finish the login manually, then confirm it in the popup."
         )
@@ -2898,6 +2901,16 @@ def main() -> dict[str, str | int | bool]:
             )
         
         if not os.path.exists(default_resume_path):
+            if pipeline_mode:
+                pipeline_failed = True
+                session_end_reason = "Upload resume before applying"
+                print_lg(session_end_reason)
+                return {
+                    "exit_code": 1,
+                    "session_end_reason": session_end_reason,
+                    "unexpected_failure": True,
+                    **build_stage_summary(total_runs),
+                }
             show_alert(text='Your default resume "{}" is missing! Please update it\'s folder path "default_resume_path" in config.py\n\nOR\n\nAdd a resume with exact name and path (check for spelling mistakes including cases).\n\n\nFor now the bot will continue using your previous upload from LinkedIn!'.format(default_resume_path), title="Missing Resume", button="OK")
             useNewResume = False
         
@@ -2963,6 +2976,7 @@ def main() -> dict[str, str | int | bool]:
                 print_lg("Failed to extract about company info!", e)
         
         # Start applying to jobs
+        print_lg("APPLY_STARTED")
         driver.switch_to.window(linkedIn_tab)
         while True:
             try:

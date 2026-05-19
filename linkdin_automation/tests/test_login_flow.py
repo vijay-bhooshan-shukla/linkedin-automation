@@ -94,7 +94,7 @@ class LinkedInLoginFlowTests(unittest.TestCase):
         manual_login_retry.assert_called_once()
         self.assertEqual(manual_login_retry.call_args.args[1], 2)
 
-    def test_pipeline_mode_auto_login_failure_raises_manual_login_reason(self) -> None:
+    def test_pipeline_mode_auto_login_failure_waits_for_dashboard_manual_login(self) -> None:
         self.bot.linkedin_auto_login = True
         self.bot.pipeline_mode = True
         self.bot.username = "user@example.com"
@@ -108,10 +108,9 @@ class LinkedInLoginFlowTests(unittest.TestCase):
              mock.patch.object(self.bot, "find_by_class", side_effect=RuntimeError("no profile button")), \
              mock.patch.object(self.bot, "WebDriverWait") as wait_class:
             wait_class.return_value.until.side_effect = TimeoutError("login timeout")
-            with self.assertRaises(RuntimeError) as error_context:
-                self.bot.login_LN()
+            result = self.bot.login_LN()
 
-        self.assertIn("Complete manual login in Chrome and keep the browser window open.", str(error_context.exception))
+        self.assertFalse(result)
 
     def test_prompt_manual_linkedin_login_returns_false_when_not_confirmed(self) -> None:
         with mock.patch.object(self.bot, "show_alert", return_value="OK") as show_alert, \

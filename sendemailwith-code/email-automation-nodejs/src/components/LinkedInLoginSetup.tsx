@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element -- This live browser screenshot must bypass Next image optimization/caching. */
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Shield, Key, FileText, CheckCircle2, AlertTriangle, RefreshCw, Upload, Eye, Image as ImageIcon } from 'lucide-react';
 
