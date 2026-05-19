@@ -58,6 +58,9 @@ def make_directories(paths: list[str]) -> None:
 
 
 def get_default_temp_profile() -> str:
+    env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    if env_override:
+        return env_override
     # Use PIPELINE_RUN_ID to create a unique profile for each run to support multiple users
     run_id = os.environ.get("PIPELINE_RUN_ID", "default")
     home = pathlib.Path.home()

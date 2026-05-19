@@ -99,6 +99,9 @@ def _build_chrome_service() -> Service | None:
 
 
 def _profile_dir_for_attempt(is_retry: bool, force_stable: bool) -> str:
+    env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    if env_override:
+        return env_override
     base_profile = get_default_temp_profile().rstrip("/\\")
     mode_suffix = "stable" if force_stable else "undetected"
     retry_suffix = "-retry" if is_retry else ""

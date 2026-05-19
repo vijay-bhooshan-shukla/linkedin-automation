@@ -25,6 +25,7 @@ import WorkflowProgressPanel from '@/components/WorkflowProgressPanel';
 import WorkflowRunsTable from '@/components/WorkflowRunsTable';
 import WorkflowStageCard from '@/components/WorkflowStageCard';
 import LiveLogs from '@/components/LiveLogs';
+import LinkedInLoginSetup from '@/components/LinkedInLoginSetup';
 import { readApiJson } from '@/lib/api-client';
 import type {
   EditableConfigField,
@@ -87,6 +88,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   const [configDraft, setConfigDraft] = useState<EditableLinkedInConfigUpdates>({});
   const [activeConfigSection, setActiveConfigSection] = useState('personals');
   const [selectedTab, setSelectedTab] = useState<PreviewTab>('applied');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'login-setup'>('dashboard');
   const [templateBody, setTemplateBody] = useState(() => getStoredValue('rr_template_body_v3', DEFAULT_BODY));
   const [templateSubject, setTemplateSubject] = useState(() => getStoredValue('rr_template_subject_v3', DEFAULT_SUBJECT));
   const [senderName, setSenderName] = useState(() => getStoredValue('rr_sender_name_v3', ''));
@@ -663,11 +665,24 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
           </div>
 
           <nav className="mt-10 space-y-2">
-            <div className="sidebar-link sidebar-link-active">Dashboard</div>
-            <div className="sidebar-link">Workflows</div>
-            <div className="sidebar-link">CSV Manager</div>
-            <div className="sidebar-link">Logs</div>
-            <div className="sidebar-link">Settings</div>
+            <button
+              type="button"
+              className={`sidebar-link w-full text-left flex items-center gap-2 ${activeTab === 'dashboard' ? 'sidebar-link-active' : ''}`}
+              onClick={() => setActiveTab('dashboard')}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              className={`sidebar-link w-full text-left flex items-center gap-2 ${activeTab === 'login-setup' ? 'sidebar-link-active' : ''}`}
+              onClick={() => setActiveTab('login-setup')}
+            >
+              LinkedIn Session & Resume
+            </button>
+            <div className="sidebar-link opacity-60 pointer-events-none">Workflows</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">CSV Manager</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">Logs</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">Settings</div>
           </nav>
         </div>
 
