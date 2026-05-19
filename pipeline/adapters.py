@@ -370,11 +370,54 @@ def _run_subprocess(
         started_at = time.monotonic()
         last_activity_at = started_at
         last_manifest_update = 0
+        last_stdout_lines = 0
+        last_stderr_lines = 0
 
         while True:
             return_code = process.poll()
             stdout_handle.flush()
             stderr_handle.flush()
+
+            # Save new log lines to DB
+            if stdout_log.exists():
+                try:
+                    with open(stdout_log, "r", encoding="utf-8", errors="ignore") as f:
+                        lines = f.readlines()
+                    if len(lines) > last_stdout_lines:
+                        new_lines = lines[last_stdout_lines:]
+                        last_stdout_lines = len(lines)
+                        for line in new_lines:
+                            line_str = line.strip()
+                            if line_str and record:
+                                run_id = record.get("id") or record.get("runId") or ""
+                                if run_id:
+                                    try:
+                                        from .storage import PipelineStore
+                                        PipelineStore().save_log(run_id, "stdout", line_str)
+                                    except Exception:
+                                        pass
+                except Exception:
+                    pass
+
+            if stderr_log.exists():
+                try:
+                    with open(stderr_log, "r", encoding="utf-8", errors="ignore") as f:
+                        lines = f.readlines()
+                    if len(lines) > last_stderr_lines:
+                        new_lines = lines[last_stderr_lines:]
+                        last_stderr_lines = len(lines)
+                        for line in new_lines:
+                            line_str = line.strip()
+                            if line_str and record:
+                                run_id = record.get("id") or record.get("runId") or ""
+                                if run_id:
+                                    try:
+                                        from .storage import PipelineStore
+                                        PipelineStore().save_log(run_id, "stderr", line_str)
+                                    except Exception:
+                                        pass
+                except Exception:
+                    pass
 
             stdout_mtime = _safe_mtime(stdout_log)
             stderr_mtime = _safe_mtime(stderr_log)

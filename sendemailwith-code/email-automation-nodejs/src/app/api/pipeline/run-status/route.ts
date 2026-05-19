@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       reportPath = await writeSendReport(runId, logs);
     }
 
-    updatePipelineRunStatus(runId, status, note);
+    await updatePipelineRunStatus(runId, status, note);
     return NextResponse.json({ success: true, reportPath });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to update pipeline run status';

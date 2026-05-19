@@ -1989,6 +1989,31 @@ def upsert_applied_job_row(new_row: dict[str, str]) -> bool:
         writer = csv.DictWriter(csv_file, fieldnames=APPLIED_JOBS_FIELDNAMES)
         writer.writeheader()
         writer.writerows(existing_rows)
+
+    # Write to database if in pipeline mode
+    if pipeline_mode:
+        run_id = os.environ.get("PIPELINE_RUN_ID")
+        if run_id:
+            try:
+                from pipeline.storage import PipelineStore
+                store = PipelineStore()
+                company = new_row.get("Company Name", "").strip() or new_row.get("Company", "").strip()
+                title = new_row.get("Position", "").strip() or new_row.get("Title", "").strip()
+                location = new_row.get("Location", "").strip() or "Remote"
+                job_url = new_row.get("Job Link", "").strip()
+                applied_at = new_row.get("Date", "").strip() or datetime.now().isoformat()
+                store.save_applied_job(
+                    run_id=run_id,
+                    company=company,
+                    title=title,
+                    location=location,
+                    job_url=job_url,
+                    status="applied",
+                    applied_at=applied_at
+                )
+            except Exception as db_err:
+                print_lg(f"[Database Error] Failed to save applied job to database: {db_err}")
+
     return True
 
 

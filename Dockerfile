@@ -59,7 +59,7 @@ RUN npm ci --include=dev \
     && npm prune --omit=dev
 
 WORKDIR /app
-RUN chmod +x /app/scripts/start-saas.sh \
+RUN chmod +x /app/scripts/start-saas.sh /app/scripts/start-worker.sh \
     && mkdir -p /app/data/pipeline /app/data/chrome /tmp/chrome-profile \
     && ln -sf /usr/bin/chromium /usr/bin/google-chrome
 

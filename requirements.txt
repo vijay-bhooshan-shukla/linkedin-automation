@@ -9,3 +9,4 @@ selenium
 temporalio
 undetected-chromedriver
 setuptools
+psycopg2-binary

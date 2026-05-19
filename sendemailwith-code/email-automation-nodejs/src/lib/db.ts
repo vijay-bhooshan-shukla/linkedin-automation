@@ -1,0 +1,87 @@
+import { Pool } from 'pg';
+import sqlite3 from 'sqlite3';
+import path from 'node:path';
+import fs from 'node:fs';
+
+export function getDbPathOrUrl(): { isPostgres: boolean; pathOrUrl: string } {
+  const dbUrl = process.env.DATABASE_URL?.trim();
+  if (dbUrl && (dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://'))) {
+    return { isPostgres: true, pathOrUrl: dbUrl };
+  }
+
+  // Fallback to SQLite
+  if (process.env.RENDER || fs.existsSync('/data')) {
+    return { isPostgres: false, pathOrUrl: '/data/app.db' };
+  }
+
+  // Local SQLite path
+  const pipelineRoot = process.env.PIPELINE_DATA_DIR?.trim()
+    ? path.resolve(process.env.PIPELINE_DATA_DIR)
+    : process.env.PIPELINE_ROOT?.trim()
+      ? path.resolve(process.env.PIPELINE_ROOT)
+      : path.join(process.cwd(), '..', '..', 'pipeline');
+
+  return { isPostgres: false, pathOrUrl: path.join(pipelineRoot, 'pipeline.db') };
+}
+
+const { isPostgres, pathOrUrl } = getDbPathOrUrl();
+
+let pgPool: Pool | null = null;
+let sqliteDb: sqlite3.Database | null = null;
+
+if (isPostgres) {
+  pgPool = new Pool({
+    connectionString: pathOrUrl,
+    ssl: pathOrUrl.includes('localhost') || pathOrUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false }
+  });
+} else {
+  // Ensure the directory for SQLite DB exists
+  const dir = path.dirname(pathOrUrl);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  sqliteDb = new sqlite3.Database(pathOrUrl);
+}
+
+export function convertQuery(sql: string): string {
+  if (isPostgres) {
+    // Replace ? placeholders with $1, $2, etc.
+    let index = 1;
+    return sql.replace(/\?/g, () => `$${index++}`);
+  }
+  return sql;
+}
+
+export async function query(sql: string, params: any[] = []): Promise<any[]> {
+  const convertedSql = convertQuery(sql);
+  if (isPostgres) {
+    const res = await pgPool!.query(convertedSql, params);
+    return res.rows;
+  } else {
+    return new Promise((resolve, reject) => {
+      sqliteDb!.all(convertedSql, params, (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows);
+      });
+    });
+  }
+}
+
+export async function execute(sql: string, params: any[] = []): Promise<any> {
+  const convertedSql = convertQuery(sql);
+  if (isPostgres) {
+    const res = await pgPool!.query(convertedSql, params);
+    return res;
+  } else {
+    return new Promise((resolve, reject) => {
+      sqliteDb!.run(convertedSql, params, function (err) {
+        if (err) reject(err);
+        else resolve({ lastID: this.lastID, changes: this.changes });
+      });
+    });
+  }
+}
+
+export function getIsPostgres(): boolean {
+  return isPostgres;
+}

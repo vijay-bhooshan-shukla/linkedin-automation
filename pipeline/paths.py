@@ -55,7 +55,7 @@ class PipelinePaths:
         resolved_root = resolve_pipeline_root(root)
         return cls(
             root=resolved_root,
-            database=resolved_root / "pipeline.db",
+            database=Path(__import__('os').environ.get("DATABASE_URL", "")) if __import__('os').environ.get("DATABASE_URL") else (Path("/data/app.db") if (__import__('os').environ.get("RENDER") or __import__('os').path.exists("/data")) else resolved_root / "pipeline.db"),
             runs_dir=resolved_root / "runs",
             meta_dir=resolved_root / "meta",
             logs_root=resolved_root / "logs",

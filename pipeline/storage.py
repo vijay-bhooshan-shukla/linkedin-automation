@@ -3,12 +3,80 @@ from __future__ import annotations
 import shutil
 import sqlite3
 import uuid
+import os
 from pathlib import Path
 
 from .constants import APPLIED_JOBS_HEADERS, ENRICHED_RECRUITER_HEADERS
 from .manifest import write_manifest, safe_read_manifest, safe_write_manifest
 from .paths import PipelinePaths
 from .utils import recruiter_sendable_row_count, utc_now_iso
+
+class DbConnection:
+    def __init__(self, is_postgres: bool, db_path_or_url: str) -> None:
+        self.is_postgres = is_postgres
+        if is_postgres:
+            import psycopg2
+            import psycopg2.extras
+            self.conn = psycopg2.connect(db_path_or_url)
+            self._cursor_factory = psycopg2.extras.DictCursor
+        else:
+            self.conn = sqlite3.connect(db_path_or_url)
+            self.conn.row_factory = sqlite3.Row
+            self._cursor_factory = None
+
+    def execute(self, sql: str, params: tuple = ()):
+        if self.is_postgres:
+            sql = sql.replace('?', '%s')
+            sql = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+            sql = sql.replace("AUTOINCREMENT", "")
+            cursor = self.conn.cursor(cursor_factory=self._cursor_factory)
+            cursor.execute(sql, params)
+            return cursor
+        else:
+            return self.conn.execute(sql, params)
+
+    def commit(self) -> None:
+        self.conn.commit()
+
+    def rollback(self) -> None:
+        self.conn.rollback()
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def __enter__(self) -> DbConnection:
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        if exc_type is not None:
+            self.rollback()
+        else:
+            self.commit()
+        self.close()
+
+CREATE_APPLIED_JOBS_SQL = """
+CREATE TABLE IF NOT EXISTS applied_jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    company TEXT,
+    title TEXT,
+    location TEXT,
+    job_url TEXT,
+    status TEXT,
+    applied_at TEXT,
+    error_message TEXT
+)
+"""
+
+CREATE_AUTOMATION_LOGS_SQL = """
+CREATE TABLE IF NOT EXISTS automation_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    level TEXT,
+    message TEXT,
+    created_at TEXT
+)
+"""
 
 
 CREATE_RUNS_TABLE_SQL = """
@@ -76,13 +144,14 @@ class PipelineStore:
     def __init__(self, root: str | Path | None = None) -> None:
         self.paths = PipelinePaths.create(root)
         self.paths.ensure_directories()
+        db_str = str(self.paths.database)
+        self.is_postgres = db_str.startswith("postgres://") or db_str.startswith("postgresql://")
         self._initialize()
         self._migrate_existing_artifacts()
 
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.paths.database)
-        connection.row_factory = sqlite3.Row
-        return connection
+    def _connect(self) -> DbConnection:
+        db_str = str(self.paths.database)
+        return DbConnection(self.is_postgres, db_str)
 
     def _initialize(self) -> None:
         print("SQLITE_SCHEMA_MIGRATION_STARTED", flush=True)
@@ -90,11 +159,17 @@ class PipelineStore:
             with self._connect() as connection:
                 connection.execute(CREATE_RUNS_TABLE_SQL)
                 connection.execute(CREATE_ENRICHMENT_CACHE_TABLE_SQL)
+                connection.execute(CREATE_APPLIED_JOBS_SQL)
+                connection.execute(CREATE_AUTOMATION_LOGS_SQL)
 
-                existing_columns = {
-                    row["name"]
-                    for row in connection.execute("PRAGMA table_info(runs)").fetchall()
-                }
+                if self.is_postgres:
+                    cursor = connection.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'runs'")
+                    existing_columns = {row[0] for row in cursor.fetchall()}
+                else:
+                    existing_columns = {
+                        row["name"]
+                        for row in connection.execute("PRAGMA table_info(runs)").fetchall()
+                    }
 
                 # Legacy columns migration
                 if "external_jobs_csv_path" not in existing_columns:
@@ -140,8 +215,8 @@ class PipelineStore:
                         try:
                             connection.execute(f"ALTER TABLE runs ADD COLUMN {col_name} {col_type}")
                             print(f"SQLITE_ADDED_COLUMN={col_name}", flush=True)
-                        except sqlite3.OperationalError as e:
-                            if "duplicate column name" not in str(e).lower():
+                        except Exception as e:
+                            if "duplicate" not in str(e).lower():
                                 raise
 
                 connection.commit()
@@ -149,8 +224,6 @@ class PipelineStore:
         except Exception as e:
             print(f"SQLITE_SCHEMA_MIGRATION_FAILED: {e}", flush=True)
             print("SQLITE_DATABASE_REPAIR_ATTEMPT=starting", flush=True)
-            # Safe repair: If DB is truly corrupt, we might need more aggressive action,
-            # but for now we just log and allow the pipeline to fall back to manifest.
 
     def _copy_config(self, run_paths, config_path: str | None) -> str:
         if not config_path:
@@ -669,3 +742,31 @@ class PipelineStore:
                     )
                 )
         return recovered
+
+    def save_applied_job(self, run_id: str, company: str, title: str, location: str, job_url: str, status: str, applied_at: str, error_message: str = "") -> None:
+        sql = """
+        INSERT INTO applied_jobs (run_id, company, title, location, job_url, status, applied_at, error_message)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        with self._connect() as connection:
+            connection.execute(sql, (run_id, company, title, location, job_url, status, applied_at, error_message))
+
+    def save_log(self, run_id: str, level: str, message: str) -> None:
+        sql = """
+        INSERT INTO automation_logs (run_id, level, message, created_at)
+        VALUES (?, ?, ?, ?)
+        """
+        with self._connect() as connection:
+            connection.execute(sql, (run_id, level, message, utc_now_iso()))
+
+    def get_applied_jobs(self, run_id: str) -> list[dict]:
+        sql = "SELECT * FROM applied_jobs WHERE run_id = ? ORDER BY id ASC"
+        with self._connect() as connection:
+            cursor = connection.execute(sql, (run_id,))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def get_logs(self, run_id: str) -> list[dict]:
+        sql = "SELECT * FROM automation_logs WHERE run_id = ? ORDER BY id ASC"
+        with self._connect() as connection:
+            cursor = connection.execute(sql, (run_id,))
+            return [dict(row) for row in cursor.fetchall()]

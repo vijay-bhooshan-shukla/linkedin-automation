@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
+import { query, execute } from './db';
 
 import type {
   AppliedJobPreviewRow,
@@ -647,7 +648,25 @@ async function waitForWorkflowRun(runId: string, timeoutMs = 60000): Promise<Wor
 
 async function hydrateWorkflowRun(manifest: PipelineManifest): Promise<WorkflowRunSummary> {
   const paths = manifest.paths || {};
-  const appliedRows = await readCsvIfExists(paths.applied_csv);
+  let appliedRows: Record<string, string>[] = [];
+  try {
+    const dbApplied = await query('SELECT * FROM applied_jobs WHERE run_id = ? ORDER BY id ASC', [manifest.run_id]);
+    if (dbApplied && dbApplied.length > 0) {
+      appliedRows = dbApplied.map(row => ({
+        'Company Name': row.company,
+        'Position': row.title,
+        'Submitted': row.status,
+        'Date': row.applied_at,
+        'HR Name': '',
+        'Job Link': row.job_url,
+      }));
+    } else {
+      appliedRows = await readCsvIfExists(paths.applied_csv);
+    }
+  } catch (e) {
+    console.error('Failed to load applied jobs from DB:', e);
+    appliedRows = await readCsvIfExists(paths.applied_csv);
+  }
   const recruiterRows = await readCsvIfExists(paths.recruiters_csv);
   const sendReportRows = await readCsvIfExists(paths.send_report_csv);
   const contacts = mapContacts(manifest.run_id, recruiterRows);
@@ -702,6 +721,16 @@ async function hydrateWorkflowRun(manifest: PipelineManifest): Promise<WorkflowR
 }
 
 async function readManifestByRunId(runId: string): Promise<PipelineManifest> {
+  try {
+    const rows = await query('SELECT * FROM runs WHERE id = ?', [runId]);
+    if (rows && rows.length > 0) {
+      return mapDbRowToManifest(rows[0]);
+    }
+  } catch (e) {
+    console.error(`[Pipeline] Failed to read manifest from DB for ${runId}:`, e);
+  }
+
+
   const manifestPath = path.join(META_ROOT, `${runId}.json`);
   const manifest = await safeReadManifest(manifestPath);
   if (!manifest) {
@@ -742,13 +771,82 @@ function resolveArtifactPath(manifest: PipelineManifest, artifactKey: PipelineAr
   return assertWithinPipelineRoot(targetPath);
 }
 
+function mapDbRowToManifest(row: any): PipelineManifest {
+  const run_id = row.id || row.run_id || '';
+  const status = row.status as PipelineRunStatus;
+  const created_at = row.created_at || '';
+  const updated_at = row.updated_at || '';
+  const note = row.note || '';
+  const last_error = row.last_error || '';
+  const email_total = toInt(row.email_total ?? row.emailtotal);
+  const email_sent = toInt(row.email_sent ?? row.emailsent);
+  const email_failed = toInt(row.email_failed ?? row.emailfailed);
+  const appliedRows = toInt(row.appliedRows ?? row.appliedrows);
+
+  return {
+    run_id,
+    status,
+    created_at,
+    updated_at,
+    note,
+    last_error,
+    email_stats: {
+      total: email_total,
+      sent: email_sent,
+      failed: email_failed,
+    },
+    appliedRows,
+    automation: {
+      jobs_applied: appliedRows,
+      external_links_logged: 0,
+      rows_written_to_applied_csv: appliedRows,
+      rows_missing_hr_profile: 0,
+      failed_jobs: 0,
+      skipped_jobs: 0,
+      unexpected_failure: status === 'failed',
+    },
+    paths: {
+      run_dir: row.run_dir || row.rundir || '',
+      applied_csv: row.applied_csv_path || row.appliedcsvpath || '',
+      recruiters_csv: row.recruiters_csv_path || row.recruiterscsvpath || '',
+      send_report_csv: row.send_report_path || row.sendreportpath || '',
+      manifest_json: row.manifest_path || row.manifestpath || '',
+      logs_dir: row.log_dir || row.logdir || '',
+      linkedin_stdout_log: row.linkedin_stdout_log || row.linkedinstdoutlog || '',
+      linkedin_stderr_log: row.linkedin_stderr_log || row.linkedinstderrlog || '',
+      rocketreach_stdout_log: row.rocketreach_stdout_log || row.rocketreachstdoutlog || '',
+      rocketreach_stderr_log: row.rocketreach_stderr_log || row.rocketreachstderrlog || '',
+    },
+    live_status: {
+      current_url: '',
+      page_title: '',
+      login_required: status === 'waiting_login',
+      checkpoint_required: false,
+      job_cards_count: 0,
+      job_details_count: 0,
+      easy_apply_count: 0,
+      applied_count: appliedRows,
+      last_screenshot: '',
+      latestLog: note,
+      latestError: last_error,
+    }
+  };
+}
+
 export async function findWorkflowDashboard(limit = 8): Promise<WorkflowDashboardPayload> {
   try {
-    const manifestPaths = await listManifestPaths();
+    let manifests: PipelineManifest[] = [];
+    try {
+      const rows = await query('SELECT * FROM runs ORDER BY created_at DESC LIMIT 25');
+      manifests = (rows || []).map(mapDbRowToManifest);
+    } catch (e) {
+      console.error('[Dashboard] Failed to query runs from database:', e);
+      const manifestPaths = await listManifestPaths();
     // Optimization: Only read and process the most recent 25 manifests to avoid 502 timeouts on Render
-    const manifests = (await Promise.all(manifestPaths.slice(0, 25).map((manifestPath) => safeReadManifest(manifestPath))))
+      manifests = (await Promise.all(manifestPaths.slice(0, 25).map((manifestPath) => safeReadManifest(manifestPath))))
       .filter((manifest): manifest is PipelineManifest => Boolean(manifest))
       .sort((left, right) => right.updated_at.localeCompare(left.updated_at));
+    }
 
     const latestFailure = manifests.find((manifest) => isActionableFailure(manifest)) ?? null;
     const hydratedRuns = await Promise.all(manifests.slice(0, Math.min(limit, manifests.length)).map((manifest) => hydrateWorkflowRun(manifest)));
@@ -880,22 +978,49 @@ export async function writeSendReport(runId: string, logs: EmailLog[]): Promise<
   return manifest.paths.send_report_csv;
 }
 
-export function updatePipelineRunStatus(runId: string, status: PipelineRunStatus, note: string): void {
-  const result = spawnSync(
-    PYTHON_BIN,
-    ['-m', 'pipeline.mark_status', '--run-id', runId, '--status', status, '--note', note],
-    {
-      cwd: WORKSPACE_ROOT,
-      encoding: 'utf8',
-    },
-  );
-
-  if (result.status !== 0) {
-    const stderr = result.stderr?.trim();
-    const stdout = result.stdout?.trim();
-    throw new Error(stderr || stdout || 'Failed to update pipeline run status.');
+export async function updatePipelineRunStatus(runId: string, status: PipelineRunStatus, note: string): Promise<void> {
+  // Update in database
+  try {
+    await query(
+      'UPDATE runs SET status = ?, note = ?, updated_at = ? WHERE id = ?',
+      [status, note, new Date().toISOString(), runId]
+    );
+  } catch (e) {
+    console.error(`[Pipeline] Failed to update pipeline status in DB for ${runId}:`, e);
   }
+
+  // Update in manifest file
+  try {
+    const manifestPath = path.join(META_ROOT, `${runId}.json`);
+    const content = await fs.readFile(manifestPath, 'utf8').catch(() => null);
+    if (content) {
+      const manifest = JSON.parse(content);
+      manifest.status = status;
+      manifest.note = note;
+      manifest.updated_at = new Date().toISOString();
+      await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
+    }
+  } catch (e) {
+    console.error(`[Pipeline] Failed to update manifest file for ${runId}:`, e);
+  }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export async function getWorkflowRun(runId: string): Promise<WorkflowRunSummary> {
   const manifest = await readManifestByRunId(runId);
@@ -1242,6 +1367,19 @@ export async function saveWorkflowConfig(updates: EditableLinkedInConfigUpdates)
 }
 
 export async function getLatestLogs(runId: string, maxLines = 100): Promise<string[]> {
+  try {
+    const logRows = await query(
+      'SELECT message, level FROM automation_logs WHERE run_id = ? ORDER BY id ASC',
+      [runId]
+    );
+    if (logRows && logRows.length > 0) {
+      return logRows.map(row => row.message);
+    }
+  } catch (e) {
+    console.error(`[Pipeline] Failed to query logs from DB for ${runId}:`, e);
+  }
+
+
   const logFile = path.join(PIPELINE_ROOT, runId, 'automation.log');
   if (!(await fileExists(logFile))) {
     return [];
@@ -1287,6 +1425,87 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   const runId = `run-ui-${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const resolvedConfigPath = assertConfigPathAllowed(configPath ?? await pickDefaultAutomationConfigPath());
   
+  console.log(`[Pipeline] Initializing queued run: ${runId}`);
+
+  const runDir = path.join(RUNS_ROOT, runId);
+  const logsDir = path.join(LOGS_ROOT, runId);
+  await fs.mkdir(runDir, { recursive: true });
+  await fs.mkdir(logsDir, { recursive: true });
+  await fs.mkdir(META_ROOT, { recursive: true });
+
+  const manifest = {
+    run_id: runId,
+    status: 'queued' as PipelineRunStatus,
+    updated_at: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    note: 'Run enqueued.',
+    paths: {
+      run_dir: runDir,
+      applied_csv: path.join(runDir, 'applied_jobs.csv'),
+      external_jobs_csv: path.join(runDir, 'external_jobs.csv'),
+      recruiters_csv: path.join(runDir, 'recruiters.csv'),
+      send_report_csv: path.join(REPORTS_ROOT, `${runId}.csv`),
+      manifest_json: path.join(META_ROOT, `${runId}.json`),
+      logs_dir: logsDir,
+      linkedin_stdout_log: path.join(logsDir, 'linkedin.stdout.log'),
+      linkedin_stderr_log: path.join(logsDir, 'linkedin.stderr.log'),
+      rocketreach_stdout_log: path.join(logsDir, 'rocketreach.stdout.log'),
+      rocketreach_stderr_log: path.join(logsDir, 'rocketreach.stderr.log'),
+    }
+  };
+  await fs.writeFile(path.join(META_ROOT, `${runId}.json`), JSON.stringify(manifest, null, 2));
+
+  // Insert into DB
+  try {
+    const now = new Date().toISOString();
+    await execute(`
+      INSERT INTO runs (
+        id, status, config_path, run_dir, applied_csv_path, external_jobs_csv_path,
+        recruiters_csv_path, send_report_path, manifest_path, log_dir,
+        linkedin_stdout_log, linkedin_stderr_log, rocketreach_stdout_log, rocketreach_stderr_log,
+        created_at, updated_at, stage_started_at, stage_finished_at, retry_count,
+        email_total, email_sent, email_failed, provider_success_count, no_email_count,
+        provider_retry_count, workflow_retry_count, temporal_workflow_id, temporal_task_queue,
+        orchestration_backend, last_workflow_rerun_reason, last_failed_stage, note, last_error,
+        "linkedinStatus", "rocketReachStatus", "rocketReachReason", "emailStatus",
+        "appliedRows", "recruiterRows", "readyToSend", "emailSent"
+      ) VALUES (
+        ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?,
+        ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?,
+        ?, ?, ?, ?, ?,
+        ?, ?, ?, ?,
+        ?, ?, ?, ?
+      )
+    `, [
+      runId, 'queued', resolvedConfigPath, runDir, manifest.paths.applied_csv, manifest.paths.external_jobs_csv,
+      manifest.paths.recruiters_csv, manifest.paths.send_report_csv, manifest.paths.manifest_json, manifest.paths.logs_dir,
+      manifest.paths.linkedin_stdout_log, manifest.paths.linkedin_stderr_log, manifest.paths.rocketreach_stdout_log, manifest.paths.rocketreach_stderr_log,
+      now, now, '', '', 0,
+      0, 0, 0, 0, 0,
+      0, 0, '', '',
+      'direct', '', '', 'Run enqueued.', '',
+      'idle', 'idle', '', 'idle',
+      0, 0, 0, 0
+    ]);
+  } catch (e) {
+    console.error(`[Pipeline] Failed to insert queued run into DB:`, e);
+  }
+
+
+
+
+  const run = await waitForWorkflowRun(runId);
+  return { runId, run };
+}
+
+
+
+  
+  /*
   console.log(`[Pipeline] Initializing fresh run: ${runId}`);
   const args = ['-m', 'pipeline.run_once', '--fresh', '--run-id', runId];
   if (resolvedConfigPath) {
@@ -1315,14 +1534,14 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   // Initialize in DB too via mark_status (Task 4)
   try {
     updatePipelineRunStatus(runId, 'starting', 'Spawning automation process...');
-  } catch { /* ignore */ }
+  } catch { // ignore }
 
   // 3. Launch Process Attached (Task 5)
   launchAutomationProcess(runId, args);
   
   const run = await waitForWorkflowRun(runId);
   return { runId, run };
-}
+*/
 
 export async function resetPipelineRun(): Promise<void> {
   console.log('[Pipeline] Resetting pipeline environment...');
@@ -1342,11 +1561,22 @@ export async function resetPipelineRun(): Promise<void> {
     console.error('[Pipeline] Error killing processes during reset:', e);
   }
 
+  // Clear all queued/running runs in DB to prevent locks
+  try {
+    await query(`
+      UPDATE runs 
+      SET status = 'failed', note = 'Run cancelled via manual reset.', updated_at = ? 
+      WHERE status IN ('queued', 'starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running', 'rocketreach_running', 'email_running')
+    `, [new Date().toISOString()]);
+  } catch (e) {
+    console.error('[Pipeline] Failed to reset active runs in DB:', e);
+  }
+
   // Clear stale lock if any (e.g. mark running as failed)
   try {
     const dashboard = await findWorkflowDashboard(5);
-    if (dashboard.activeRun && ['starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running', 'rocketreach_running', 'email_running'].includes(dashboard.activeRun.status)) {
-       updatePipelineRunStatus(dashboard.activeRun.runId, 'failed', 'Run cancelled via manual reset.');
+    if (dashboard.activeRun && ['queued', 'starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'linkedin_running', 'rocketreach_running', 'email_running'].includes(dashboard.activeRun.status)) {
+       await updatePipelineRunStatus(dashboard.activeRun.runId, 'failed', 'Run cancelled via manual reset.');
     }
   } catch { /* ignore */ }
 }
@@ -1356,7 +1586,7 @@ export async function retryPipelineRun(runId: string): Promise<{ runId: string; 
     throw new Error('Connect a local bridge URL before retrying browser automation from Vercel.');
   }
   
-  launchAutomationProcess(runId, ['-m', 'pipeline.run_once', '--resume', '--run-id', runId]);
+  await updatePipelineRunStatus(runId, 'queued', 'Run queued for retry.');
   
   const run = await waitForWorkflowRun(runId);
   return { runId, run };

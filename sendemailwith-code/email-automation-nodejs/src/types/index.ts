@@ -171,6 +171,12 @@ export interface WorkflowAutomationSummary {
     manual_login_timeout_seconds?: number;
   } | null;
   config_preview?: Record<string, unknown>;
+  external_links_logged?: number;
+  rows_written_to_applied_csv?: number;
+  rows_missing_hr_profile?: number;
+  failed_jobs?: number;
+  skipped_jobs?: number;
+  unexpected_failure?: boolean;
 }
 
 export interface WorkflowConfigPayload {
