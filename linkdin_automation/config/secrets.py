@@ -17,25 +17,56 @@ version:    24.12.3.10.30
 import os
 
 
-def _read_bool_env(name: str, default: bool) -> bool:
-    value = os.environ.get(name, "").strip().lower()
-    if not value:
+def _read_db_config(key: str, default: str) -> str:
+    db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+    if not os.path.exists(db_path):
         return default
-    return value in {"1", "true", "yes", "on"}
+    try:
+        import sqlite3
+        conn = sqlite3.connect(db_path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='config'")
+        if cursor.fetchone():
+            cursor.execute("SELECT value FROM config WHERE key = ?", (key,))
+            row = cursor.fetchone()
+            if row and row["value"]:
+                val = str(row["value"]).strip()
+                if val:
+                    conn.close()
+                    return val
+        conn.close()
+    except Exception:
+        pass
+    return default
 
-def _read_str_env(name: str, default: str) -> str:
-    value = os.environ.get(name, "").strip()
-    return value if value else default
+def _read_bool_config(name_env1: str, name_env2: str, db_key: str, default: bool) -> bool:
+    val = os.environ.get(name_env1, "").strip().lower()
+    if not val:
+        val = os.environ.get(name_env2, "").strip().lower()
+    if not val:
+        val = _read_db_config(db_key, "").strip().lower()
+    if not val:
+        return default
+    return val in {"1", "true", "yes", "on"}
+
+def _read_str_config(name_env1: str, name_env2: str, db_key: str, default: str) -> str:
+    val = os.environ.get(name_env1, "").strip()
+    if not val:
+        val = os.environ.get(name_env2, "").strip()
+    if not val:
+        val = _read_db_config(db_key, "").strip()
+    return val if val else default
 
 
 ###################################################### CONFIGURE YOUR TOOLS HERE ######################################################
 
 
 # Login Credentials for LinkedIn (Optional)
-username = _read_str_env("PIPELINE_LINKEDIN_USERNAME", 'simrankaur9jobs@gmail.com')
-password = _read_str_env("PIPELINE_LINKEDIN_PASSWORD", 'Alok@123')
-linkedin_auto_login = _read_bool_env("PIPELINE_LINKEDIN_AUTO_LOGIN", True)
-target_job_link = _read_str_env("PIPELINE_TARGET_JOB_LINK", '')
+username = _read_str_config("LINKEDIN_USERNAME", "PIPELINE_LINKEDIN_USERNAME", "LINKEDIN_USERNAME", 'simrankaur9jobs@gmail.com')
+password = _read_str_config("LINKEDIN_PASSWORD", "PIPELINE_LINKEDIN_PASSWORD", "LINKEDIN_PASSWORD", 'Alok@123')
+linkedin_auto_login = _read_bool_config("LINKEDIN_AUTO_LOGIN", "PIPELINE_LINKEDIN_AUTO_LOGIN", "LINKEDIN_AUTO_LOGIN", True)
+target_job_link = _read_str_config("TARGET_JOB_LINK", "PIPELINE_TARGET_JOB_LINK", "TARGET_JOB_LINK", '')
 
 
 ## Artificial Intelligence (Beta Not-Recommended)

@@ -143,8 +143,9 @@ def build_waiting_login_note(automation_summary: dict | None, last_error: str | 
 def configured_default_resume_path() -> Path | None:
     value = os.environ.get("DEFAULT_RESUME_PATH", "").strip()
     if not value:
-        return None
+        return Path("/app/data/resumes/default/resume.pdf")
     return Path(value).expanduser()
+
 
 
 def default_resume_missing_message(resume_path: Path) -> str:

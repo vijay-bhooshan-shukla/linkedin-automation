@@ -95,6 +95,14 @@ def save_screenshot() -> str:
     return str(path)
 
 
+def log_milestone_and_screenshot(milestone: str):
+    print(milestone, flush=True)
+    try:
+        save_screenshot()
+    except Exception as e:
+        print(f"Failed to save screenshot at {milestone}: {e}", flush=True)
+
+
 def current_state() -> dict[str, object]:
     browser = ensure_driver()
     _bind_run_ai_bot()
@@ -145,6 +153,9 @@ def start_login():
         if not runAiBot.is_logged_in_LN():
             browser.get("https://www.linkedin.com/login")
             time.sleep(2)
+            log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
+        else:
+            log_milestone_and_screenshot("LOGIN_SUCCESS")
         print("MANUAL_LOGIN_MODAL_OPENED", flush=True)
         return jsonify(state_with_screenshot())
     except Exception as error:
@@ -174,6 +185,7 @@ def submit_login():
         browser = ensure_driver()
         _bind_run_ai_bot()
         if runAiBot.is_logged_in_LN():
+            log_milestone_and_screenshot("LOGIN_SUCCESS")
             return jsonify(state_with_screenshot())
 
         current_url = (browser.current_url or "").lower()
@@ -184,6 +196,7 @@ def submit_login():
         if "linkedin.com" not in current_url or not login_surface_visible:
             browser.get("https://www.linkedin.com/login")
             time.sleep(2)
+            log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
 
         username_field = runAiBot.find_first_visible_login_element(
             [
@@ -208,10 +221,23 @@ def submit_login():
             timeout=12.0,
         )
         runAiBot.fill_login_input(username_field, username)
+        log_milestone_and_screenshot("USERNAME_TYPED")
+        
         runAiBot.fill_login_input(password_field, password)
-        print("LOGIN_SUBMIT_CLICKED", flush=True)
+        log_milestone_and_screenshot("PASSWORD_TYPED")
+        
+        log_milestone_and_screenshot("SIGNIN_CLICKED")
         runAiBot.submit_linkedin_login_form()
         time.sleep(4)
+        
+        state = current_state()
+        if state.get("status") == "LOGIN_SUCCESS":
+            log_milestone_and_screenshot("LOGIN_SUCCESS")
+        elif state.get("status") == "LOGIN_CHALLENGE_REQUIRED":
+            log_milestone_and_screenshot("LOGIN_CHALLENGE_REQUIRED")
+        else:
+            log_milestone_and_screenshot("LOGIN_FAILED")
+
         return jsonify(state_with_screenshot())
     except Exception as error:
         traceback.print_exc()

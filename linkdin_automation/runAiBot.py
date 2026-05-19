@@ -832,8 +832,20 @@ def login_LN() -> bool:
                     ],
                     timeout=12.0,
                 )
+                print_lg("LOGIN_PAGE_LOADED")
+                screenshot(driver, "login", "LOGIN_PAGE_LOADED")
+                
                 fill_login_input(username_field, cleaned_username)
+                print_lg("USERNAME_TYPED")
+                screenshot(driver, "login", "USERNAME_TYPED")
+                
                 fill_login_input(password_field, cleaned_password)
+                print_lg("PASSWORD_TYPED")
+                screenshot(driver, "login", "PASSWORD_TYPED")
+                
+                print_lg("SIGNIN_CLICKED")
+                screenshot(driver, "login", "SIGNIN_CLICKED")
+                
                 submit_linkedin_login_form()
                 break
             except Exception as form_error:
@@ -850,10 +862,20 @@ def login_LN() -> bool:
     try:
         # Wait until successful redirect, indicating successful login
         WebDriverWait(driver, 30).until(lambda _: is_logged_in_LN())
+        print_lg("LOGIN_SUCCESS")
+        screenshot(driver, "login", "LOGIN_SUCCESS")
         print_lg("Login successful!")
         return True
     except Exception as e:
         print_lg("Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.")
+        current_url = (driver.current_url or "").lower()
+        if any(marker in current_url for marker in ("/checkpoint", "/challenge", "/captcha")):
+            print_lg("LOGIN_CHALLENGE_REQUIRED")
+            screenshot(driver, "login", "LOGIN_CHALLENGE_REQUIRED")
+        else:
+            print_lg("LOGIN_FAILED")
+            screenshot(driver, "login", "LOGIN_FAILED")
+
         if should_fail_fast_linkedin_login():
             print_lg(
                 "Automatic LinkedIn login did not complete successfully. "
@@ -2889,6 +2911,10 @@ def main() -> dict[str, str | int | bool]:
     try:
         global linkedIn_tab, tabs_count, useNewResume, aiClient, options, driver, actions, wait
         print_lg(f"Starting LinkedIn Automation in PIPELINE_MODE={pipeline_mode}")
+        print_lg("CONFIG_LOADED")
+        print_lg("LINKEDIN_USERNAME_PRESENT={}".format(str(bool(username and username.strip() and username.strip() != 'username@example.com')).lower()))
+        print_lg("LINKEDIN_PASSWORD_PRESENT={}".format(str(bool(password and password.strip() and password.strip() != 'example_password')).lower()))
+        print_lg("LINKEDIN_AUTO_LOGIN={}".format(str(bool(linkedin_auto_login)).lower()))
         alert_title = "Error Occurred. Closing Browser!"
         validate_config()
         ensure_applied_jobs_csv_schema()

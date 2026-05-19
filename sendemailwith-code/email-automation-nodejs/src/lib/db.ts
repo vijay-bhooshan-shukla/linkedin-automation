@@ -22,7 +22,7 @@ if (!process.env.LOG_DIR) {
   process.env.LOG_DIR = hasDataDir ? '/data/logs' : '/app/data/logs';
 }
 if (!process.env.SQLITE_DB_PATH) {
-  process.env.SQLITE_DB_PATH = hasDataDir ? '/data/app.db' : '/app/data/app.db';
+  process.env.SQLITE_DB_PATH = '/app/data/app.db';
 }
 
 // Automatically create persistent folders if missing
@@ -56,18 +56,7 @@ export function getDbPathOrUrl(): { isPostgres: boolean; pathOrUrl: string } {
   }
 
   // Fallback to SQLite
-  if (process.env.RENDER || fs.existsSync('/data')) {
-    return { isPostgres: false, pathOrUrl: '/data/app.db' };
-  }
-
-  // Local SQLite path
-  const pipelineRoot = process.env.PIPELINE_DATA_DIR?.trim()
-    ? path.resolve(process.env.PIPELINE_DATA_DIR)
-    : process.env.PIPELINE_ROOT?.trim()
-      ? path.resolve(process.env.PIPELINE_ROOT)
-      : path.join(process.cwd(), '..', '..', 'pipeline');
-
-  return { isPostgres: false, pathOrUrl: path.join(pipelineRoot, 'pipeline.db') };
+  return { isPostgres: false, pathOrUrl: '/app/data/app.db' };
 }
 
 const { isPostgres, pathOrUrl } = getDbPathOrUrl();

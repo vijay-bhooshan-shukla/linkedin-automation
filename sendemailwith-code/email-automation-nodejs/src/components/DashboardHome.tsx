@@ -26,6 +26,7 @@ import WorkflowRunsTable from '@/components/WorkflowRunsTable';
 import WorkflowStageCard from '@/components/WorkflowStageCard';
 import LiveLogs from '@/components/LiveLogs';
 import LinkedInManualLoginModal from '@/components/LinkedInManualLoginModal';
+import LinkedInLoginSetup from '@/components/LinkedInLoginSetup';
 import { readApiJson } from '@/lib/api-client';
 import type {
   EditableConfigField,
@@ -746,6 +747,10 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
         </header>
 
         <main className="workflow-content">
+          {activeTab === 'login-setup' ? (
+            <LinkedInLoginSetup />
+          ) : (
+            <>
           <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="eyebrow">Automation Workflows</p>
@@ -1025,6 +1030,8 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
           <section className="mt-8">
             <WorkflowRunsTable runs={dashboard.recentRuns} onDownload={handleArtifactDownload} />
           </section>
+            </>
+          )}
         </main>
       </div>
     </div>

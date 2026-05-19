@@ -69,7 +69,7 @@ LINKEDIN_CONFIG_FILES = {
         "label": "Questions",
         "path": ("linkdin_automation", "config", "questions.py"),
         "fields": {
-            "default_resume_path": "text",
+
             "years_of_experience": "text",
             "require_visa": "text",
             "website": "text",
@@ -443,6 +443,34 @@ def update_editable_linkedin_config(root: str | Path | None, updates: dict[str, 
         config_path = _config_file_path(root, section)
         file_info = LINKEDIN_CONFIG_FILES[section]
         _update_python_assignments(config_path, raw_section_updates, file_info["fields"])
+        if section == "secrets":
+            try:
+                import sqlite3
+                import os
+                db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
+                os.makedirs(os.path.dirname(db_path), exist_ok=True)
+                conn = sqlite3.connect(db_path, timeout=5.0)
+                conn.execute("CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+                if "username" in raw_section_updates:
+                    conn.execute(
+                        "INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                        ("LINKEDIN_USERNAME", str(raw_section_updates["username"]))
+                    )
+                if "password" in raw_section_updates:
+                    conn.execute(
+                        "INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                        ("LINKEDIN_PASSWORD", str(raw_section_updates["password"]))
+                    )
+                if "linkedin_auto_login" in raw_section_updates:
+                    conn.execute(
+                        "INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                        ("LINKEDIN_AUTO_LOGIN", str(raw_section_updates["linkedin_auto_login"]).lower())
+                    )
+                conn.commit()
+                conn.close()
+                print("Credentials synced to DB config table.", flush=True)
+            except Exception as e:
+                print(f"Failed to sync credentials to DB config table: {e}", flush=True)
     return load_editable_linkedin_config(root)
 
 

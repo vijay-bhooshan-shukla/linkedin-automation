@@ -26,10 +26,28 @@ export default function LinkedInLoginSetup() {
   const [isResumeUploading, setIsResumeUploading] = useState<boolean>(false);
   const [resumeSuccess, setResumeSuccess] = useState<string | null>(null);
   const [resumeError, setResumeError] = useState<string | null>(null);
+  const [resumeExists, setResumeExists] = useState<boolean>(false);
+  const [resumePath, setResumePath] = useState<string>('/app/data/resumes/default/resume.pdf');
+
+  const checkResumeStatus = async () => {
+    try {
+      const res = await fetch('/api/resume/status');
+      if (res.ok) {
+        const data = await res.json();
+        setResumeExists(data.uploaded);
+        if (data.path) {
+          setResumePath(data.path);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch resume status:', e);
+    }
+  };
 
   // Fetch initial status on load
   useEffect(() => {
     handleCheckStatus();
+    checkResumeStatus();
   }, []);
 
   // Poll screenshot every 3 seconds if livestream is active or any action is loading
@@ -154,7 +172,7 @@ export default function LinkedInLoginSetup() {
     formData.append('file', resumeFile);
 
     try {
-      const res = await fetch('/api/pipeline/upload-resume', {
+      const res = await fetch('/api/resume/upload', {
         method: 'POST',
         body: formData,
       });
@@ -162,6 +180,10 @@ export default function LinkedInLoginSetup() {
       if (res.ok) {
         setResumeSuccess(`Resume uploaded successfully to: ${data.path}`);
         setResumeFile(null);
+        setResumeExists(true);
+        if (data.path) {
+          setResumePath(data.path);
+        }
       } else {
         setResumeError(data.error || 'Failed to upload resume');
       }
@@ -280,7 +302,20 @@ export default function LinkedInLoginSetup() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 font-sans">Resume Settings</h3>
-                <p className="text-xs text-slate-500">Upload your default application resume</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-xs text-slate-500">Upload your default application resume</span>
+                  {resumeExists ? (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      <CheckCircle2 className="h-2.5 w-2.5" />
+                      Uploaded
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                      <AlertTriangle className="h-2.5 w-2.5" />
+                      Missing
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 

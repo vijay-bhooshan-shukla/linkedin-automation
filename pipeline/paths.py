@@ -16,7 +16,8 @@ if not os.environ.get("BROWSER_PROFILE_DIR"):
 if not os.environ.get("LOG_DIR"):
     os.environ["LOG_DIR"] = "/data/logs" if has_data_dir else "/app/data/logs"
 if not os.environ.get("SQLITE_DB_PATH"):
-    os.environ["SQLITE_DB_PATH"] = "/data/app.db" if has_data_dir else "/app/data/app.db"
+    os.environ["SQLITE_DB_PATH"] = "/app/data/app.db"
+
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,7 +74,7 @@ class PipelinePaths:
         resolved_root = resolve_pipeline_root(root)
         return cls(
             root=resolved_root,
-            database=Path(__import__('os').environ.get("DATABASE_URL", "")) if __import__('os').environ.get("DATABASE_URL") else (Path(__import__('os').environ.get("SQLITE_DB_PATH", "")) if __import__('os').environ.get("SQLITE_DB_PATH") else (Path("/data/app.db") if (__import__('os').environ.get("RENDER") or __import__('os').path.exists("/data")) else resolved_root / "pipeline.db")),
+            database=Path(__import__('os').environ.get("DATABASE_URL", "")) if __import__('os').environ.get("DATABASE_URL") else Path(__import__('os').environ.get("SQLITE_DB_PATH", "/app/data/app.db")),
             runs_dir=resolved_root / "runs",
             meta_dir=resolved_root / "meta",
             logs_root=resolved_root / "logs",

@@ -5,14 +5,14 @@ import type { EditableLinkedInConfigUpdates } from '@/types';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-
 export async function GET() {
   try {
     const payload = await getWorkflowConfig();
     return NextResponse.json(payload);
   } catch (error: unknown) {
+    console.error('[API CONFIG GET ERROR]', error);
     const message = error instanceof Error ? error.message : 'Failed to load automation config.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }
 
@@ -25,7 +25,8 @@ export async function POST(req: Request) {
     const payload = await saveWorkflowConfig(updates);
     return NextResponse.json(payload);
   } catch (error: unknown) {
+    console.error('[API CONFIG POST ERROR]', error);
     const message = error instanceof Error ? error.message : 'Failed to save automation config.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

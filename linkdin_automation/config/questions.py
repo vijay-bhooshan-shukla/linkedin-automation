@@ -24,7 +24,7 @@ import os
 # >>>>>>>>>>> Easy Apply Questions & Inputs <<<<<<<<<<<
 
 # Give an relative path of your default resume to be uploaded. If file in not found, will continue using your previously uploaded resume in LinkedIn.
-default_resume_path = '/app/data/resumes/default/resume.pdf'
+default_resume_path = os.environ.get("DEFAULT_RESUME_PATH", "").strip() or '/app/data/resumes/default/resume.pdf'
 
 # What do you want to answer for questions that ask about years of experience you have, this is different from current_experience? 
 years_of_experience = '2'
