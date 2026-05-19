@@ -12,17 +12,17 @@ export async function GET() {
     const payload = await findWorkflowDashboard();
     const duration = Date.now() - start;
     console.log(`[API] /api/dashboard/overview - Success (${duration}ms)`);
-    return NextResponse.json(payload);
+    return NextResponse.json({ ok: true, ...payload });
   } catch (error: unknown) {
     const duration = Date.now() - start;
     const message = error instanceof Error ? error.message : 'Failed to load workflow dashboard.';
     console.error(`[API] /api/dashboard/overview - Error after ${duration}ms: ${message}`);
-    // Return a 200 with error info so the UI doesn't show a hard 502/error
     return NextResponse.json({ 
+      ok: false,
+      error: message,
       activeRun: null, 
       recentRuns: [], 
-      latestFailure: null,
-      error: message 
+      latestFailure: null
     });
   }
 }

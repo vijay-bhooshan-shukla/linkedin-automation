@@ -90,6 +90,17 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   const [activeConfigSection, setActiveConfigSection] = useState('personals');
   const [selectedTab, setSelectedTab] = useState<PreviewTab>('applied');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'login-setup'>('dashboard');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab === 'login-setup') {
+        setActiveTab('login-setup');
+      }
+    }
+  }, []);
+
   const [manualLoginRunId, setManualLoginRunId] = useState<string | null>(null);
   const [templateBody, setTemplateBody] = useState(() => getStoredValue('rr_template_body_v3', DEFAULT_BODY));
   const [templateSubject, setTemplateSubject] = useState(() => getStoredValue('rr_template_subject_v3', DEFAULT_SUBJECT));
@@ -708,6 +719,12 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
             >
               LinkedIn Session & Resume
             </button>
+            <a
+              href="/linkedin-login"
+              className="sidebar-link w-full text-left flex items-center gap-2"
+            >
+              Manual LinkedIn Login
+            </a>
             <div className="sidebar-link opacity-60 pointer-events-none">Workflows</div>
             <div className="sidebar-link opacity-60 pointer-events-none">CSV Manager</div>
             <div className="sidebar-link opacity-60 pointer-events-none">Logs</div>

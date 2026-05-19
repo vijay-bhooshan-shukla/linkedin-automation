@@ -9,20 +9,19 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
 
+# Enforce same browser profile directory globally
+os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
+os.environ.setdefault("HEADLESS", "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 LINKEDIN_ROOT = WORKSPACE_ROOT / "linkdin_automation"
 if str(LINKEDIN_ROOT) not in sys.path:
     sys.path.append(str(LINKEDIN_ROOT))
 
-os.environ.setdefault("HEADLESS", "true")
-os.environ.setdefault("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
-
 from selenium.webdriver.common.by import By  # noqa: E402
 
 from modules.open_chrome import createChromeSession  # noqa: E402
 import runAiBot  # noqa: E402
-
 
 app = Flask(__name__)
 driver_lock = threading.RLock()
@@ -30,6 +29,9 @@ driver = None
 options = None
 actions = None
 wait = None
+
+login_in_progress = False
+last_submit_failed = False
 
 
 def screenshot_path() -> Path:
@@ -115,6 +117,7 @@ def log_milestone_and_screenshot(milestone: str):
 
 
 def current_state() -> dict[str, object]:
+    global login_in_progress, last_submit_failed
     browser = ensure_driver()
     _bind_run_ai_bot()
     current_url = browser.current_url or ""
@@ -129,8 +132,13 @@ def current_state() -> dict[str, object]:
 
     if logged_in:
         status = "LOGIN_SUCCESS"
+        last_submit_failed = False
+    elif login_in_progress:
+        status = "LOGIN_IN_PROGRESS"
     elif challenge_required:
         status = "LOGIN_CHALLENGE_REQUIRED"
+    elif last_submit_failed:
+        status = "LOGIN_FAILED"
     else:
         status = "LOGIN_REQUIRED"
 
@@ -171,63 +179,28 @@ def status_endpoint():
         return jsonify({"error": str(error)}), 500
 
 
-@app.post("/submit-login")
-def submit_login_alias():
-    return submit_login()
-
-
-@app.post("/check-login")
-def check_login_alias():
-    return check_login()
-
-
-@app.get("/health")
-def health():
-    return jsonify({"ok": True, "hasBrowser": _driver_is_alive()})
-
-
-@app.post("/start")
-def start_login():
-    try:
-        browser = ensure_driver()
-        _bind_run_ai_bot()
-        if not runAiBot.is_logged_in_LN():
-            browser.get("https://www.linkedin.com/login")
-            time.sleep(2)
-            log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
-        else:
-            log_milestone_and_screenshot("LOGIN_SUCCESS")
-        print("MANUAL_LOGIN_MODAL_OPENED", flush=True)
-        return jsonify(state_with_screenshot())
-    except Exception as error:
-        traceback.print_exc()
-        return jsonify({"error": str(error)}), 500
-
-
-@app.get("/screenshot")
-def screenshot():
-    try:
-        path = save_screenshot()
-        print("LOGIN_SCREENSHOT_SERVED", flush=True)
-        return send_file(path, mimetype="image/png", max_age=0)
-    except Exception as error:
-        traceback.print_exc()
-        return jsonify({"error": str(error)}), 500
-
-
 @app.post("/submit")
+@app.post("/submit-login")
 def submit_login():
+    global login_in_progress, last_submit_failed
     payload = request.get_json(silent=True) or {}
     username = str(payload.get("username") or "").strip()
     password = str(payload.get("password") or "").strip()
     if not username or not password:
         return jsonify({"error": "username and password are required"}), 400
 
+    login_in_progress = True
+    last_submit_failed = False
+
     try:
         browser = ensure_driver()
         _bind_run_ai_bot()
+        
+        log_milestone_and_screenshot("LOGIN_SUBMIT_CLICKED")
+
         if runAiBot.is_logged_in_LN():
             log_milestone_and_screenshot("LOGIN_SUCCESS")
+            login_in_progress = False
             return jsonify(state_with_screenshot())
 
         current_url = (browser.current_url or "").lower()
@@ -272,7 +245,7 @@ def submit_login():
             log_milestone_and_screenshot("LOGIN_FORM_FOUND")
 
         runAiBot.fill_login_input(username_field, username)
-        log_milestone_and_screenshot("USERNAME_TYPED")
+        log_milestone_and_screenshot("EMAIL_TYPED")
         
         runAiBot.fill_login_input(password_field, password)
         log_milestone_and_screenshot("PASSWORD_TYPED")
@@ -285,14 +258,20 @@ def submit_login():
         if state.get("status") == "LOGIN_SUCCESS":
             log_milestone_and_screenshot("LOGIN_SUCCESS")
             log_milestone_and_screenshot("CONTINUING_JOB_APPLY")
+            last_submit_failed = False
         elif state.get("status") == "LOGIN_CHALLENGE_REQUIRED":
             log_milestone_and_screenshot("LOGIN_CHALLENGE_REQUIRED")
+            last_submit_failed = False
         else:
             log_milestone_and_screenshot("LOGIN_FAILED")
+            last_submit_failed = True
 
+        login_in_progress = False
         return jsonify(state_with_screenshot())
     except Exception as error:
         traceback.print_exc()
+        login_in_progress = False
+        last_submit_failed = True
         try:
             state = state_with_screenshot()
         except Exception:
@@ -301,14 +280,29 @@ def submit_login():
 
 
 @app.post("/check")
+@app.post("/check-login")
 def check_login():
     payload = request.get_json(silent=True) or {}
     release_on_success = bool(payload.get("releaseOnSuccess"))
     try:
         state = state_with_screenshot()
-        if state.get("status") == "LOGIN_SUCCESS" and release_on_success:
-            release_driver()
+        if state.get("status") == "LOGIN_SUCCESS":
+            log_milestone_and_screenshot("LOGIN_SUCCESS")
+            log_milestone_and_screenshot("CONTINUING_JOB_APPLY")
+            if release_on_success:
+                release_driver()
         return jsonify(state)
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.get("/screenshot")
+def screenshot():
+    try:
+        path = save_screenshot()
+        print("LOGIN_SCREENSHOT_SERVED", flush=True)
+        return send_file(path, mimetype="image/png", max_age=0)
     except Exception as error:
         traceback.print_exc()
         return jsonify({"error": str(error)}), 500

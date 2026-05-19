@@ -29,9 +29,9 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json(result);
+    return NextResponse.json({ ok: true, ...result });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to check LinkedIn login.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message });
   }
 }

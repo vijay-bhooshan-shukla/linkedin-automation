@@ -1,0 +1,472 @@
+'use client';
+
+/* eslint-disable @next/next/no-img-element */
+
+import React, { useEffect, useState } from 'react';
+import {
+  Ban,
+  Bell,
+  CheckCircle2,
+  KeyRound,
+  LoaderCircle,
+  Menu,
+  RefreshCcw,
+  Rocket,
+  Search,
+  Settings,
+} from 'lucide-react';
+import { readApiJson } from '@/lib/api-client';
+
+type LinkedInStatusResponse = {
+  ok: boolean;
+  status: string;
+  currentUrl: string;
+  pageTitle: string;
+  loginRequired: boolean;
+  challengeRequired: boolean;
+  screenshotUrl: string;
+  runId?: string;
+  runStatus?: string;
+  error?: string;
+};
+
+type ResumeStatusResponse = {
+  uploaded: boolean;
+  path: string;
+  error?: string;
+};
+
+export default function LinkedInLoginPage() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [status, setStatus] = useState('LOGIN_REQUIRED');
+  const [currentUrl, setCurrentUrl] = useState('');
+  const [pageTitle, setPageTitle] = useState('');
+  const [screenshotTick, setScreenshotTick] = useState(Date.now());
+  
+  const [runId, setRunId] = useState('');
+  const [runStatus, setRunStatus] = useState('idle');
+  const [resumeUploaded, setResumeUploaded] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+
+  // 1. Fetch Resume Status and Initial Helper State
+  useEffect(() => {
+    let active = true;
+
+    async function loadInitialData() {
+      try {
+        const resumeRes = await fetch('/api/resume/status');
+        const resumeData = await readApiJson<ResumeStatusResponse>(resumeRes, 'Failed to fetch resume status.');
+        if (active) {
+          setResumeUploaded(resumeData.uploaded);
+        }
+
+        const statusRes = await fetch('/api/linkedin-login/status');
+        const statusData = await readApiJson<LinkedInStatusResponse>(statusRes, 'Failed to fetch helper status.');
+        if (active && statusData.ok) {
+          setStatus(statusData.status);
+          setCurrentUrl(statusData.currentUrl);
+          setPageTitle(statusData.pageTitle);
+          setRunId(statusData.runId || '');
+          setRunStatus(statusData.runStatus || 'idle');
+        }
+      } catch (err: unknown) {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Error initializing page.');
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadInitialData();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // 2. Poll Status and Screenshot Every 2 Seconds
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch('/api/linkedin-login/status');
+        const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to update status.');
+        if (data.ok) {
+          setStatus(data.status);
+          setCurrentUrl(data.currentUrl);
+          setPageTitle(data.pageTitle);
+          setRunId(data.runId || '');
+          setRunStatus(data.runStatus || 'idle');
+          setScreenshotTick(Date.now());
+        }
+      } catch {
+        // Silently ignore polling errors to keep UI smooth
+      }
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // 3. Handle Auto-start Job Apply when LOGIN_SUCCESS is detected
+  useEffect(() => {
+    if (status === 'LOGIN_SUCCESS') {
+      if (runStatus === 'manual_login_required' || runStatus === 'waiting_login') {
+        setInfoMessage('Login successful! Continuing existing job apply automation...');
+        const timer = setTimeout(() => {
+          window.location.href = '/';
+        }, 3000);
+        return () => clearTimeout(timer);
+      } else if (runStatus === 'idle' || runStatus === 'completed' || runStatus === 'failed') {
+        if (!resumeUploaded) {
+          setError('Upload resume before applying');
+          return;
+        }
+
+        setInfoMessage('Login successful! Auto-starting job apply automation...');
+        const startPipeline = async () => {
+          try {
+            const startRes = await fetch('/api/pipeline/start', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({}),
+            });
+            const startData = await readApiJson<{ run: { runId: string } }>(startRes, 'Failed to start pipeline.');
+            setInfoMessage(`Job apply run started successfully (ID: ${startData.run.runId}). Redirecting to dashboard...`);
+            setTimeout(() => {
+              window.location.href = '/';
+            }, 3000);
+          } catch (startErr: unknown) {
+            setError(startErr instanceof Error ? startErr.message : 'Failed to start job apply pipeline.');
+          }
+        };
+
+        void startPipeline();
+      }
+    }
+  }, [status, runStatus, resumeUploaded]);
+
+  // 4. Submit login credentials
+  const handleSubmitLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!resumeUploaded) {
+      setError('Upload resume before applying');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError(null);
+    setInfoMessage('Submitting credentials login...');
+    try {
+      const res = await fetch('/api/linkedin-login/submit-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, runId }),
+      });
+      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to submit login.');
+      if (data.ok) {
+        setStatus(data.status);
+        setCurrentUrl(data.currentUrl);
+        setPageTitle(data.pageTitle);
+        setScreenshotTick(Date.now());
+        setInfoMessage('Credentials submitted. Waiting for page response...');
+        if (data.status === 'LOGIN_SUCCESS') {
+          setPassword('');
+        }
+      } else {
+        setError(data.error || 'Failed to submit credentials.');
+      }
+    } catch (submitErr: unknown) {
+      setError(submitErr instanceof Error ? submitErr.message : 'Failed to submit login.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // 5. Check Login Status manually
+  const handleCheckStatus = async () => {
+    setIsChecking(true);
+    setError(null);
+    setInfoMessage('Checking login status...');
+    try {
+      const res = await fetch('/api/linkedin-login/check-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ runId }),
+      });
+      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to check status.');
+      if (data.ok) {
+        setStatus(data.status);
+        setCurrentUrl(data.currentUrl);
+        setPageTitle(data.pageTitle);
+        setScreenshotTick(Date.now());
+        setInfoMessage('Status updated.');
+      } else {
+        setError(data.error || 'Failed to check status.');
+      }
+    } catch (checkErr: unknown) {
+      setError(checkErr instanceof Error ? checkErr.message : 'Failed to verify LinkedIn login.');
+    } finally {
+      setIsChecking(false);
+    }
+  };
+
+  const statusBadgeClass = (s: string) => {
+    switch (s) {
+      case 'LOGIN_SUCCESS':
+        return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+      case 'LOGIN_IN_PROGRESS':
+        return 'bg-sky-100 text-sky-700 border border-sky-200';
+      case 'LOGIN_CHALLENGE_REQUIRED':
+        return 'bg-amber-100 text-amber-700 border border-amber-200';
+      case 'LOGIN_FAILED':
+        return 'bg-rose-100 text-rose-700 border border-rose-200';
+      default:
+        return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+  };
+
+  const screenshotUrl = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${screenshotTick}`;
+
+  return (
+    <div className="workflow-app-shell">
+      <aside className="workflow-sidebar">
+        <div>
+          <div className="brand-lockup">
+            <div className="brand-badge">
+              <Rocket className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">RocketFlow</h1>
+              <p className="text-sm text-slate-500">Automation workflows</p>
+            </div>
+          </div>
+
+          <nav className="mt-10 space-y-2">
+            <a
+              href="/"
+              className="sidebar-link w-full text-left flex items-center gap-2"
+            >
+              Dashboard
+            </a>
+            <a
+              href="/?tab=login-setup"
+              className="sidebar-link w-full text-left flex items-center gap-2"
+            >
+              LinkedIn Session & Resume
+            </a>
+            <a
+              href="/linkedin-login"
+              className="sidebar-link sidebar-link-active w-full text-left flex items-center gap-2"
+            >
+              Manual LinkedIn Login
+            </a>
+            <div className="sidebar-link opacity-60 pointer-events-none">Workflows</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">CSV Manager</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">Logs</div>
+            <div className="sidebar-link opacity-60 pointer-events-none">Settings</div>
+          </nav>
+        </div>
+
+        <div className="rounded-[24px] border border-slate-200 bg-white/80 p-4 text-sm text-slate-600">
+          <p className="font-medium text-slate-900">Need attention?</p>
+          <p className="mt-2">SMTP stays server-side and the dashboard always reflects the latest pipeline manifest.</p>
+        </div>
+      </aside>
+
+      <div className="workflow-main">
+        <header className="workflow-topbar">
+          <div className="flex items-center gap-3">
+            <button type="button" className="icon-surface">
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="search-shell">
+              <Search className="h-4 w-4 text-slate-400" />
+              <input type="text" placeholder="Search anything..." className="search-input" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setScreenshotTick(Date.now())} className="icon-surface">
+              <RefreshCcw className="h-4 w-4" />
+            </button>
+            <button type="button" className="icon-surface" aria-label="Open settings">
+              <Settings className="h-4 w-4" />
+            </button>
+            <button type="button" className="icon-surface">
+              <Bell className="h-4 w-4" />
+            </button>
+            <div className="avatar-pill">A</div>
+          </div>
+        </header>
+
+        <main className="workflow-content">
+          <section className="mb-8">
+            <p className="eyebrow">LinkedIn Browser Controller</p>
+            <h2 className="text-4xl font-semibold tracking-tight text-slate-950">Manual LinkedIn Login</h2>
+            <p className="mt-2 max-w-3xl text-base text-slate-600">
+              Provide LinkedIn credentials to log in using the server's Chrome instance. If a verification challenge (OTP/CAPTCHA) is triggered, complete it inside the browser or wait for the system to verify the session.
+            </p>
+          </section>
+
+          {!resumeUploaded && (
+            <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-center gap-3">
+              <Ban className="h-5 w-5 text-rose-600 flex-shrink-0" />
+              <div>
+                <span className="font-semibold">Upload resume before applying</span>. Please go to the "LinkedIn Session & Resume" tab to upload your resume first.
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+              {error}
+            </div>
+          )}
+
+          {infoMessage && (
+            <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800 flex items-center gap-2">
+              <LoaderCircle className="h-4 w-4 animate-spin text-sky-600" />
+              <span>{infoMessage}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Control Panel Card */}
+            <article className="workflow-card p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                    <KeyRound className="h-5 w-5 text-slate-500" />
+                    Session Control
+                  </h3>
+                  <span className={`px-2.5 py-1 text-xs font-semibold rounded-full uppercase tracking-wider ${statusBadgeClass(status)}`}>
+                    {status.replace('_', ' ')}
+                  </span>
+                </div>
+
+                <form onSubmit={handleSubmitLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      LinkedIn Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      disabled={isSubmitting || !resumeUploaded}
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="email@example.com"
+                      className="form-input w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                      LinkedIn Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      disabled={isSubmitting || !resumeUploaded}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="form-input w-full"
+                    />
+                  </div>
+
+                  <div className="pt-2 flex gap-3">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting || !resumeUploaded}
+                      className="flex-1 px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                          Logging in...
+                        </>
+                      ) : (
+                        'Attempt Credentials Login'
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCheckStatus}
+                      disabled={isChecking || isSubmitting}
+                      className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                    >
+                      {isChecking ? (
+                        <>
+                          <LoaderCircle className="h-4 w-4 animate-spin" />
+                          Checking...
+                        </>
+                      ) : (
+                        'Check Status'
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
+                <div className="flex justify-between">
+                  <span>Current URL:</span>
+                  <span className="font-mono truncate max-w-[200px]" title={currentUrl}>
+                    {currentUrl || 'N/A'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Page Title:</span>
+                  <span className="truncate max-w-[200px]" title={pageTitle}>
+                    {pageTitle || 'N/A'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Active Run Status:</span>
+                  <span className="font-semibold uppercase text-slate-700">{runStatus}</span>
+                </div>
+              </div>
+            </article>
+
+            {/* Live Screenshot Card */}
+            <article className="workflow-card p-6 flex flex-col">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-slate-900">Live Server Chrome View</h3>
+                <span className="text-xs text-slate-400 flex items-center gap-1.5">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                  Live view (2s refresh)
+                </span>
+              </div>
+
+              <div className="relative flex-1 min-h-[300px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
+                {isLoading ? (
+                  <LoaderCircle className="h-8 w-8 animate-spin text-slate-400" />
+                ) : (
+                  <img
+                    src={screenshotUrl}
+                    alt="LinkedIn browser live view"
+                    className="absolute inset-0 w-full h-full object-contain"
+                    onError={(e) => {
+                      // Fallback visual when no helper is running/screenshot is failed
+                      e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+                    }}
+                  />
+                )}
+              </div>
+            </article>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -5,45 +5,39 @@ import { getManualLoginStatus } from '@/lib/linkedin-login';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    const dashboard = await findWorkflowDashboard(1);
-    const activeRun = dashboard.activeRun;
-    
-    let loginRequired = false;
-    let loggedIn = false;
-    let latestScreenshot = '';
+    const dashboard = await findWorkflowDashboard(1).catch(() => null);
+    const activeRun = dashboard?.activeRun;
     const runStatus = activeRun?.status || 'idle';
     const runId = activeRun?.runId || '';
 
-    if (runId && (runStatus === 'manual_login_required' || runStatus === 'waiting_login')) {
-      try {
-        const result = await getManualLoginStatus<{
-          loginRequired?: boolean;
-          status?: string;
-          screenshotUrl?: string;
-        }>();
-        
-        loginRequired = result.loginRequired ?? false;
-        loggedIn = result.status === 'LOGIN_SUCCESS';
-        latestScreenshot = result.screenshotUrl || `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`;
-        
-        await appendPipelineLog(runId, 'info', 'MANUAL_LOGIN_HELPER_HEALTH_OK');
-      } catch (err) {
-        console.error('[API status] Failed to query manual login helper status:', err);
-        // Fallback: If helper is not responding, construct a default screenshot URL
-        latestScreenshot = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`;
-      }
+    const result = await getManualLoginStatus<{
+      status: string;
+      currentUrl: string;
+      pageTitle: string;
+      loginRequired: boolean;
+      challengeRequired: boolean;
+      screenshotUrl: string;
+    }>();
+
+    if (runId) {
+      await appendPipelineLog(runId, 'info', 'MANUAL_LOGIN_HELPER_HEALTH_OK');
     }
 
     return NextResponse.json({
-      loginRequired,
-      loggedIn,
-      latestScreenshot,
+      ok: true,
+      runId,
       runStatus,
+      status: result.status,
+      currentUrl: result.currentUrl,
+      pageTitle: result.pageTitle,
+      loginRequired: result.loginRequired,
+      challengeRequired: result.challengeRequired,
+      screenshotUrl: `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to retrieve LinkedIn login status.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message });
   }
 }
