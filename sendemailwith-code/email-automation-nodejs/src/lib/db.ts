@@ -3,22 +3,45 @@ import sqlite3 from 'sqlite3';
 import path from 'node:path';
 import fs from 'node:fs';
 
+// Fallback environment variable configuration
+if (!process.env.HEADLESS) {
+  process.env.HEADLESS = 'true';
+}
+if (!process.env.RUN_WORKER_IN_WEB) {
+  process.env.RUN_WORKER_IN_WEB = 'true';
+}
+
+const hasDataDir = fs.existsSync('/data');
+if (!process.env.PIPELINE_DATA_DIR) {
+  process.env.PIPELINE_DATA_DIR = hasDataDir ? '/data/pipeline' : '/app/data/pipeline';
+}
+if (!process.env.BROWSER_PROFILE_DIR) {
+  process.env.BROWSER_PROFILE_DIR = '/tmp/chrome-profile';
+}
+if (!process.env.LOG_DIR) {
+  process.env.LOG_DIR = hasDataDir ? '/data/logs' : '/app/data/logs';
+}
+if (!process.env.SQLITE_DB_PATH) {
+  process.env.SQLITE_DB_PATH = hasDataDir ? '/data/app.db' : '/app/data/app.db';
+}
+
 // Automatically create persistent folders if missing
 try {
   const persistentDirs = [
-    '/data',
-    process.env.PIPELINE_DATA_DIR || '/data/pipeline',
-    process.env.BROWSER_PROFILE_DIR || '/data/browser-profile',
-    process.env.LOG_DIR || '/data/logs',
+    process.env.PIPELINE_DATA_DIR,
+    process.env.BROWSER_PROFILE_DIR,
+    process.env.LOG_DIR,
+    path.dirname(process.env.SQLITE_DB_PATH)
   ];
   for (const dir of persistentDirs) {
-    if (!fs.existsSync(dir)) {
+    if (dir && !fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
   }
 } catch (e) {
   console.error('[DB] Failed to ensure persistent directories:', e);
 }
+
 
 export function getDbPathOrUrl(): { isPostgres: boolean; pathOrUrl: string } {
   const dbUrl = process.env.DATABASE_URL?.trim();

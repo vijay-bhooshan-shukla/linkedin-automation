@@ -172,7 +172,19 @@ class PipelineWorker:
         # Execute automation with crash/failure handling
         try:
             self.process_run(run_id)
+            try:
+                updated_record = self.store.get_run(run_id)
+                status = updated_record.get("status")
+                if status == "completed":
+                    print(f"RUN_COMPLETED: run_id={run_id}", flush=True)
+                elif status == "failed":
+                    print(f"RUN_FAILED: run_id={run_id} error={updated_record.get('last_error') or 'Unknown'}", flush=True)
+                else:
+                    print(f"RUN_STAGE_FINISHED: run_id={run_id} status={status}", flush=True)
+            except Exception as get_err:
+                print(f"[Worker] Failed to fetch final status: {get_err}", flush=True)
         except Exception as error:
+            print(f"RUN_FAILED: run_id={run_id} error={error}", flush=True)
             print(f"WORKER_CRASHED: run_id={run_id} error={error}", flush=True)
             try:
                 import traceback
