@@ -107,9 +107,27 @@ def build_waiting_login_note(automation_summary: dict | None) -> str:
 
 class PipelineWorker:
     def __init__(self, root: str | Path | None = None, poll_interval: float = DEFAULT_POLL_INTERVAL_SECONDS) -> None:
+        import os
+        print("WORKER_STARTED", flush=True)
         self.store = PipelineStore(root)
         self.stage_manager = PipelineStageManager(self.store)
         self.poll_interval = poll_interval
+
+        # Startup diagnostics
+        db_url = os.environ.get("DATABASE_URL")
+        sql_db_path = os.environ.get("SQLITE_DB_PATH")
+        pipe_dir = os.environ.get("PIPELINE_DATA_DIR")
+        print(f"DATABASE_URL: {db_url or 'Not Set'}", flush=True)
+        print(f"SQLITE_DB_PATH: {sql_db_path or 'Not Set'}", flush=True)
+        print(f"PIPELINE_DATA_DIR: {pipe_dir or 'Not Set'}", flush=True)
+
+        try:
+            with self.store._connect() as conn:
+                cursor = conn.execute("SELECT COUNT(*) FROM runs WHERE status = 'queued'")
+                queued_count = cursor.fetchone()[0]
+                print(f"Current queued run count: {queued_count}", flush=True)
+        except Exception as e:
+            print(f"Worker startup DB diagnostic failed: {e}", flush=True)
 
     def recover(self) -> list[dict]:
         self._sync_stage_manager_hooks()
@@ -118,7 +136,12 @@ class PipelineWorker:
         return recovered
 
     def run_forever(self) -> None:
+        print("QUEUE_POLLING_STARTED", flush=True)
         while True:
+            try:
+                self.store.update_worker_heartbeat()
+            except Exception as e:
+                print(f"[Worker] Failed to write heartbeat: {e}", flush=True)
             processed = self.process_next_run()
             if not processed:
                 time.sleep(self.poll_interval)
@@ -135,7 +158,33 @@ class PipelineWorker:
         record = self.store.get_next_queued_run()
         if not record:
             return False
-        self.process_run(record["id"])
+        
+        run_id = record["id"]
+        print(f"WORKER_PICKED_RUN: run_id={run_id}", flush=True)
+        
+        # Atomically update DB status immediately to 'running'
+        self.store.update_run(
+            run_id,
+            status="running",
+            note="Worker picked up run. Starting automation pipeline.",
+        )
+        
+        # Execute automation with crash/failure handling
+        try:
+            self.process_run(run_id)
+        except Exception as error:
+            print(f"WORKER_CRASHED: run_id={run_id} error={error}", flush=True)
+            try:
+                import traceback
+                tb_str = traceback.format_exc()
+                self.store.update_run(
+                    run_id,
+                    status="failed",
+                    note=f"Worker crashed during execution: {error}",
+                    last_error=f"{error}\n{tb_str}",
+                )
+            except Exception as db_err:
+                print(f"[Worker] Failed to mark run as failed in DB: {db_err}", flush=True)
         return True
 
     def process_run(self, run_id: str) -> dict:

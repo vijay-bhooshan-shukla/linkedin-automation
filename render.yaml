@@ -1,12 +1,12 @@
 services:
   - type: web
-    name: rocketflow-saas
+    name: rocketflow-web
     env: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    dockerCommand: /app/scripts/start-saas.sh
+    startCommand: /app/scripts/start-saas.sh
     disk:
-      name: saas-data
+      name: rocketflow-data
       mountPath: /data
       sizeGB: 1
     envVars:
@@ -60,9 +60,9 @@ services:
     env: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    dockerCommand: /app/scripts/start-worker.sh
+    startCommand: /app/scripts/start-worker.sh
     disk:
-      name: worker-data
+      name: rocketflow-data
       mountPath: /data
       sizeGB: 1
     envVars:

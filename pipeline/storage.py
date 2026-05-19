@@ -78,6 +78,14 @@ CREATE TABLE IF NOT EXISTS automation_logs (
 )
 """
 
+CREATE_WORKER_HEARTBEAT_SQL = """
+CREATE TABLE IF NOT EXISTS worker_heartbeat (
+    id TEXT PRIMARY KEY,
+    last_poll TEXT NOT NULL
+)
+"""
+
+
 
 CREATE_RUNS_TABLE_SQL = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -161,6 +169,8 @@ class PipelineStore:
                 connection.execute(CREATE_ENRICHMENT_CACHE_TABLE_SQL)
                 connection.execute(CREATE_APPLIED_JOBS_SQL)
                 connection.execute(CREATE_AUTOMATION_LOGS_SQL)
+                connection.execute(CREATE_WORKER_HEARTBEAT_SQL)
+                print("DATABASE_CONNECTED", flush=True)
 
                 if self.is_postgres:
                     cursor = connection.execute("SELECT column_name FROM information_schema.columns WHERE table_name = 'runs'")
@@ -770,3 +780,15 @@ class PipelineStore:
         with self._connect() as connection:
             cursor = connection.execute(sql, (run_id,))
             return [dict(row) for row in cursor.fetchall()]
+
+    def update_worker_heartbeat(self) -> None:
+        now = utc_now_iso()
+        with self._connect() as connection:
+            cursor = connection.execute("SELECT COUNT(*) FROM worker_heartbeat WHERE id = 'main'")
+            exists = cursor.fetchone()[0] > 0
+            if exists:
+                connection.execute("UPDATE worker_heartbeat SET last_poll = ? WHERE id = 'main'", (now,))
+            else:
+                connection.execute("INSERT INTO worker_heartbeat (id, last_poll) VALUES ('main', ?)", (now,))
+            connection.commit()
+
