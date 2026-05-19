@@ -2952,6 +2952,12 @@ def main() -> dict[str, str | int | bool]:
         # Login to LinkedIn
         options, driver, actions, wait = initializeChromeSession()
         try:
+            import sys
+            import os
+            workspace_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+            if workspace_root not in sys.path:
+                sys.path.insert(0, workspace_root)
+
             import pipeline.manual_linkedin_login as manual_login_helper
             manual_login_helper.driver = driver
             manual_login_helper.options = options
@@ -2966,8 +2972,12 @@ def main() -> dict[str, str | int | bool]:
             
             flask_thread = threading.Thread(target=start_flask_helper, daemon=True)
             flask_thread.start()
+            print_lg("MANUAL_LOGIN_HELPER_STARTED")
             print_lg("Manual login helper Flask thread started on port 8765.")
         except Exception as helper_err:
+            import traceback
+            tb_str = traceback.format_exc()
+            print_lg(f"MANUAL_LOGIN_HELPER_IMPORT_FAILED\n{tb_str}")
             print_lg(f"Could not start Flask manual login helper thread: {helper_err}")
         screenshot(driver, "01_browser_started", "browser_started")
         tabs_count = len(driver.window_handles)

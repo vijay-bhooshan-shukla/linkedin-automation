@@ -126,6 +126,17 @@ export default function LinkedInLoginSetup() {
       return;
     }
 
+    try {
+      const parsed = JSON.parse(cookiesJson.trim());
+      if (!Array.isArray(parsed)) {
+        setActionError('Paste cookies as a valid JSON array.');
+        return;
+      }
+    } catch {
+      setActionError('Paste cookies as a valid JSON array.');
+      return;
+    }
+
     setIsCookiesLoading(true);
     setActionError(null);
     setActionSuccess(null);

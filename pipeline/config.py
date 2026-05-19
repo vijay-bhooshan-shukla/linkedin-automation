@@ -468,9 +468,9 @@ def update_editable_linkedin_config(root: str | Path | None, updates: dict[str, 
                     )
                 conn.commit()
                 conn.close()
-                print("Credentials synced to DB config table.", flush=True)
+                logger.info("Credentials synced to DB config table.")
             except Exception as e:
-                print(f"Failed to sync credentials to DB config table: {e}", flush=True)
+                logger.error(f"Failed to sync credentials to DB config table: {e}")
     return load_editable_linkedin_config(root)
 
 

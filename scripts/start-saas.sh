@@ -25,6 +25,7 @@ export DIRECT_EXECUTION_MODE="${DIRECT_EXECUTION_MODE:-true}"
 export DISPLAY="${DISPLAY:-:99}"
 export PORT="${PORT:-3000}"
 export PIPELINE_MODE=true
+export PYTHONPATH=/app:/app/linkdin_automation:${PYTHONPATH:-}
 
 # Ensure directories exist
 mkdir -p "$PIPELINE_DATA_DIR"
