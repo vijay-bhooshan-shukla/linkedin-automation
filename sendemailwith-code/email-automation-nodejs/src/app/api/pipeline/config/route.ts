@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { getWorkflowConfig, saveWorkflowConfig } from '@/lib/pipeline';
 import type { EditableLinkedInConfigUpdates } from '@/types';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+
 export async function GET() {
   try {
     const payload = await getWorkflowConfig();

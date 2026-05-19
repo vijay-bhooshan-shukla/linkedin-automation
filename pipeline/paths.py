@@ -55,7 +55,7 @@ class PipelinePaths:
         resolved_root = resolve_pipeline_root(root)
         return cls(
             root=resolved_root,
-            database=Path(__import__('os').environ.get("DATABASE_URL", "")) if __import__('os').environ.get("DATABASE_URL") else (Path("/data/app.db") if (__import__('os').environ.get("RENDER") or __import__('os').path.exists("/data")) else resolved_root / "pipeline.db"),
+            database=Path(__import__('os').environ.get("DATABASE_URL", "")) if __import__('os').environ.get("DATABASE_URL") else (Path(__import__('os').environ.get("SQLITE_DB_PATH", "")) if __import__('os').environ.get("SQLITE_DB_PATH") else (Path("/data/app.db") if (__import__('os').environ.get("RENDER") or __import__('os').path.exists("/data")) else resolved_root / "pipeline.db")),
             runs_dir=resolved_root / "runs",
             meta_dir=resolved_root / "meta",
             logs_root=resolved_root / "logs",
@@ -65,6 +65,9 @@ class PipelinePaths:
         )
 
     def ensure_directories(self) -> None:
+        db_str = str(self.database)
+        if not (db_str.startswith("postgres://") or db_str.startswith("postgresql://")):
+            self.database.parent.mkdir(parents=True, exist_ok=True)
         self.root.mkdir(parents=True, exist_ok=True)
         self.runs_dir.mkdir(parents=True, exist_ok=True)
         self.meta_dir.mkdir(parents=True, exist_ok=True)

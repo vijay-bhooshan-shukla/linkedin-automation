@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
-import { getPipelineRoot } from '@/lib/pipeline';
+import { getLatestLogs } from '@/lib/pipeline';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
   try {
@@ -12,24 +13,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'runId is required' }, { status: 400 });
     }
 
-    const pipelineRoot = getPipelineRoot();
-    const logPaths = [
-      path.join(pipelineRoot, runId, 'automation.log'),
-      path.join(pipelineRoot, runId, 'logs', 'automation.log'),
-    ];
-
-    for (const logPath of logPaths) {
-      try {
-        const content = await fs.readFile(logPath, 'utf-8');
-        const lines = content.split(/\r?\n/);
-        const last100 = lines.slice(-100).join('\n');
-        return NextResponse.json({ logs: last100 });
-      } catch {
-        // Try the next known log location.
-      }
-    }
-
-    return NextResponse.json({ logs: 'No logs available yet.' });
+    const logs = await getLatestLogs(runId, 100);
+    return NextResponse.json({ logs: logs.join('\n') || 'No logs available yet.' });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to load logs.';
     return NextResponse.json({ error: message }, { status: 500 });

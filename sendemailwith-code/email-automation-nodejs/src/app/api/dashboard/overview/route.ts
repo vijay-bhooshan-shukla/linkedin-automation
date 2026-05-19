@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { findWorkflowDashboard } from '@/lib/pipeline';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+
 export async function GET() {
   const start = Date.now();
   console.log('[API] /api/dashboard/overview - Start');

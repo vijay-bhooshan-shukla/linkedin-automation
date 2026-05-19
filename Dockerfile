@@ -1,13 +1,10 @@
-FROM temporalio/temporal:1.5.1 AS temporal-cli
-
-FROM node:20-bookworm
+FROM node:20-bookworm-slim
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production \
     PIPELINE_WORKSPACE_ROOT=/app \
     PIPELINE_ROOT=/app/data/pipeline \
     PIPELINE_PYTHON=python3 \
-    PIPELINE_TEMPORAL_AUTO_START=true \
     PIPELINE_CHROME_BINARY=/usr/bin/chromium \
     PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
     PIPELINE_CHROME_HEADLESS=true \
@@ -16,8 +13,20 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
 
 WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 \
+      python3-pip \
+      python3-venv \
+      python3-setuptools \
+      make \
+      g++ \
+      pkg-config \
+      sqlite3 \
+      libsqlite3-dev \
+      ca-certificates \
+      curl \
+      bash \
+      xvfb \
       chromium \
       chromium-driver \
       fonts-liberation \
@@ -36,17 +45,9 @@ RUN apt-get update \
       libxfixes3 \
       libxkbcommon0 \
       libxrandr2 \
-      python3 \
-      python3-pip \
-      python3-venv \
-      python3-tk \
-      python3-setuptools \
       libx11-6 \
       libxext6 \
-      xvfb \
     && rm -rf /var/lib/apt/lists/*
-
-COPY --from=temporal-cli /usr/local/bin/temporal /usr/local/bin/temporal
 
 COPY requirements.txt /app/requirements.txt
 RUN python3 -m pip install --break-system-packages --no-cache-dir -r /app/requirements.txt
@@ -54,7 +55,9 @@ RUN python3 -m pip install --break-system-packages --no-cache-dir -r /app/requir
 COPY . /app
 
 WORKDIR /app/sendemailwith-code/email-automation-nodejs
-RUN npm ci --include=dev \
+RUN rm -rf node_modules \
+    && npm ci --include=dev \
+    && npm rebuild sqlite3 --build-from-source \
     && npm run build \
     && npm prune --omit=dev
 

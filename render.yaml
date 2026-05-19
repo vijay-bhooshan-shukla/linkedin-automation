@@ -4,6 +4,11 @@ services:
     env: docker
     plan: free
     dockerfilePath: ./Dockerfile
+    dockerCommand: /app/scripts/start-saas.sh
+    disk:
+      name: saas-data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -12,13 +17,19 @@ services:
       - key: PIPELINE_WORKSPACE_ROOT
         value: /app
       - key: PIPELINE_ROOT
-        value: /app/data/pipeline
+        value: /data/pipeline
+      - key: PIPELINE_DATA_DIR
+        value: /data/pipeline
+      - key: BROWSER_PROFILE_DIR
+        value: /data/browser-profile
+      - key: LOG_DIR
+        value: /data/logs
+      - key: SQLITE_DB_PATH
+        value: /data/app.db
+      - key: HEADLESS
+        value: "true"
       - key: PIPELINE_PYTHON
         value: python3
-      - key: PIPELINE_TEMPORAL_AUTO_START
-        value: "true"
-      - key: PIPELINE_RUN_ONCE_ALWAYS_FRESH
-        value: "true"
       - key: PIPELINE_CHROME_BINARY
         value: /usr/bin/chromium
       - key: PIPELINE_CHROMEDRIVER
@@ -41,3 +52,59 @@ services:
         value: "true"
       - key: PIPELINE_LINKEDIN_SAFE_MODE
         value: "true"
+      - key: DATABASE_URL
+        sync: false
+
+  - type: worker
+    name: rocketflow-worker
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: /app/scripts/start-worker.sh
+    disk:
+      name: worker-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PIPELINE_WORKSPACE_ROOT
+        value: /app
+      - key: PIPELINE_ROOT
+        value: /data/pipeline
+      - key: PIPELINE_DATA_DIR
+        value: /data/pipeline
+      - key: BROWSER_PROFILE_DIR
+        value: /data/browser-profile
+      - key: LOG_DIR
+        value: /data/logs
+      - key: SQLITE_DB_PATH
+        value: /data/app.db
+      - key: HEADLESS
+        value: "true"
+      - key: PIPELINE_PYTHON
+        value: python3
+      - key: PIPELINE_CHROME_BINARY
+        value: /usr/bin/chromium
+      - key: PIPELINE_CHROMEDRIVER
+        value: /usr/bin/chromedriver
+      - key: PIPELINE_CHROME_HEADLESS
+        value: "true"
+      - key: PIPELINE_LINKEDIN_USERNAME
+        sync: false
+      - key: PIPELINE_LINKEDIN_PASSWORD
+        sync: false
+      - key: ROCKETREACH_API_KEY
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: PIPELINE_LINKEDIN_AUTO_LOGIN
+        value: "true"
+      - key: PIPELINE_LINKEDIN_SAFE_MODE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { getArtifactForRun } from '@/lib/pipeline';
 import type { PipelineArtifactSummary } from '@/types';
 
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+
 const ALLOWED_KEYS = new Set<PipelineArtifactSummary['key']>([
   'appliedCsv',
   'recruitersCsv',

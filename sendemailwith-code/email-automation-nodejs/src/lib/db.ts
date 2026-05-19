@@ -3,10 +3,33 @@ import sqlite3 from 'sqlite3';
 import path from 'node:path';
 import fs from 'node:fs';
 
+// Automatically create persistent folders if missing
+try {
+  const persistentDirs = [
+    '/data',
+    process.env.PIPELINE_DATA_DIR || '/data/pipeline',
+    process.env.BROWSER_PROFILE_DIR || '/data/browser-profile',
+    process.env.LOG_DIR || '/data/logs',
+  ];
+  for (const dir of persistentDirs) {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+  }
+} catch (e) {
+  console.error('[DB] Failed to ensure persistent directories:', e);
+}
+
 export function getDbPathOrUrl(): { isPostgres: boolean; pathOrUrl: string } {
   const dbUrl = process.env.DATABASE_URL?.trim();
   if (dbUrl && (dbUrl.startsWith('postgres://') || dbUrl.startsWith('postgresql://'))) {
     return { isPostgres: true, pathOrUrl: dbUrl };
+  }
+
+  // Use SQLITE_DB_PATH env var first
+  const sqliteEnvPath = process.env.SQLITE_DB_PATH?.trim();
+  if (sqliteEnvPath) {
+    return { isPostgres: false, pathOrUrl: sqliteEnvPath };
   }
 
   // Fallback to SQLite
@@ -42,6 +65,7 @@ if (isPostgres) {
   }
   sqliteDb = new sqlite3.Database(pathOrUrl);
 }
+
 
 export function convertQuery(sql: string): string {
   if (isPostgres) {
