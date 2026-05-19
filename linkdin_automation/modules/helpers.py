@@ -200,7 +200,8 @@ def show_alert(message=None, title="Info", button="OK", text=None):
     alert_title = _stringify_message(title)
     alert_button = _stringify_message(button or "OK")
 
-    if PIPELINE_MODE and not PIPELINE_ENABLE_POPUPS:
+    is_headless = os.environ.get("PIPELINE_RUN_IN_BACKGROUND", "").strip().lower() in _TRUTHY_ENV_VALUES or os.environ.get("RENDER", "").strip().lower() in _TRUTHY_ENV_VALUES
+    if (PIPELINE_MODE and not PIPELINE_ENABLE_POPUPS) or is_headless:
         _emit_console_line(f"[PIPELINE ALERT SUPPRESSED] {alert_title}: {alert_message}")
         return alert_button
 
@@ -217,7 +218,8 @@ def show_confirm(message=None, title="Info", buttons=None, text=None):
     confirm_title = _stringify_message(title)
     confirm_buttons = _normalize_buttons(buttons)
 
-    if PIPELINE_MODE and not PIPELINE_ENABLE_POPUPS:
+    is_headless = os.environ.get("PIPELINE_RUN_IN_BACKGROUND", "").strip().lower() in _TRUTHY_ENV_VALUES or os.environ.get("RENDER", "").strip().lower() in _TRUTHY_ENV_VALUES
+    if (PIPELINE_MODE and not PIPELINE_ENABLE_POPUPS) or is_headless:
         fallback_button = _pick_confirm_fallback(confirm_buttons)
         _emit_console_line(f"[PIPELINE CONFIRM SUPPRESSED] {confirm_title}: {confirm_message} -> {fallback_button}")
         return fallback_button

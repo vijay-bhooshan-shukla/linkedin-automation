@@ -310,10 +310,10 @@ def initializeChromeSession():
         return options, driver, actions, wait
 
     prefer_stable = _should_prefer_stable_chrome()
-    is_windows_pipeline = (os.name == 'nt') and (os.environ.get("PIPELINE_MODE", "").strip().lower() in {"1", "true", "yes", "on"})
+    is_pipeline = (os.environ.get("PIPELINE_MODE", "").strip().lower() in {"1", "true", "yes", "on"})
     attempt_order = (
         [(False, True), (True, True), (False, False), (True, False)]
-        if (prefer_stable or is_windows_pipeline) else
+        if (prefer_stable or is_pipeline or _running_on_hosted_linux()) else
         [(False, False), (True, False), (False, True), (True, True)]
     )
 
