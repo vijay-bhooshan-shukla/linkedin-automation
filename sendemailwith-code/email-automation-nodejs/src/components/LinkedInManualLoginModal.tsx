@@ -119,7 +119,7 @@ export default function LinkedInManualLoginModal({
     setIsSubmitting(true);
     setError(null);
     try {
-      const result = await postJson('/api/linkedin-login/submit', { runId, username, password });
+      const result = await postJson('/api/linkedin-login/submit-login', { runId, username, password });
       applyResult(result);
       if (result.status === 'LOGIN_SUCCESS') {
         setPassword('');
@@ -135,7 +135,7 @@ export default function LinkedInManualLoginModal({
     setIsChecking(true);
     setError(null);
     try {
-      const result = await postJson('/api/linkedin-login/check', { runId });
+      const result = await postJson('/api/linkedin-login/check-login', { runId });
       applyResult(result);
       if (result.status === 'LOGIN_SUCCESS') {
         await onCompleted();
@@ -225,7 +225,7 @@ export default function LinkedInManualLoginModal({
               disabled={busy || !username.trim() || !password.trim()}
             >
               <KeyRound className="h-4 w-4" />
-              {isSubmitting ? 'Submitting...' : 'Submit Login'}
+              {isSubmitting ? 'Submitting...' : 'Attempt Credentials Login'}
             </button>
 
             <button

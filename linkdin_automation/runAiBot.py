@@ -3000,9 +3000,9 @@ def main() -> dict[str, str | int | bool]:
 
         config_source_used = f"username={username_source}, password={password_source}, auto_login={auto_login_source}"
         username_len = len(username) if username else 0
-        password_present = bool(password and password.strip() and password.strip() != 'example_password')
+        password_present = bool(password and password.strip())
 
-        print_lg("LINKEDIN_USERNAME_PRESENT={}".format(str(bool(username and username.strip() and username.strip() != 'username@example.com')).lower()))
+        print_lg("LINKEDIN_USERNAME_PRESENT={}".format(str(bool(username and username.strip())).lower()))
         print_lg(f"LINKEDIN_USERNAME_VALUE_LENGTH={username_len}")
         print_lg(f"LINKEDIN_PASSWORD_PRESENT={str(password_present).lower()}")
         print_lg("LINKEDIN_AUTO_LOGIN={}".format(str(bool(linkedin_auto_login)).lower()))

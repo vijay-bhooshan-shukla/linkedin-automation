@@ -105,3 +105,17 @@ export async function getManualLoginScreenshot(): Promise<{ data: Buffer; conten
   const data = Buffer.from(await response.arrayBuffer());
   return { data, contentType };
 }
+
+export async function getManualLoginStatus<T>(): Promise<T> {
+  await ensureManualLoginHelper();
+  const response = await fetch(helperUrl('/status'), {
+    method: 'GET',
+    cache: 'no-store',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(typeof data.error === 'string' ? data.error : 'LinkedIn manual login helper failed.');
+  }
+  return data as T;
+}
+

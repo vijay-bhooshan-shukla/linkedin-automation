@@ -151,6 +151,36 @@ def state_with_screenshot() -> dict[str, object]:
     return state
 
 
+@app.route("/", methods=["GET", "HEAD"])
+def root():
+    if request.method == "HEAD":
+        return "", 200
+    return jsonify({
+        "ok": True,
+        "service": "manual_linkedin_login",
+        "status": "running"
+    })
+
+
+@app.get("/status")
+def status_endpoint():
+    try:
+        return jsonify(current_state())
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.post("/submit-login")
+def submit_login_alias():
+    return submit_login()
+
+
+@app.post("/check-login")
+def check_login_alias():
+    return check_login()
+
+
 @app.get("/health")
 def health():
     return jsonify({"ok": True, "hasBrowser": _driver_is_alive()})
@@ -178,6 +208,7 @@ def start_login():
 def screenshot():
     try:
         path = save_screenshot()
+        print("LOGIN_SCREENSHOT_SERVED", flush=True)
         return send_file(path, mimetype="image/png", max_age=0)
     except Exception as error:
         traceback.print_exc()
@@ -237,6 +268,9 @@ def submit_login():
             ],
             timeout=12.0,
         )
+        if username_field and password_field:
+            log_milestone_and_screenshot("LOGIN_FORM_FOUND")
+
         runAiBot.fill_login_input(username_field, username)
         log_milestone_and_screenshot("USERNAME_TYPED")
         
@@ -250,6 +284,7 @@ def submit_login():
         state = current_state()
         if state.get("status") == "LOGIN_SUCCESS":
             log_milestone_and_screenshot("LOGIN_SUCCESS")
+            log_milestone_and_screenshot("CONTINUING_JOB_APPLY")
         elif state.get("status") == "LOGIN_CHALLENGE_REQUIRED":
             log_milestone_and_screenshot("LOGIN_CHALLENGE_REQUIRED")
         else:

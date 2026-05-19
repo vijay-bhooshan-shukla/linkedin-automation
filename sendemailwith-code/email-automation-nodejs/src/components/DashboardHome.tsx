@@ -220,7 +220,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   }, [configPayload]);
 
   useEffect(() => {
-    if (!activeRun || !['queued', 'waiting_login', 'manual_login_required', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
+    if (!activeRun || !['queued', 'waiting_login', 'manual_login_required', 'login_required', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
       return;
     }
 
@@ -232,7 +232,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   }, [activeRun, loadDashboard]);
 
   useEffect(() => {
-    if (activeRun?.status === 'waiting_login' || activeRun?.status === 'manual_login_required') {
+    if (activeRun?.status === 'waiting_login' || activeRun?.status === 'manual_login_required' || activeRun?.status === 'login_required') {
       setManualLoginRunId(activeRun.runId);
       return;
     }

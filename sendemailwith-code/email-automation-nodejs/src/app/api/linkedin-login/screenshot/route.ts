@@ -13,6 +13,7 @@ export async function GET(req: Request) {
 
     if (runId) {
       await appendPipelineLog(runId, 'info', 'SCREENSHOT_UPDATED');
+      await appendPipelineLog(runId, 'info', 'LOGIN_SCREENSHOT_SERVED');
     }
 
     const body = new Uint8Array(screenshot.data);

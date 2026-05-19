@@ -13,6 +13,7 @@ export type PipelineRunStatus =
   | 'manual_review'
   | 'waiting_login'
   | 'manual_login_required'
+  | 'login_required'
   | 'linkedin_running'
   | 'rocketreach_running'
   | 'email_running'
