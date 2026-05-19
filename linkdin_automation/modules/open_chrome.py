@@ -16,6 +16,7 @@ version:    26.01.20.5.08
 
 import os
 import re
+import shutil
 import subprocess
 import pathlib
 import sys
@@ -26,10 +27,82 @@ from config.questions import default_resume_path
 from config.secrets import linkedin_auto_login, target_job_link
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from modules.helpers import find_default_profile_directory, critical_error_log, print_lg, show_alert
 from selenium.common.exceptions import SessionNotCreatedException
+
+
+TRUTHY_ENV_VALUES = {"1", "true", "yes", "on"}
+
+
+def _env_truthy(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in TRUTHY_ENV_VALUES
+
+
+def _running_on_hosted_linux() -> bool:
+    return os.name == 'posix' and (
+        _env_truthy("RENDER")
+        or _env_truthy("RAILWAY_ENVIRONMENT")
+        or _env_truthy("PIPELINE_HOSTED_BROWSER")
+    )
+
+
+def _should_run_headless() -> bool:
+    if _env_truthy("PIPELINE_DISABLE_HEADLESS") or _env_truthy("PIPELINE_USE_XVFB"):
+        return False
+    return bool(run_in_background or os.environ.get("RENDER") or _env_truthy("PIPELINE_CHROME_HEADLESS"))
+
+
+def _env_path_override(*names: str) -> str | None:
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return None
+
+
+def _detect_chrome_binary() -> str | None:
+    env_override = _env_path_override("PIPELINE_CHROME_BINARY", "CHROME_BIN", "GOOGLE_CHROME_BIN")
+    if env_override:
+        return env_override
+
+    if os.name == 'posix':
+        for path in ('/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'):
+            if os.path.exists(path):
+                return path
+        return shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+    return None
+
+
+def _detect_chromedriver_binary() -> str | None:
+    env_override = _env_path_override("PIPELINE_CHROMEDRIVER", "CHROMEDRIVER_PATH", "CHROME_DRIVER_PATH")
+    if env_override:
+        return env_override
+
+    discovered = shutil.which("chromedriver")
+    if discovered:
+        return discovered
+    if os.name == 'posix' and os.path.exists('/usr/bin/chromedriver'):
+        return '/usr/bin/chromedriver'
+    return None
+
+
+def _build_chrome_service() -> Service | None:
+    driver_path = _detect_chromedriver_binary()
+    if not driver_path:
+        print_lg("No explicit chromedriver binary found; Selenium Manager will resolve ChromeDriver.")
+        return None
+    print_lg(f"Using ChromeDriver binary: {driver_path}")
+    return Service(executable_path=driver_path)
+
+
+def _profile_dir_for_attempt(is_retry: bool, force_stable: bool) -> str:
+    base_profile = get_default_temp_profile().rstrip("/\\")
+    mode_suffix = "stable" if force_stable else "undetected"
+    retry_suffix = "-retry" if is_retry else ""
+    return f"{base_profile}-{mode_suffix}{retry_suffix}"
 
 
 def _parse_major_version(version_text):
@@ -138,7 +211,7 @@ def _should_prefer_stable_chrome() -> bool:
 def createChromeSession(isRetry: bool = False, force_stable: bool = False):
     print_lg("Browser launch started")
     make_directories([file_name,failed_file_name,screenshot_folder_path,default_resume_path,generated_resume_path+"/temp"])
-    use_stealth_mode = stealth_mode and not force_stable
+    use_stealth_mode = stealth_mode and not force_stable and not _running_on_hosted_linux()
     # Set up WebDriver with Chrome Profile
     if use_stealth_mode:
         try:
@@ -150,13 +223,10 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
         options = Options()
     
     if os.name == 'posix':
-        # Standard paths for Chromium on Render/Linux
-        found_binary = False
-        for path in ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome']:
-            if os.path.exists(path):
-                options.binary_location = path
-                found_binary = True
-                break
+        chrome_binary = _detect_chrome_binary()
+        if chrome_binary:
+            options.binary_location = chrome_binary
+            print_lg(f"Using Chrome binary: {chrome_binary}")
         
         # Enhanced flags for Headless/Docker/Render
         options.add_argument('--no-sandbox')
@@ -164,24 +234,27 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
         options.add_argument('--disable-dev-shm-usage')
         options.add_argument('--disable-gpu')
         options.add_argument('--disable-software-rasterizer')
+        options.add_argument('--disable-background-networking')
+        options.add_argument('--disable-sync')
+        options.add_argument('--disable-notifications')
+        options.add_argument('--disable-crash-reporter')
+        options.add_argument('--password-store=basic')
+        options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
-        # Use a run-specific debugging port to allow concurrent runs
-        run_id_num = sum(ord(c) for c in os.environ.get("PIPELINE_RUN_ID", "0")) % 1000
-        debug_port = 9222 + run_id_num
-        options.add_argument(f'--remote-debugging-port={debug_port}')
+        options.add_argument('--remote-debugging-port=0')
         options.add_argument('--window-size=1365,768')
         options.add_argument('--no-first-run')
         options.add_argument('--no-default-browser-check')
         options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
 
-    if (run_in_background or os.environ.get("RENDER")) and not os.environ.get("DISPLAY"):
+    run_headless = _should_run_headless()
+    if run_headless:
         if os.name == 'posix':
             options.add_argument("--headless=new")
         else:
             options.add_argument("--headless")
     
-    # Force disable headless if DISPLAY is set (we want to use Xvfb)
-    if os.environ.get("DISPLAY"):
+    if os.environ.get("DISPLAY") and not run_headless:
         print_lg(f"DISPLAY={os.environ.get('DISPLAY')} detected. Running in Xvfb instead of headless mode.")
     
     if disable_extensions:  options.add_argument("--disable-extensions")
@@ -189,7 +262,12 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
     print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
     
     profile_dir = find_default_profile_directory()
-    if isRetry:
+    if _running_on_hosted_linux():
+        pipeline_profile_dir = _profile_dir_for_attempt(isRetry, force_stable)
+        pathlib.Path(pipeline_profile_dir).mkdir(parents=True, exist_ok=True)
+        print_lg(f"Using isolated pipeline Chrome profile: {pipeline_profile_dir}")
+        options.add_argument(f"--user-data-dir={pipeline_profile_dir}")
+    elif isRetry:
         print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
         options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
     elif profile_dir and not safe_mode:
@@ -203,9 +281,21 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
         driver = _create_undetected_chrome(options)
     else:
         print_lg("Creating standard Selenium Chrome driver...")
-        driver = webdriver.Chrome(options=options)
+        service = _build_chrome_service()
+        if service is None:
+            driver = webdriver.Chrome(options=options)
+        else:
+            driver = webdriver.Chrome(service=service, options=options)
         
-    driver.maximize_window()
+    try:
+        driver.set_window_size(1365, 768)
+    except Exception as error:
+        print_lg("Could not set Chrome window size; continuing.", error)
+    if not run_headless:
+        try:
+            driver.maximize_window()
+        except Exception as error:
+            print_lg("Could not maximize Chrome window; continuing.", error)
     wait = WebDriverWait(driver, 5)
     actions = ActionChains(driver)
     print_lg("Chrome is ready")

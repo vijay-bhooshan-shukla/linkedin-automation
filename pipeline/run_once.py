@@ -83,7 +83,7 @@ async def run_once(
             print(f"last_error={record['last_error']}", flush=True)
         for line in _final_artifact_lines(record):
             print(line, flush=True)
-        return 0 if status in {"completed", "waiting_review"} else 1
+        return 0 if status in TERMINAL_STATUSES - {"failed"} else 1
     except Exception as e:
         print(f"CRITICAL_ERROR: Pipeline execution failed: {e}", flush=True)
         traceback.print_exc()

@@ -19,6 +19,12 @@ services:
         value: "true"
       - key: PIPELINE_RUN_ONCE_ALWAYS_FRESH
         value: "true"
+      - key: PIPELINE_CHROME_BINARY
+        value: /usr/bin/chromium
+      - key: PIPELINE_CHROMEDRIVER
+        value: /usr/bin/chromedriver
+      - key: PIPELINE_CHROME_HEADLESS
+        value: "true"
       - key: PIPELINE_LINKEDIN_USERNAME
         sync: false
       - key: PIPELINE_LINKEDIN_PASSWORD

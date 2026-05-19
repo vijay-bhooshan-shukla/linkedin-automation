@@ -8,6 +8,9 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     PIPELINE_ROOT=/app/data/pipeline \
     PIPELINE_PYTHON=python3 \
     PIPELINE_TEMPORAL_AUTO_START=true \
+    PIPELINE_CHROME_BINARY=/usr/bin/chromium \
+    PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
+    PIPELINE_CHROME_HEADLESS=true \
     DISPLAY=:99 \
     PORT=3000
 

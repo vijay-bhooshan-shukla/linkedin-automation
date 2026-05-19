@@ -1,4 +1,5 @@
 import importlib
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -43,6 +44,42 @@ class OpenChromeFallbackTests(unittest.TestCase):
         self.assertEqual(create_session.call_args_list[0].kwargs, {"force_stable": True})
         self.assertEqual(create_session.call_args_list[1].args, (True,))
         self.assertEqual(create_session.call_args_list[1].kwargs, {"force_stable": True})
+
+    def test_render_standard_chrome_uses_installed_driver_headless_and_isolated_profile(self) -> None:
+        class FakeDriver:
+            def set_window_size(self, *_args, **_kwargs):
+                return None
+
+            def maximize_window(self):
+                raise AssertionError("Render headless sessions should not maximize Xvfb windows")
+
+        env = {
+            "RENDER": "true",
+            "DISPLAY": ":99",
+            "PIPELINE_RUN_ID": "run-render-proof",
+            "PIPELINE_CHROME_BINARY": "/usr/bin/chromium",
+            "PIPELINE_CHROMEDRIVER": "/usr/bin/chromedriver",
+        }
+
+        with mock.patch.dict(os.environ, env, clear=False), \
+             mock.patch.object(self.chrome.os, "name", "posix"), \
+             mock.patch.object(self.chrome, "make_directories"), \
+             mock.patch.object(self.chrome, "find_default_profile_directory", return_value="/root/.config/google-chrome"), \
+             mock.patch.object(self.chrome, "get_default_temp_profile", return_value="/tmp/auto-job-apply-profile-run-render-proof"), \
+             mock.patch.object(self.chrome.pathlib.Path, "mkdir", return_value=None), \
+             mock.patch.object(self.chrome.webdriver, "Chrome", return_value=FakeDriver()) as webdriver_chrome, \
+             mock.patch.object(self.chrome, "ActionChains", return_value="actions"), \
+             mock.patch.object(self.chrome, "WebDriverWait", return_value="wait"):
+            options, driver, actions, wait = self.chrome.createChromeSession(isRetry=False, force_stable=True)
+
+        self.assertIsInstance(driver, FakeDriver)
+        self.assertEqual(actions, "actions")
+        self.assertEqual(wait, "wait")
+        self.assertEqual(options.binary_location, "/usr/bin/chromium")
+        self.assertIn("--headless=new", options.arguments)
+        self.assertIn("--user-data-dir=/tmp/auto-job-apply-profile-run-render-proof-stable", options.arguments)
+        self.assertNotIn("--user-data-dir=/root/.config/google-chrome", options.arguments)
+        self.assertIn("service", webdriver_chrome.call_args.kwargs)
 
 
 if __name__ == "__main__":
