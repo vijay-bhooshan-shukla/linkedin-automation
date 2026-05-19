@@ -214,11 +214,15 @@ def start_login():
 @app.route("/submit-login", methods=["POST"])
 def submit_login():
     global login_in_progress, last_submit_failed
+    print("SUBMIT_LOGIN_RECEIVED", flush=True)
+
     payload = request.get_json(silent=True) or {}
     username = str(payload.get("username") or "").strip()
     password = str(payload.get("password") or "").strip()
+    runId = str(payload.get("runId") or "").strip()
+
     if not username or not password:
-        return jsonify({"error": "username and password are required"}), 400
+        return jsonify({"ok": False, "error": "username and password are required"}), 400
 
     login_in_progress = True
     last_submit_failed = False
@@ -226,13 +230,7 @@ def submit_login():
     try:
         browser = ensure_driver()
         _bind_run_ai_bot()
-        
-        log_milestone_and_screenshot("LOGIN_SUBMIT_CLICKED")
-
-        if runAiBot.is_logged_in_LN():
-            log_milestone_and_screenshot("LOGIN_SUCCESS")
-            login_in_progress = False
-            return jsonify(state_with_screenshot())
+        print("ACTIVE_DRIVER_FOUND", flush=True)
 
         current_url = (browser.current_url or "").lower()
         login_surface_visible = any(
@@ -242,75 +240,177 @@ def submit_login():
         if "linkedin.com" not in current_url or not login_surface_visible:
             browser.get("https://www.linkedin.com/login")
             time.sleep(2)
-            log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
-            log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
-        else:
-            log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
 
-        username_field = runAiBot.find_first_visible_login_element(
-            [
-                (By.CSS_SELECTOR, 'input[name="session_key"]'),
-                (By.CSS_SELECTOR, 'input#username'),
-                (By.CSS_SELECTOR, 'input[name="username"]'),
-                (By.CSS_SELECTOR, 'input[type="email"]'),
-                (By.ID, "username"),
-                (By.ID, "session_key"),
-                (By.NAME, "session_key"),
-                (By.NAME, "username"),
-                (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
-            ],
-            timeout=12.0,
-        )
-        password_field = runAiBot.find_first_visible_login_element(
-            [
-                (By.CSS_SELECTOR, 'input[name="session_password"]'),
-                (By.CSS_SELECTOR, 'input#password'),
-                (By.CSS_SELECTOR, 'input[name="password"]'),
-                (By.CSS_SELECTOR, 'input[type="password"]'),
-                (By.ID, "password"),
-                (By.ID, "session_password"),
-                (By.NAME, "session_password"),
-                (By.NAME, "password"),
-                (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
-            ],
-            timeout=12.0,
-        )
-        if username_field and password_field:
-            log_milestone_and_screenshot("LOGIN_FORM_FOUND")
+        # 1. Find email field
+        email_selectors = [
+            (By.CSS_SELECTOR, 'input[name="session_key"]'),
+            (By.CSS_SELECTOR, 'input#username'),
+            (By.CSS_SELECTOR, 'input[name="username"]'),
+            (By.CSS_SELECTOR, 'input[type="email"]'),
+            (By.ID, "username"),
+            (By.NAME, "session_key"),
+        ]
+        email_field = None
+        for by, sel in email_selectors:
+            try:
+                el = browser.find_element(by, sel)
+                if el.is_displayed() and el.is_enabled():
+                    email_field = el
+                    break
+            except Exception:
+                continue
 
-        runAiBot.fill_login_input(username_field, username)
-        log_milestone_and_screenshot("EMAIL_TYPED")
-        
-        runAiBot.fill_login_input(password_field, password)
-        log_milestone_and_screenshot("PASSWORD_TYPED")
-        
-        log_milestone_and_screenshot("SIGNIN_CLICKED")
-        runAiBot.submit_linkedin_login_form()
-        time.sleep(4)
-        
-        state = current_state()
-        if state.get("status") == "LOGIN_SUCCESS":
-            log_milestone_and_screenshot("LOGIN_SUCCESS")
-            log_milestone_and_screenshot("CONTINUING_JOB_APPLY")
-            last_submit_failed = False
-        elif state.get("status") == "LOGIN_CHALLENGE_REQUIRED":
-            log_milestone_and_screenshot("LOGIN_CHALLENGE_REQUIRED")
-            last_submit_failed = False
-        else:
-            log_milestone_and_screenshot("LOGIN_FAILED")
-            last_submit_failed = True
+        if not email_field:
+            html_snippet = ""
+            try:
+                html_snippet = browser.page_source[:5000]
+            except Exception:
+                pass
+            login_in_progress = False
+            return jsonify({
+                "ok": False,
+                "error": "EMAIL_FIELD_NOT_FOUND",
+                "currentUrl": browser.current_url,
+                "pageTitle": browser.title,
+                "htmlSnippet": html_snippet
+            }), 400
+
+        print("EMAIL_SELECTOR_FOUND", flush=True)
+
+        # Type username
+        try:
+            email_field.clear()
+        except Exception:
+            pass
+        try:
+            email_field.send_keys(username)
+        except Exception:
+            # Fallback JS typing
+            browser.execute_script(
+                "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('input', {bubbles:true})); arguments[0].dispatchEvent(new Event('change', {bubbles:true}));",
+                email_field,
+                username
+            )
+        print("EMAIL_TYPED", flush=True)
+        log_milestone_and_screenshot("SCREENSHOT_AFTER_EMAIL")
+
+        # 2. Find password field
+        password_selectors = [
+            (By.CSS_SELECTOR, 'input[name="session_password"]'),
+            (By.CSS_SELECTOR, 'input#password'),
+            (By.CSS_SELECTOR, 'input[name="password"]'),
+            (By.CSS_SELECTOR, 'input[type="password"]'),
+            (By.ID, "password"),
+            (By.NAME, "session_password"),
+        ]
+        password_field = None
+        for by, sel in password_selectors:
+            try:
+                el = browser.find_element(by, sel)
+                if el.is_displayed() and el.is_enabled():
+                    password_field = el
+                    break
+            except Exception:
+                continue
+
+        if not password_field:
+            html_snippet = ""
+            try:
+                html_snippet = browser.page_source[:5000]
+            except Exception:
+                pass
+            login_in_progress = False
+            return jsonify({
+                "ok": False,
+                "error": "PASSWORD_FIELD_NOT_FOUND",
+                "currentUrl": browser.current_url,
+                "pageTitle": browser.title,
+                "htmlSnippet": html_snippet
+            }), 400
+
+        print("PASSWORD_SELECTOR_FOUND", flush=True)
+
+        # Type password
+        try:
+            password_field.clear()
+        except Exception:
+            pass
+        try:
+            password_field.send_keys(password)
+        except Exception:
+            # Fallback JS typing
+            browser.execute_script(
+                "arguments[0].value = arguments[1]; arguments[0].dispatchEvent(new Event('input', {bubbles:true})); arguments[0].dispatchEvent(new Event('change', {bubbles:true}));",
+                password_field,
+                password
+            )
+        print("PASSWORD_TYPED", flush=True)
+        log_milestone_and_screenshot("SCREENSHOT_AFTER_PASSWORD")
+
+        # 3. Find signin button
+        submit_selectors = [
+            (By.CSS_SELECTOR, 'button[type="submit"]'),
+            (By.CSS_SELECTOR, 'button[data-litms-control-urn*="login-submit"]'),
+            (By.CSS_SELECTOR, 'button.sign-in-form__submit-btn'),
+            (By.XPATH, '//button[@type="submit"]'),
+        ]
+        submit_button = None
+        for by, sel in submit_selectors:
+            try:
+                el = browser.find_element(by, sel)
+                if el.is_displayed() and el.is_enabled():
+                    submit_button = el
+                    break
+            except Exception:
+                continue
+
+        if not submit_button:
+            html_snippet = ""
+            try:
+                html_snippet = browser.page_source[:5000]
+            except Exception:
+                pass
+            login_in_progress = False
+            return jsonify({
+                "ok": False,
+                "error": "SUBMIT_BUTTON_NOT_FOUND",
+                "currentUrl": browser.current_url,
+                "pageTitle": browser.title,
+                "htmlSnippet": html_snippet
+            }), 400
+
+        print("SIGNIN_BUTTON_FOUND", flush=True)
+
+        # Click Sign in
+        try:
+            submit_button.click()
+        except Exception:
+            # Fallback JS click
+            browser.execute_script("arguments[0].click();", submit_button)
+        print("SIGNIN_CLICKED", flush=True)
+        time.sleep(3)
+        log_milestone_and_screenshot("SCREENSHOT_AFTER_SUBMIT")
 
         login_in_progress = False
-        return jsonify(state_with_screenshot())
+        screenshot_url = f"/api/linkedin-login/screenshot?runId={runId}&t={int(time.time() * 1000)}"
+        return jsonify({
+            "ok": True,
+            "status": "LOGIN_SUBMITTED",
+            "currentUrl": browser.current_url,
+            "pageTitle": browser.title,
+            "screenshotUrl": screenshot_url
+        })
+
     except Exception as error:
         traceback.print_exc()
         login_in_progress = False
         last_submit_failed = True
-        try:
-            state = state_with_screenshot()
-        except Exception:
-            state = {}
-        return jsonify({"error": str(error), **state}), 500
+        return jsonify({
+            "ok": False,
+            "error": str(error),
+            "currentUrl": getattr(browser, "current_url", "N/A"),
+            "pageTitle": getattr(browser, "page_title", "N/A"),
+        }), 500
 
 
 @app.route("/check", methods=["POST"])

@@ -7,6 +7,7 @@ import { Ban, CheckCircle2, KeyRound, LoaderCircle, RefreshCcw, X } from 'lucide
 import { readApiJson } from '@/lib/api-client';
 
 type LinkedInLoginResult = {
+  ok?: boolean;
   status?: string;
   currentUrl?: string;
   pageTitle?: string;
@@ -120,9 +121,13 @@ export default function LinkedInManualLoginModal({
     setError(null);
     try {
       const result = await postJson('/api/linkedin-login/submit-login', { runId, username, password });
-      applyResult(result);
-      if (result.status === 'LOGIN_SUCCESS') {
-        setPassword('');
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to submit LinkedIn credentials.');
+      } else {
+        applyResult(result);
+        if (result.status === 'LOGIN_SUCCESS') {
+          setPassword('');
+        }
       }
     } catch (submitError: unknown) {
       setError(submitError instanceof Error ? submitError.message : 'Failed to submit LinkedIn login.');
@@ -136,9 +141,13 @@ export default function LinkedInManualLoginModal({
     setError(null);
     try {
       const result = await postJson('/api/linkedin-login/check-login', { runId });
-      applyResult(result);
-      if (result.status === 'LOGIN_SUCCESS') {
-        await onCompleted();
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to verify LinkedIn login status.');
+      } else {
+        applyResult(result);
+        if (result.status === 'LOGIN_SUCCESS') {
+          await onCompleted();
+        }
       }
     } catch (checkError: unknown) {
       setError(checkError instanceof Error ? checkError.message : 'Failed to verify LinkedIn login.');
