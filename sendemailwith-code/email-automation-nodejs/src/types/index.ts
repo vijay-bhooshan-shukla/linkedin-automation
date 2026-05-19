@@ -12,6 +12,7 @@ export type PipelineRunStatus =
   | 'cancelled'
   | 'manual_review'
   | 'waiting_login'
+  | 'manual_login_required'
   | 'linkedin_running'
   | 'rocketreach_running'
   | 'email_running'

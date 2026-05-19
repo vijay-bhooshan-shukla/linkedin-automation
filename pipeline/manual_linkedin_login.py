@@ -39,6 +39,17 @@ def screenshot_path() -> Path:
 
 
 def _driver_is_alive() -> bool:
+    global driver, options, actions, wait
+    if driver is None and getattr(runAiBot, "driver", None) is not None:
+        try:
+            _ = runAiBot.driver.current_url
+            driver = runAiBot.driver
+            options = getattr(runAiBot, "options", None)
+            actions = getattr(runAiBot, "actions", None)
+            wait = getattr(runAiBot, "wait", None)
+        except Exception:
+            pass
+
     if driver is None:
         return False
     try:
@@ -200,22 +211,28 @@ def submit_login():
 
         username_field = runAiBot.find_first_visible_login_element(
             [
+                (By.CSS_SELECTOR, 'input[name="session_key"]'),
+                (By.CSS_SELECTOR, 'input#username'),
+                (By.CSS_SELECTOR, 'input[name="username"]'),
+                (By.CSS_SELECTOR, 'input[type="email"]'),
                 (By.ID, "username"),
                 (By.ID, "session_key"),
                 (By.NAME, "session_key"),
                 (By.NAME, "username"),
-                (By.CSS_SELECTOR, 'input[type="email"]'),
                 (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
             ],
             timeout=12.0,
         )
         password_field = runAiBot.find_first_visible_login_element(
             [
+                (By.CSS_SELECTOR, 'input[name="session_password"]'),
+                (By.CSS_SELECTOR, 'input#password'),
+                (By.CSS_SELECTOR, 'input[name="password"]'),
+                (By.CSS_SELECTOR, 'input[type="password"]'),
                 (By.ID, "password"),
                 (By.ID, "session_password"),
                 (By.NAME, "session_password"),
                 (By.NAME, "password"),
-                (By.CSS_SELECTOR, 'input[type="password"]'),
                 (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
             ],
             timeout=12.0,

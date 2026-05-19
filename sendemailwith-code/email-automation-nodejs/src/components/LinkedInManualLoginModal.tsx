@@ -109,7 +109,7 @@ export default function LinkedInManualLoginModal({
   useEffect(() => {
     const timer = window.setInterval(() => {
       setScreenshotTick(Date.now());
-    }, 2500);
+    }, 2000);
 
     return () => window.clearInterval(timer);
   }, []);

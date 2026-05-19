@@ -435,6 +435,7 @@ def fill_login_input(element: WebElement, value: str) -> None:
 def submit_linkedin_login_form() -> None:
     submit_button = find_first_visible_login_element(
         [
+            (By.CSS_SELECTOR, 'button[type="submit"]'),
             (By.XPATH, '//button[@type="submit"]'),
             (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "sign in")]'),
             (By.CSS_SELECTOR, 'button[data-litms-control-urn="login-submit"]'),
@@ -859,14 +860,16 @@ def login_LN() -> bool:
         except Exception:
             print_lg("Couldn't Login!")
 
+    print_lg("AUTO_LOGIN_STARTED")
     try:
-        # Wait until successful redirect, indicating successful login
-        WebDriverWait(driver, 30).until(lambda _: is_logged_in_LN())
+        # Wait until successful redirect, indicating successful login (max 20 seconds)
+        WebDriverWait(driver, 20).until(lambda _: is_logged_in_LN())
         print_lg("LOGIN_SUCCESS")
         screenshot(driver, "login", "LOGIN_SUCCESS")
         print_lg("Login successful!")
         return True
     except Exception as e:
+        print_lg("AUTO_LOGIN_FAILED")
         print_lg("Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.")
         current_url = (driver.current_url or "").lower()
         if any(marker in current_url for marker in ("/checkpoint", "/challenge", "/captcha")):
@@ -876,18 +879,24 @@ def login_LN() -> bool:
             print_lg("LOGIN_FAILED")
             screenshot(driver, "login", "LOGIN_FAILED")
 
-        if should_fail_fast_linkedin_login():
-            print_lg(
-                "Automatic LinkedIn login did not complete successfully. "
-                "The login page/form was unavailable or the session was blocked by LinkedIn. "
-                "Complete manual login in Chrome and keep the browser window open."
-            )
-            print_lg("LOGIN_REQUIRED=true")
-            print_lg("MANUAL_LOGIN_REQUIRED")
-            return False
-        return prompt_manual_linkedin_login(
-            "Automatic LinkedIn login did not complete successfully. Please finish the login manually, then confirm it in the popup."
-        )
+        # Keep browser open and poll/wait for manual login success
+        print_lg("MANUAL_LOGIN_REQUIRED")
+        while True:
+            try:
+                if is_logged_in_LN():
+                    print_lg("USER_CLICKED_COMPLETED_LOGIN")
+                    print_lg("LOGIN_SUCCESS")
+                    print_lg("CONTINUING_JOB_APPLY")
+                    screenshot(driver, "login", "LOGIN_SUCCESS")
+                    return True
+                
+                curr_url = driver.current_url or ""
+                print_lg(f"CURRENT_URL={curr_url} | LOGIN_REQUIRED=true | MANUAL_LOGIN_WAITING")
+                screenshot(driver, "login", "MANUAL_LOGIN_WAITING")
+            except Exception as poll_err:
+                print_lg(f"Error during manual login polling: {poll_err}")
+            
+            time.sleep(2)
 #>
 
 
@@ -2942,6 +2951,24 @@ def main() -> dict[str, str | int | bool]:
         
         # Login to LinkedIn
         options, driver, actions, wait = initializeChromeSession()
+        try:
+            import pipeline.manual_linkedin_login as manual_login_helper
+            manual_login_helper.driver = driver
+            manual_login_helper.options = options
+            manual_login_helper.actions = actions
+            manual_login_helper.wait = wait
+            
+            def start_flask_helper():
+                try:
+                    manual_login_helper.main()
+                except Exception as e:
+                    print(f"[manual-login-helper] Failed to start Flask thread: {e}", flush=True)
+            
+            flask_thread = threading.Thread(target=start_flask_helper, daemon=True)
+            flask_thread.start()
+            print_lg("Manual login helper Flask thread started on port 8765.")
+        except Exception as helper_err:
+            print_lg(f"Could not start Flask manual login helper thread: {helper_err}")
         screenshot(driver, "01_browser_started", "browser_started")
         tabs_count = len(driver.window_handles)
         driver.get("https://www.linkedin.com/login")

@@ -465,6 +465,41 @@ def _run_subprocess(
                     if "SCREENSHOT_PATH=" in line:
                         live_status["last_screenshot"] = line.split("SCREENSHOT_PATH=")[1].strip()
                         updated = True
+                    if "MANUAL_LOGIN_REQUIRED" in line or "MANUAL_LOGIN_WAITING" in line:
+                        if record:
+                            run_id = record.get("id") or record.get("runId") or ""
+                            if run_id:
+                                try:
+                                    from .storage import PipelineStore
+                                    store = PipelineStore()
+                                    run_record = store.get_run(run_id)
+                                    if run_record.get("status") != "manual_login_required":
+                                        store.update_run(
+                                            run_id,
+                                            status="manual_login_required",
+                                            note="LinkedIn manual login is required to continue.",
+                                        )
+                                        store.save_log(run_id, "info", "MANUAL_LOGIN_REQUIRED")
+                                        store.save_log(run_id, "info", "MANUAL_LOGIN_MODAL_TRIGGERED")
+                                        store.save_log(run_id, "info", "MANUAL_LOGIN_WAITING")
+                                except Exception:
+                                    pass
+                    if "CONTINUING_JOB_APPLY" in line:
+                        if record:
+                            run_id = record.get("id") or record.get("runId") or ""
+                            if run_id:
+                                try:
+                                    from .storage import PipelineStore
+                                    store = PipelineStore()
+                                    store.update_run(
+                                        run_id,
+                                        status="linkedin_running",
+                                        note="LinkedIn manual login completed. Continuing job applications.",
+                                    )
+                                    store.save_log(run_id, "info", "LOGIN_SUCCESS")
+                                    store.save_log(run_id, "info", "CONTINUING_JOB_APPLY")
+                                except Exception:
+                                    pass
                 
                 if updated:
                     record["live_status"] = live_status

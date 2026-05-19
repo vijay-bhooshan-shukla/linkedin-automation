@@ -493,7 +493,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
     ? `${counts.appliedRows} applied row(s) captured.`
     : status === 'blocked_runtime'
       ? (cleanString(manifest.last_error) || 'Compatible LinkedIn runtime is required.')
-      : status === 'waiting_login'
+      : status === 'waiting_login' || status === 'manual_login_required'
         ? note || (linkedinMode === 'auto_login'
           ? 'Auto-login needs attention. Check credentials or complete LinkedIn verification in Chrome.'
           : 'Chrome opened with your default profile. Log into LinkedIn there and keep the browser window open.')
@@ -519,7 +519,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
       label: 'Apply LinkedIn Jobs',
       status:
         status === 'blocked_runtime' ? 'blocked'
-          : status === 'waiting_login' ? 'waiting'
+          : status === 'waiting_login' || status === 'manual_login_required' ? 'waiting'
           : status === 'failed' && counts.appliedRows === 0 ? 'failed'
             : linkedinActiveStatuses.includes(status) ? 'running'
               : counts.appliedRows > 0 || ['rocketreach_running', 'email_running', 'waiting_review', 'sending', 'completed', 'manual_review'].includes(status) ? 'completed'

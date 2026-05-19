@@ -309,7 +309,7 @@ class PipelineStore:
         return runs[0]
 
     def list_active_live_runs(self, exclude_run_id: str | None = None) -> list[dict]:
-        active_statuses = ('queued', 'waiting_login', 'linkedin_running', 'rocketreach_running', 'email_running', 'waiting_review', 'sending')
+        active_statuses = ('queued', 'waiting_login', 'manual_login_required', 'linkedin_running', 'rocketreach_running', 'email_running', 'waiting_review', 'sending')
         placeholders = ', '.join('?' for _ in active_statuses)
         params: list[object] = list(active_statuses)
         query = f'SELECT * FROM runs WHERE status IN ({placeholders})'
