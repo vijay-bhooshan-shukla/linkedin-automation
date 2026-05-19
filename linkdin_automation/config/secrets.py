@@ -16,6 +16,18 @@ version:    24.12.3.10.30
 
 import os
 
+def read_str_env(name: str, default: str = "") -> str:
+    value = os.getenv(name)
+    if value is None or value == "":
+        return default
+    return value
+
+def read_bool_env(name: str, default: bool = False) -> bool:
+    value = os.getenv(name)
+    if value is None or value == "":
+        return default
+    return value.lower() in ("1", "true", "yes", "y", "on")
+
 
 def _read_db_config(key: str, default: str) -> str:
     db_path = os.environ.get("SQLITE_DB_PATH", "/app/data/app.db")
@@ -104,7 +116,7 @@ Note: Don't forget to add / at the end of your url. You may not need this if you
 '''
 
 # Your LLM API key or other AI API key 
-llm_api_key = _read_str_env("GEMINI_API_KEY", '')
+llm_api_key = read_str_env("GEMINI_API_KEY", '')
 '''
 Note: Leave it empty as "" or "not-needed" if not needed. Else will result in error!
 If you are using ollama, you MUST put "not-needed".
