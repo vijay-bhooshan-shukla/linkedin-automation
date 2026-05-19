@@ -39,14 +39,28 @@ async function helperIsHealthy(): Promise<boolean> {
 }
 
 export async function ensureManualLoginHelper(): Promise<void> {
-  if (await helperIsHealthy()) {
-    return;
+  // 1. First poll to see if helper (started on boot by start-saas.sh) is healthy or booting
+  const checkStartedAt = Date.now();
+  while (Date.now() - checkStartedAt < 5000) {
+    if (await helperIsHealthy()) {
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
+  // 2. If already spawned by Node, wait for it or kill it
   if (helperProcess && helperProcess.exitCode === null) {
+    const startedAt = Date.now();
+    while (Date.now() - startedAt < 5000) {
+      if (await helperIsHealthy()) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
     helperProcess.kill();
   }
 
+  console.log('[linkedin-login] Helper not found. Spawning manual login helper in background...');
   helperProcess = spawn(PYTHON_BIN, ['-m', 'pipeline.manual_linkedin_login'], {
     cwd: WORKSPACE_ROOT,
     env: {
@@ -71,7 +85,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
   });
 
   const startedAt = Date.now();
-  while (Date.now() - startedAt < 10_000) {
+  while (Date.now() - startedAt < 15_000) {
     if (await helperIsHealthy()) {
       return;
     }

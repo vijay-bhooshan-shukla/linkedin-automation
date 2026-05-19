@@ -3,6 +3,7 @@ import { startPipelineRun } from '@/lib/pipeline';
 
 export async function POST(req: Request) {
   console.log('[API] /api/pipeline/start - Received request to start LinkedIn automation');
+  console.log('AUTO_STARTING_JOB_APPLY');
   try {
     const body = await req.json().catch(() => ({}));
     const configPath = typeof body.configPath === 'string' ? body.configPath.trim() : undefined;

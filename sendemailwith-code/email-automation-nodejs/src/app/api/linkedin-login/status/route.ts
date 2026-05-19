@@ -21,6 +21,8 @@ export async function GET() {
       screenshotUrl: string;
     }>();
 
+    console.log('LOGIN_HELPER_STATUS_OK');
+
     if (runId) {
       await appendPipelineLog(runId, 'info', 'MANUAL_LOGIN_HELPER_HEALTH_OK');
     }

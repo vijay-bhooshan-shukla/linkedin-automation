@@ -5,14 +5,13 @@ set -eu
 export HEADLESS="${HEADLESS:-true}"
 export RUN_WORKER_IN_WEB="${RUN_WORKER_IN_WEB:-true}"
 
+export PIPELINE_DATA_DIR="/app/data/pipeline"
+export BROWSER_PROFILE_DIR="/tmp/chrome-profile"
+
 if [ -d "/data" ]; then
-  export PIPELINE_DATA_DIR="${PIPELINE_DATA_DIR:-/data/pipeline}"
-  export BROWSER_PROFILE_DIR="${BROWSER_PROFILE_DIR:-/data/browser-profile}"
   export LOG_DIR="${LOG_DIR:-/data/logs}"
   export SQLITE_DB_PATH="${SQLITE_DB_PATH:-/data/app.db}"
 else
-  export PIPELINE_DATA_DIR="${PIPELINE_DATA_DIR:-/app/data/pipeline}"
-  export BROWSER_PROFILE_DIR="${BROWSER_PROFILE_DIR:-/tmp/chrome-profile}"
   export LOG_DIR="${LOG_DIR:-/app/data/logs}"
   export SQLITE_DB_PATH="${SQLITE_DB_PATH:-/app/data/app.db}"
 fi
@@ -54,6 +53,10 @@ echo "=============================="
 # Start Python queue worker in background
 echo "Starting Python background queue worker..."
 python3 worker.py &
+
+# Start LinkedIn Manual Login Helper
+echo "MANUAL_LOGIN_HELPER_STARTED_ON_WEB_BOOT"
+python3 -m pipeline.manual_linkedin_login &
 
 # Start Next.js App
 echo "Starting Next.js App on port $PORT..."

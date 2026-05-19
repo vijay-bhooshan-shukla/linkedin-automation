@@ -170,7 +170,15 @@ def root():
     })
 
 
-@app.get("/status")
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "ok",
+        "ok": True
+    })
+
+
+@app.route("/status", methods=["GET"])
 def status_endpoint():
     try:
         return jsonify(current_state())
@@ -179,8 +187,31 @@ def status_endpoint():
         return jsonify({"error": str(error)}), 500
 
 
-@app.post("/submit")
-@app.post("/submit-login")
+@app.route("/start", methods=["POST"])
+def start_login():
+    try:
+        browser = ensure_driver()
+        _bind_run_ai_bot()
+        log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
+        
+        current_url = (browser.current_url or "").lower()
+        login_surface_visible = any(
+            marker in current_url
+            for marker in ("/login", "/uas/login", "/checkpoint", "/challenge", "/captcha")
+        )
+        if "linkedin.com" not in current_url or not login_surface_visible:
+            browser.get("https://www.linkedin.com/login")
+            time.sleep(2)
+            log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
+            
+        return jsonify(state_with_screenshot())
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"error": str(error)}), 500
+
+
+@app.route("/submit", methods=["POST"])
+@app.route("/submit-login", methods=["POST"])
 def submit_login():
     global login_in_progress, last_submit_failed
     payload = request.get_json(silent=True) or {}
@@ -211,7 +242,10 @@ def submit_login():
         if "linkedin.com" not in current_url or not login_surface_visible:
             browser.get("https://www.linkedin.com/login")
             time.sleep(2)
+            log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
             log_milestone_and_screenshot("LOGIN_PAGE_LOADED")
+        else:
+            log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
 
         username_field = runAiBot.find_first_visible_login_element(
             [
@@ -279,8 +313,8 @@ def submit_login():
         return jsonify({"error": str(error), **state}), 500
 
 
-@app.post("/check")
-@app.post("/check-login")
+@app.route("/check", methods=["POST"])
+@app.route("/check-login", methods=["POST"])
 def check_login():
     payload = request.get_json(silent=True) or {}
     release_on_success = bool(payload.get("releaseOnSuccess"))
@@ -297,7 +331,7 @@ def check_login():
         return jsonify({"error": str(error)}), 500
 
 
-@app.get("/screenshot")
+@app.route("/screenshot", methods=["GET"])
 def screenshot():
     try:
         path = save_screenshot()
@@ -308,7 +342,7 @@ def screenshot():
         return jsonify({"error": str(error)}), 500
 
 
-@app.post("/cancel")
+@app.route("/cancel", methods=["POST"])
 def cancel_login():
     release_driver()
     return jsonify({"status": "CANCELLED"})
