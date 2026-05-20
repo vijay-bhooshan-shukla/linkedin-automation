@@ -195,7 +195,20 @@ def _detect_status(browser):
     
     # 5. Default
     if "linkedin.com/login" in url:
-        return "LOGIN_REQUIRED"
+        # Check if email field exists (robust check)
+        try:
+            selectors = ["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']", "input[id*='email']"]
+            found = False
+            for s in selectors:
+                els = browser.find_elements(By.CSS_SELECTOR, s)
+                if any(el.is_displayed() for el in els):
+                    found = True
+                    break
+            if found:
+                return "LOGIN_REQUIRED"
+            return "LOGIN_FIELDS_NOT_FOUND"
+        except:
+            return "LOGIN_FIELDS_NOT_FOUND"
     return "LOGIN_IN_PROGRESS"
 
 def current_state():
@@ -321,103 +334,92 @@ def submit_credentials():
         login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
 
         try:
-            fill_js = """
-                const [u, p] = arguments;
+            # 1. Discovery phase (JS)
+            discovery_js = """
                 const getField = (selectors) => {
                     for (const s of selectors) {
-                        const el = document.querySelector(s);
-                        if (el) return el;
+                        const els = document.querySelectorAll(s);
+                        for(const el of els) {
+                             if(el.offsetParent !== null) return s; 
+                        }
                     }
                     return null;
                 };
-
-                const email = getField(["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"]);
-                const pass = getField(["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"]);
-                
-                if (!email || !pass) return { ok: false, emailFound: !!email, passFound: !!pass };
-                
-                // Block social redirects
-                document.querySelectorAll('button, a').forEach(el => {
-                    const t = (el.innerText || "").toLowerCase();
-                    if (t.includes("google") || t.includes("microsoft") || t.includes("apple")) {
-                        el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
-                        el.style.opacity = '0.3';
-                    }
-                });
-
-                const set = (el, v) => {
-                    el.scrollIntoView({block:'center'}); el.focus();
-                    const d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value');
-                    if (d?.set) d.set.call(el, v); else el.value = v;
-                    el.dispatchEvent(new Event('input', {bubbles:true}));
-                    el.dispatchEvent(new Event('change', {bubbles:true}));
+                return {
+                    uSel: getField(["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"]),
+                    pSel: getField(["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"])
                 };
-                set(email, u); set(pass, p);
-                return { ok: true, u: email.value === u, p: pass.value.length > 0 };
             """
-            res = browser.execute_script(fill_js, email, password) or {}
-            if not res.get("ok"): 
+            sels = browser.execute_script(discovery_js) or {}
+            u_sel = sels.get("uSel")
+            p_sel = sels.get("pSel")
+
+            if not u_sel or not p_sel:
                  return jsonify({
                      "ok": False, 
                      "status": "LOGIN_FIELDS_NOT_FOUND", 
-                     "details": res,
+                     "details": sels,
                      "currentUrl": browser.current_url
                  }), 400
-            
-            login_telemetry["typedEmail"], login_telemetry["typedPassword"] = res.get("u"), res.get("p")
 
-            # Click Submit
-            click_js = """
-                const selectors = [
-                    'button[type="submit"]', 
-                    '#login-submit', 
-                    '.login__form_action_container button',
-                    'form[action*="login"] button'
-                ];
-                let btn = null;
+            # 2. Typing Phase (Native Selenium is more reliable for triggers)
+            try:
+                u_field = browser.find_element(By.CSS_SELECTOR, u_sel)
+                p_field = browser.find_element(By.CSS_SELECTOR, p_sel)
+                
+                # Scroll & Clear
+                browser.execute_script("arguments[0].scrollIntoView({block:'center'});", u_field)
+                u_field.click()
+                u_field.send_keys(Keys.CONTROL + "a")
+                u_field.send_keys(Keys.DELETE)
+                u_field.send_keys(email)
+                
+                p_field.click()
+                p_field.send_keys(Keys.CONTROL + "a")
+                p_field.send_keys(Keys.DELETE)
+                p_field.send_keys(password)
+                
+                login_telemetry["typedEmail"] = True
+                login_telemetry["typedPassword"] = True
+            except Exception as e:
+                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": str(e)}), 500
+
+            # 3. Submission Phase
+            submit_js = """
+                const selectors = ['button[type="submit"]', '#login-submit', '.login__form_action_container button', 'form[action*="login"] button'];
                 for (const s of selectors) {
                     const el = document.querySelector(s);
-                    if (el && (el.innerText || "").toLowerCase().includes("sign in")) {
-                        btn = el; break;
-                    }
+                    if (el && (el.innerText || "").toLowerCase().includes("sign in")) return s;
                 }
-                if (!btn) btn = document.querySelector('button[type="submit"]');
-
-                if (btn) { 
-                    btn.click(); return "clicked"; 
-                }
-                
-                const email = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
-                const form = email?.closest("form");
-                if (form) {
-                    form.submit(); return "form_submitted";
-                }
-                return "failed";
+                return 'button[type="submit"]';
             """
-            submit_res = browser.execute_script(click_js)
-            login_telemetry["submitClicked"] = (submit_res != "failed")
+            s_sel = browser.execute_script(submit_js)
+            try:
+                submit_btn = browser.find_element(By.CSS_SELECTOR, s_sel)
+                submit_btn.click()
+                login_telemetry["submitClicked"] = True
+            except:
+                # Fallback: Enter key
+                p_field.send_keys(Keys.RETURN)
+                login_telemetry["submitClicked"] = True
             
             # Wait for reaction
-            time.sleep(2)
+            time.sleep(3)
             status = _detect_status(browser)
             login_telemetry["finalStatus"] = status
-            
-            # If we redirected to Microsoft, nav back immediately
-            if status == "SOCIAL_LOGIN_REDIRECT_BLOCKED":
-                _ensure_linkedin_navigation(browser)
             
             return jsonify({
                 "ok": True,
                 "status": "LOGIN_SUBMITTED",
-                "typedEmail": bool(login_telemetry["typedEmail"]),
-                "typedPassword": bool(login_telemetry["typedPassword"]),
-                "submitClicked": bool(login_telemetry["submitClicked"]),
+                "typedEmail": True,
+                "typedPassword": True,
+                "submitClicked": True,
                 "currentUrl": browser.current_url
             })
 
         except Exception as e:
             login_telemetry["lastError"] = str(e)
-            return jsonify({"ok": False, "error": str(e)}), 500
+            return jsonify({"ok": False, "error": f"Automation Error: {str(e)}"}), 500
 
 
 @app.route("/submit-code", methods=["POST"])
