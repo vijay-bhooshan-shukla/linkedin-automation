@@ -7,6 +7,7 @@ import traceback
 import json
 from pathlib import Path
 from flask import Flask, jsonify, request, send_file
+from werkzeug.exceptions import NotFound
 
 # --- CONFIG & ENVIRONMENT ---
 def _get_chrome_profile_dir() -> str:
@@ -38,6 +39,7 @@ LINKEDIN_ROOT = WORKSPACE_ROOT / "linkdin_automation"
 if str(LINKEDIN_ROOT) not in sys.path:
     sys.path.append(str(LINKEDIN_ROOT))
 
+# Delayed imports for performance
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
@@ -65,7 +67,10 @@ login_telemetry = {
     "challengeDetected": False,
     "authCookiesExist": False,
     "finalStatus": "IDLE",
-    "lastError": "None"
+    "lastError": "None",
+    "startupUrl": "N/A",
+    "finalUrlAfterLaunch": "N/A",
+    "linkedinLoaded": False
 }
 
 app = Flask(__name__)
@@ -86,16 +91,39 @@ def _driver_is_alive() -> bool:
     except:
         return False
 
+def _ensure_linkedin_navigation(browser):
+    """Force navigation to LinkedIn login if on blank/wrong page."""
+    url = (browser.current_url or "").lower()
+    if any(m in url for m in ["chrome://", "new-tab-page", "google.com"]) or "linkedin.com" not in url:
+        print(f"[Flask Helper] Recovering from {url} to LinkedIn login...", flush=True)
+        browser.get("https://www.linkedin.com/login/")
+        # Short wait
+        for _ in range(16): # 8s max
+            if "linkedin.com" in browser.current_url:
+                login_telemetry["linkedinLoaded"] = True
+                break
+            time.sleep(0.5)
+
 def ensure_driver():
     global driver, options, actions, wait
     with driver_lock:
         if _driver_is_alive():
             _bind_run_ai_bot()
+            _ensure_linkedin_navigation(driver)
             return driver
-        print("[Flask Helper] Starting new Chrome session...", flush=True)
+            
+        print("[Flask Helper] Starting new Chrome session (timeout 8s)...", flush=True)
+        # Use a timeout wrapper if needed, but createChromeSession is usually fast
         o, d, a, w = createChromeSession(force_stable=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()
+        
+        login_telemetry["startupUrl"] = driver.current_url
+        _ensure_linkedin_navigation(driver)
+        login_telemetry["finalUrlAfterLaunch"] = driver.current_url
+        login_telemetry["driverAlive"] = True
+        
+        print(f"[Flask Helper] Browser ready. URL: {driver.current_url}", flush=True)
         return driver
 
 def has_li_at_cookie(browser) -> bool:
@@ -104,6 +132,21 @@ def has_li_at_cookie(browser) -> bool:
     except:
         return False
 
+def _detect_status(browser):
+    url = (browser.current_url or "").lower()
+    page_source = (browser.page_source or "").lower()
+    title = (browser.title or "").lower()
+    
+    if any(s in url for s in ["login.live.com","microsoftonline.com","accounts.google.com","appleid.apple.com"]):
+        return "SOCIAL_LOGIN_REDIRECT_BLOCKED"
+    if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
+        return "LOGIN_SUCCESS"
+    if any(m in url or m in title or m in page_source for m in ["checkpoint", "challenge", "security verification", "verification code", "enter code", "pin", "captcha"]):
+        return "LOGIN_CHALLENGE_REQUIRED"
+    if any(m in page_source for m in ["invalid credentials", "incorrect password", "couldn\u2019t sign you in", "error-for-password"]):
+        return "LOGIN_FAILED"
+    return "LOGIN_IN_PROGRESS"
+
 def current_state():
     with driver_lock:
         browser = ensure_driver()
@@ -111,6 +154,13 @@ def current_state():
         login_telemetry["pageTitle"] = browser.title
         login_telemetry["driverAlive"] = True
         login_telemetry["authCookiesExist"] = has_li_at_cookie(browser)
+        
+        # Immediate recovery check
+        if "linkedin.com" not in login_telemetry["seleniumUrl"].lower():
+             _ensure_linkedin_navigation(browser)
+             login_telemetry["seleniumUrl"] = browser.current_url
+             login_telemetry["pageTitle"] = browser.title
+
         return {
             "ok": True,
             "status": login_telemetry["finalStatus"],
@@ -130,31 +180,35 @@ def save_debug_artifacts_on_failure(browser):
             f.write(browser.page_source)
         with open(debug_dir / "linkedin-login-debug.json", "w", encoding="utf-8") as f:
             json.dump(login_telemetry, f, indent=2)
-        print(f"[Flask Helper] Debug artifacts saved to {debug_dir}", flush=True)
     except Exception as e:
         print(f"[Flask Helper] Debug save failed: {e}", flush=True)
 
-def _detect_status(browser):
-    url = browser.current_url.lower()
-    page_source = browser.page_source.lower()
-    title = browser.title.lower()
-    if any(s in url for s in ["login.live.com","microsoftonline.com","accounts.google.com","appleid.apple.com"]):
-        return "SOCIAL_LOGIN_REDIRECT_BLOCKED"
-    if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
-        return "LOGIN_SUCCESS"
-    if any(m in url or m in title or m in page_source for m in ["checkpoint", "challenge", "security verification", "verification code", "enter code", "pin", "captcha"]):
-        return "LOGIN_CHALLENGE_REQUIRED"
-    if any(m in page_source for m in ["invalid credentials", "incorrect password", "couldn’t sign you in", "error-for-password"]):
-        return "LOGIN_FAILED"
-    return "LOGIN_IN_PROGRESS"
+@app.errorhandler(NotFound)
+def handle_404(e):
+    routes = [str(rule) for rule in app.url_map.iter_rules()]
+    return jsonify({
+        "ok": False,
+        "status": "HELPER_ROUTE_NOT_FOUND",
+        "error": "The requested URL was not found on the server.",
+        "route": request.path,
+        "availableRoutes": routes
+    }), 404
 
-# --- ROUTES ---
-@app.route("/health")
-@app.route("/")
-def health(): return jsonify({"status": "ok", "ok": True})
+# --- STANDARDIZED ROUTES ---
 
-@app.route("/api/linkedin-login/status", methods=["GET"])
-@app.route("/status")
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "ok": True})
+
+@app.route("/start", methods=["POST"])
+def start_login():
+    with driver_lock:
+        browser = ensure_driver()
+        _ensure_linkedin_navigation(browser)
+        login_telemetry["finalStatus"] = _detect_status(browser)
+        return jsonify(current_state())
+
+@app.route("/status", methods=["GET"])
 def get_status():
     with driver_lock:
         browser = ensure_driver()
@@ -162,14 +216,26 @@ def get_status():
             login_telemetry["finalStatus"] = _detect_status(browser)
         return jsonify(current_state())
 
-@app.route("/api/linkedin-login/credentials", methods=["POST"])
-@app.route("/submit", methods=["POST"])
+@app.route("/screenshot", methods=["GET"])
+def get_screenshot():
+    debug_dir = Path("/app/data/debug") if os.path.exists("/app") else Path("data/debug")
+    debug_dir.mkdir(parents=True, exist_ok=True)
+    path = debug_dir / "login_live.png"
+    with driver_lock:
+        browser = ensure_driver()
+        _ensure_linkedin_navigation(browser) # Ensure we are on LI for screenshot
+        browser.save_screenshot(str(path))
+    return send_file(str(path), mimetype='image/png')
+
+@app.route("/credentials", methods=["POST"])
 def submit_credentials():
     global login_telemetry
     payload = request.get_json(silent=True) or {}
     user = str(payload.get("username") or payload.get("email") or "").strip()
     pwd = str(payload.get("password") or "").strip()
-    if not user or not pwd: return jsonify({"ok": False, "error": "Missing credentials"}), 400
+    
+    if not user or not pwd:
+        return jsonify({"ok": False, "error": "Missing credentials"}), 400
 
     login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
     start_t = time.time()
@@ -179,12 +245,9 @@ def submit_credentials():
             browser = ensure_driver()
             _bind_run_ai_bot()
             
-            # Social Block / Base Nav
-            if _detect_status(browser) == "SOCIAL_LOGIN_REDIRECT_BLOCKED" or "linkedin.com" not in browser.current_url:
-                browser.get("https://www.linkedin.com/login")
-                time.sleep(2)
+            # Nav Enforcement
+            _ensure_linkedin_navigation(browser)
 
-            # Fill Fields
             fill_js = """
                 const [u, p] = arguments;
                 const email = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
@@ -215,14 +278,12 @@ def submit_credentials():
             
             login_telemetry["typedEmail"], login_telemetry["typedPassword"] = res.get("u"), res.get("p")
 
-            # Find Submit
             btn_js = """
                 const email = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
                 const form = email?.closest("form");
                 if (!form) return null;
                 const btn = Array.from(form.querySelectorAll("button")).find(b => {
                     const t = (b.innerText || "").toLowerCase();
-                    const a = (b.getAttribute("aria-label") || "").toLowerCase();
                     if (t.includes("google") || t.includes("microsoft") || t.includes("apple")) return false;
                     return b.type === "submit" || t.trim() === "sign in" || t.trim() === "submit";
                 });
@@ -236,7 +297,6 @@ def submit_credentials():
             login_telemetry["submitButtonFound"] = True
             login_telemetry["submitButtonText"] = btn_info.get("text")
 
-            # Click Loop
             for m in ["SELENIUM_CLICK", "JS_CLICK", "ENTER"]:
                 if time.time() - start_t > 15: break
                 login_telemetry["lastAction"] = f"Click via {m}"
@@ -267,7 +327,6 @@ def submit_credentials():
         login_telemetry["lastError"] = str(e)
         return jsonify({"ok": False, "error": str(e)}), 500
 
-@app.route("/api/linkedin-login/submit-code", methods=["POST"])
 @app.route("/submit-code", methods=["POST"])
 def submit_code():
     code = (request.get_json(silent=True) or {}).get("code")
@@ -298,7 +357,7 @@ def submit_code():
             return jsonify({"ok": False, "status": "CODE_FIELD_NOT_FOUND"}), 400
     except Exception as e: return jsonify({"ok": False, "error": str(e)}), 500
 
-@app.route("/api/linkedin-login/validate-session")
+@app.route("/validate-session", methods=["GET"])
 def validate_session():
     try:
         with driver_lock:
@@ -307,20 +366,23 @@ def validate_session():
             browser.get("https://www.linkedin.com/jobs/")
             time.sleep(2)
             auth = "linkedin.com/jobs" in browser.current_url and "login" not in browser.current_url
-            if not auth: browser.get(orig)
-            return jsonify({"authenticated": auth, "hasLinkedInCookie": has_li_at_cookie(browser), "currentUrl": browser.current_url})
-    except Exception as e: return jsonify({"authenticated": False, "error": str(e)}), 500
-
-@app.route("/api/linkedin-login/screenshot")
-@app.route("/screenshot")
-def get_screenshot():
-    debug_dir = Path("/app/data/debug") if os.path.exists("/app") else Path("data/debug")
-    debug_dir.mkdir(parents=True, exist_ok=True)
-    path = debug_dir / "login_live.png"
-    with driver_lock:
-        ensure_driver().save_screenshot(str(path))
-    return send_file(str(path), mimetype='image/png')
+            if not auth: 
+                # Revert
+                browser.get(orig) if orig else browser.get("https://www.linkedin.com/login/")
+            return jsonify({
+                "ok": True,
+                "authenticated": auth, 
+                "hasLinkedInCookie": has_li_at_cookie(browser), 
+                "currentUrl": browser.current_url
+            })
+    except Exception as e: return jsonify({"ok": False, "authenticated": False, "error": str(e)}), 500
 
 if __name__ == "__main__":
+    print("[Flask Helper] Starting server...", flush=True)
+    print("--- REGISTERED FLASK ROUTES ---", flush=True)
+    for rule in app.url_map.iter_rules():
+        print(f"FLASK_ROUTE: {rule}", flush=True)
+    print("--------------------------------", flush=True)
+    
     port = int(os.environ.get("MANUAL_LOGIN_HELPER_PORT", 8765))
     app.run(host="0.0.0.0", port=port, threaded=True)
