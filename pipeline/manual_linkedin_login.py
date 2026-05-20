@@ -10,7 +10,20 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_file
 
 # Keep the browser profile consistent with deployment/local configuration.
-os.environ.setdefault("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
+def _get_chrome_profile_dir() -> str:
+    env_dir = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    if env_dir:
+        return env_dir
+    if os.path.exists("/app") or os.environ.get("RENDER") == "true":
+        path = "/app/data/chrome/linkedin-profile"
+        try:
+            os.makedirs(path, exist_ok=True)
+            return path
+        except Exception:
+            pass
+    return "/tmp/chrome-profile"
+
+os.environ["BROWSER_PROFILE_DIR"] = _get_chrome_profile_dir()
 os.environ.setdefault("HEADLESS", "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -382,6 +395,10 @@ def submit_login():
             _bind_run_ai_bot()
             print("ACTIVE_DRIVER_FOUND", flush=True)
 
+            # Log current URL and page title
+            print(f"current URL: {browser.current_url}", flush=True)
+            print(f"page title: {browser.title}", flush=True)
+
             current_url = (browser.current_url or "").lower()
             login_surface_visible = any(
                 marker in current_url
@@ -392,10 +409,12 @@ def submit_login():
                 time.sleep(2)
 
             email_selectors = [
-                (By.CSS_SELECTOR, 'input[name="session_key"]'),
                 (By.ID, "username"),
-                (By.CSS_SELECTOR, "input#username"),
+                (By.CSS_SELECTOR, 'input[name="session_key"]'),
                 (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
+                (By.CSS_SELECTOR, 'input[aria-label*="Email"]'),
+                (By.CSS_SELECTOR, 'input[placeholder*="Email"]'),
+                (By.CSS_SELECTOR, 'input[type="text"]'),
                 (By.CSS_SELECTOR, 'input[type="email"]'),
             ]
             try:
@@ -418,14 +437,23 @@ def submit_login():
 
             print("EMAIL_SELECTOR_FOUND", flush=True)
             fill_login_input(email_field, username)
+            
+            # Verify if email was successfully typed
+            email_val = ""
+            try:
+                email_val = email_field.get_attribute("value") or ""
+            except Exception:
+                pass
+            email_typed = (email_val == username)
+            print(f"email typed: {email_typed}", flush=True)
             print("EMAIL_TYPED", flush=True)
             log_milestone_and_screenshot("SCREENSHOT_AFTER_EMAIL")
 
             password_selectors = [
-                (By.CSS_SELECTOR, 'input[name="session_password"]'),
                 (By.ID, "password"),
-                (By.CSS_SELECTOR, "input#password"),
+                (By.CSS_SELECTOR, 'input[name="session_password"]'),
                 (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
+                (By.CSS_SELECTOR, 'input[aria-label*="Password"]'),
                 (By.CSS_SELECTOR, 'input[type="password"]'),
             ]
             try:
@@ -448,12 +476,26 @@ def submit_login():
 
             print("PASSWORD_SELECTOR_FOUND", flush=True)
             fill_login_input(password_field, password)
+            
+            # Verify if password was successfully typed (length > 0)
+            pass_val = ""
+            try:
+                pass_val = password_field.get_attribute("value") or ""
+            except Exception:
+                pass
+            password_typed_len = len(pass_val)
+            print(f"password typed length > 0: {password_typed_len > 0}", flush=True)
             print("PASSWORD_TYPED", flush=True)
             log_milestone_and_screenshot("SCREENSHOT_AFTER_PASSWORD")
 
             submit_linkedin_login_form()
             print("SIGNIN_CLICKED", flush=True)
-            time.sleep(4)
+            time.sleep(5)
+            
+            # Detect if challenge page was reached
+            challenge_detected = is_challenge_page(browser)
+            print(f"challenge detected: {challenge_detected}", flush=True)
+            print(f"final URL: {browser.current_url}", flush=True)
             log_milestone_and_screenshot("SCREENSHOT_AFTER_SUBMIT")
 
             login_in_progress = False
@@ -520,9 +562,12 @@ def submit_code():
             _bind_run_ai_bot()
             print("ACTIVE_DRIVER_FOUND_FOR_CODE", flush=True)
 
+            # Log current URL and page title
+            print(f"current URL: {browser.current_url}", flush=True)
+            print(f"page title: {browser.title}", flush=True)
+
             # 1. Fill the verification code input
             try:
-                print("code field selector used: input[name='pin'], input[name='verification_code'], input[id*='code'], input[inputmode='numeric'], input[type='text'], input[type='number']", flush=True)
                 fill_verification_code(code)
                 print("code typed successfully", flush=True)
                 log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_TYPED")
@@ -538,8 +583,10 @@ def submit_code():
                 }), 400
 
             # 2. Submit the verification code
+            code_submitted_flag = False
             try:
                 submit_verification_code()
+                code_submitted_flag = True
                 print("verification submitted", flush=True)
                 time.sleep(5) # wait for redirect/navigation
                 log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_SUBMIT")
@@ -547,12 +594,17 @@ def submit_code():
                 print(f"CODE_SUBMIT_FAILED: {e}", flush=True)
                 last_code_submit_failed = True
                 code_submitted = False
+                print(f"code submitted: {code_submitted_flag}", flush=True)
+                print(f"final URL: {browser.current_url}", flush=True)
                 return jsonify({
                     "ok": False,
                     "error": "CODE_SUBMIT_FAILED",
                     "currentUrl": browser.current_url,
                     "pageTitle": browser.title,
                 }), 400
+
+            print(f"code submitted: {code_submitted_flag}", flush=True)
+            print(f"final URL: {browser.current_url}", flush=True)
 
             # 3. Check new status
             state = current_state()

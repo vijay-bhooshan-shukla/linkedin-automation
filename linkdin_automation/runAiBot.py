@@ -417,6 +417,7 @@ def find_first_visible_login_element(selectors: list[tuple[str, str]], timeout: 
                     except Exception:
                         is_visible = True
                     if is_visible or element.is_displayed():
+                        print(f"selector found: {selector}", flush=True)
                         return element
             except Exception as error:
                 last_error = error
@@ -432,24 +433,36 @@ def fill_login_input(element: WebElement, value: str) -> None:
     except Exception:
         pass
 
-    # 2. Clear input using both standard clear and fallback select all + backspace
+    # 2. Click field
+    try:
+        element.click()
+        sleep(0.1)
+    except Exception:
+        pass
+
+    # 3. Ctrl+A
+    try:
+        element.send_keys(Keys.CONTROL + "a")
+    except Exception:
+        pass
+
+    # 4. Clear
     try:
         element.clear()
     except Exception:
         pass
     try:
-        element.send_keys(Keys.CONTROL + "a")
         element.send_keys(Keys.BACKSPACE)
     except Exception:
         pass
 
-    # 3. Use standard send_keys as default typing method
+    # 5. Send keys
     try:
         element.send_keys(value)
     except Exception:
         pass
 
-    # 4. Verify if field holds the expected value. If not, use JS fallback
+    # 6. Verify value
     try:
         current_val = element.get_attribute("value")
     except Exception:
@@ -461,18 +474,12 @@ def fill_login_input(element: WebElement, value: str) -> None:
                 """
                 var el = arguments[0];
                 var val = arguments[1];
-                el.focus();
                 el.value = val;
-                el.dispatchEvent(new Event('focus', { bubbles: true }));
-                el.dispatchEvent(new Event('keydown', { bubbles: true }));
-                el.dispatchEvent(new Event('keypress', { bubbles: true }));
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-                el.dispatchEvent(new Event('keyup', { bubbles: true }));
-                el.dispatchEvent(new Event('blur', { bubbles: true }));
+                el.dispatchEvent(new Event("input", { bubbles: true }));
+                el.dispatchEvent(new Event("change", { bubbles: true }));
                 """,
                 element,
-                value,
+                value
             )
         except Exception as js_err:
             print_lg(f"JavaScript fallback typing failed: {js_err}")
@@ -546,6 +553,8 @@ def fill_verification_code(code: str) -> None:
         (By.CSS_SELECTOR, 'input[name="pin"]'),
         (By.CSS_SELECTOR, 'input[name="verification_code"]'),
         (By.CSS_SELECTOR, 'input[id*="code"]'),
+        (By.CSS_SELECTOR, 'input[aria-label*="code"]'),
+        (By.CSS_SELECTOR, 'input[placeholder*="code"]'),
         (By.CSS_SELECTOR, 'input[inputmode="numeric"]'),
         (By.CSS_SELECTOR, 'input[type="text"]'),
         (By.CSS_SELECTOR, 'input[type="number"]'),
@@ -554,71 +563,31 @@ def fill_verification_code(code: str) -> None:
     code_field = find_first_visible_login_element(code_selectors, timeout=12.0)
     print_lg("Verification code field located.")
 
-    # 4. Scroll into view and click
-    try:
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", code_field)
-        sleep(0.2)
-    except Exception:
-        pass
-    try:
-        code_field.click()
-    except Exception:
-        pass
-
-    # 5. Clear field using dual methods
-    try:
-        code_field.clear()
-    except Exception:
-        pass
-    try:
-        code_field.send_keys(Keys.CONTROL + "a")
-        code_field.send_keys(Keys.BACKSPACE)
-    except Exception:
-        pass
-
-    # 6. Type the code
-    try:
-        code_field.send_keys(code)
-    except Exception:
-        pass
-
-    # 7. Verify typed value
-    try:
-        current_val = code_field.get_attribute("value")
-    except Exception:
-        current_val = None
-
-    if current_val != code:
+    # Log matching selector for Requirement 10
+    matched_selector = "unknown"
+    for by, selector in code_selectors:
         try:
-            driver.execute_script(
-                """
-                var el = arguments[0];
-                var val = arguments[1];
-                el.focus();
-                el.value = val;
-                el.dispatchEvent(new Event('focus', { bubbles: true }));
-                el.dispatchEvent(new Event('keydown', { bubbles: true }));
-                el.dispatchEvent(new Event('keypress', { bubbles: true }));
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-                el.dispatchEvent(new Event('keyup', { bubbles: true }));
-                el.dispatchEvent(new Event('blur', { bubbles: true }));
-                """,
-                code_field,
-                code
-            )
-            print_lg("Fallback JavaScript typing used for verification code.")
-        except Exception as js_err:
-            print_lg(f"JavaScript fallback typing for code failed: {js_err}")
+            el = driver.find_element(by, selector)
+            if el == code_field:
+                matched_selector = selector
+                break
+        except Exception:
+            pass
+    print(f"code field selector found: {matched_selector}", flush=True)
 
+    # 4. Scroll, click, clear, type, verify, fallback JS typing
+    fill_login_input(code_field, code)
     print_lg("Verification code typed successfully.")
 
 
 def submit_verification_code() -> None:
     submit_selectors = [
         (By.CSS_SELECTOR, 'button[type="submit"]'),
+        (By.CSS_SELECTOR, 'button[aria-label*="Submit"]'),
         (By.CSS_SELECTOR, 'button[aria-label*="Verify"]'),
+        (By.CSS_SELECTOR, 'button[aria-label*="Continue"]'),
         (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "submit")]'),
+        (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "verify")]'),
         (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "continue")]'),
         (By.XPATH, '//input[@type="submit"]'),
     ]
