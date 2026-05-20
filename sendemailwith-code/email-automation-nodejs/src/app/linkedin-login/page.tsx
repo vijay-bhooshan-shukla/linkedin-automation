@@ -2,11 +2,11 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Ban,
   Bell,
-  CheckCircle2,
   KeyRound,
   LoaderCircle,
   Menu,
@@ -18,7 +18,7 @@ import {
 import { readApiJson } from '@/lib/api-client';
 
 type LinkedInStatusResponse = {
-  ok: boolean;
+  ok?: boolean;
   status: string;
   currentUrl: string;
   pageTitle: string;
@@ -53,26 +53,43 @@ export default function LinkedInLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
-  // 1. Fetch Resume Status and Initial Helper State
+  const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
+    setStatus(data.status || 'LOGIN_REQUIRED');
+    setCurrentUrl(data.currentUrl || '');
+    setPageTitle(data.pageTitle || '');
+    setRunId(data.runId || '');
+    setRunStatus(data.runStatus || 'idle');
+    setScreenshotTick(Date.now());
+  }, []);
+
+  // 1. Fetch Resume Status and Open Server Chrome Login
   useEffect(() => {
     let active = true;
 
     async function loadInitialData() {
       try {
+        setInfoMessage('Opening LinkedIn login in server Chrome...');
         const resumeRes = await fetch('/api/resume/status');
         const resumeData = await readApiJson<ResumeStatusResponse>(resumeRes, 'Failed to fetch resume status.');
         if (active) {
           setResumeUploaded(resumeData.uploaded);
         }
 
+        const startRes = await fetch('/api/linkedin-login/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        const startData = await readApiJson<LinkedInStatusResponse>(startRes, 'Failed to open LinkedIn login.');
+        if (active && startData.ok !== false) {
+          applyLoginState(startData);
+        }
+
         const statusRes = await fetch('/api/linkedin-login/status');
         const statusData = await readApiJson<LinkedInStatusResponse>(statusRes, 'Failed to fetch helper status.');
-        if (active && statusData.ok) {
-          setStatus(statusData.status);
-          setCurrentUrl(statusData.currentUrl);
-          setPageTitle(statusData.pageTitle);
-          setRunId(statusData.runId || '');
-          setRunStatus(statusData.runStatus || 'idle');
+        if (active && statusData.ok !== false) {
+          applyLoginState(statusData);
+          setInfoMessage(null);
         }
       } catch (err: unknown) {
         if (active) {
@@ -89,21 +106,20 @@ export default function LinkedInLoginPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [applyLoginState]);
 
   // 2. Poll Status and Screenshot Every 2 Seconds
   useEffect(() => {
     const interval = setInterval(async () => {
+      if (isLoading || isSubmitting || isChecking) {
+        return;
+      }
+
       try {
         const res = await fetch('/api/linkedin-login/status');
         const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to update status.');
-        if (data.ok) {
-          setStatus(data.status);
-          setCurrentUrl(data.currentUrl);
-          setPageTitle(data.pageTitle);
-          setRunId(data.runId || '');
-          setRunStatus(data.runStatus || 'idle');
-          setScreenshotTick(Date.now());
+        if (data.ok !== false) {
+          applyLoginState(data);
         }
       } catch {
         // Silently ignore polling errors to keep UI smooth
@@ -111,7 +127,7 @@ export default function LinkedInLoginPage() {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [applyLoginState, isChecking, isLoading, isSubmitting]);
 
   // 3. Handle Auto-start Job Apply when LOGIN_SUCCESS is detected
   useEffect(() => {
@@ -248,24 +264,24 @@ export default function LinkedInLoginPage() {
           </div>
 
           <nav className="mt-10 space-y-2">
-            <a
+            <Link
               href="/"
               className="sidebar-link w-full text-left flex items-center gap-2"
             >
               Dashboard
-            </a>
-            <a
+            </Link>
+            <Link
               href="/?tab=login-setup"
               className="sidebar-link w-full text-left flex items-center gap-2"
             >
               LinkedIn Session & Resume
-            </a>
-            <a
+            </Link>
+            <Link
               href="/linkedin-login"
               className="sidebar-link sidebar-link-active w-full text-left flex items-center gap-2"
             >
               Manual LinkedIn Login
-            </a>
+            </Link>
             <div className="sidebar-link opacity-60 pointer-events-none">Workflows</div>
             <div className="sidebar-link opacity-60 pointer-events-none">CSV Manager</div>
             <div className="sidebar-link opacity-60 pointer-events-none">Logs</div>
@@ -309,7 +325,7 @@ export default function LinkedInLoginPage() {
             <p className="eyebrow">LinkedIn Browser Controller</p>
             <h2 className="text-4xl font-semibold tracking-tight text-slate-950">Manual LinkedIn Login</h2>
             <p className="mt-2 max-w-3xl text-base text-slate-600">
-              Provide LinkedIn credentials to log in using the server's Chrome instance. If a verification challenge (OTP/CAPTCHA) is triggered, complete it inside the browser or wait for the system to verify the session.
+              Provide LinkedIn credentials to log in using the server&apos;s Chrome instance. If a verification challenge (OTP/CAPTCHA) is triggered, complete it inside the browser or wait for the system to verify the session.
             </p>
           </section>
 
@@ -317,7 +333,7 @@ export default function LinkedInLoginPage() {
             <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-center gap-3">
               <Ban className="h-5 w-5 text-rose-600 flex-shrink-0" />
               <div>
-                <span className="font-semibold">Upload resume before applying</span>. Please go to the "LinkedIn Session & Resume" tab to upload your resume first.
+                <span className="font-semibold">Upload resume before applying</span>. Please go to the &quot;LinkedIn Session &amp; Resume&quot; tab to upload your resume first.
               </div>
             </div>
           )}
@@ -357,7 +373,7 @@ export default function LinkedInLoginPage() {
                     <input
                       type="email"
                       required
-                      disabled={isSubmitting || !resumeUploaded}
+                      disabled={isLoading || isSubmitting || !resumeUploaded}
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="email@example.com"
@@ -372,7 +388,7 @@ export default function LinkedInLoginPage() {
                     <input
                       type="password"
                       required
-                      disabled={isSubmitting || !resumeUploaded}
+                      disabled={isLoading || isSubmitting || !resumeUploaded}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
@@ -383,7 +399,7 @@ export default function LinkedInLoginPage() {
                   <div className="pt-2 flex gap-3">
                     <button
                       type="submit"
-                      disabled={isSubmitting || !resumeUploaded}
+                      disabled={isLoading || isSubmitting || !resumeUploaded}
                       className="flex-1 px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
                     >
                       {isSubmitting ? (
@@ -399,7 +415,7 @@ export default function LinkedInLoginPage() {
                     <button
                       type="button"
                       onClick={handleCheckStatus}
-                      disabled={isChecking || isSubmitting}
+                      disabled={isLoading || isChecking || isSubmitting}
                       className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
                     >
                       {isChecking ? (

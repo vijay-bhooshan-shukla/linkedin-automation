@@ -17,7 +17,7 @@ version:    26.01.20.5.08
 
 # Imports
 import os
-os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
+os.environ.setdefault("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
 import csv
 import re
 import time

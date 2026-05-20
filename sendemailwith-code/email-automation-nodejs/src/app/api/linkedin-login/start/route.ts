@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({
+      ok: true,
       ...result,
       screenshotUrl: `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`,
     });
