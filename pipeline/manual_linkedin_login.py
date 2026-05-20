@@ -312,6 +312,7 @@ def submit_credentials():
         
         # Ensure correct page
         _ensure_linkedin_navigation(browser)
+        time.sleep(2)
         
         # Reset telemetry for new click attempt
         login_telemetry["typedEmail"] = False
@@ -322,15 +323,25 @@ def submit_credentials():
         try:
             fill_js = """
                 const [u, p] = arguments;
-                const email = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
-                const pass = document.querySelector("#password") || document.querySelector('input[name="session_password"]');
-                if (!email || !pass) return { ok: false };
+                const getField = (selectors) => {
+                    for (const s of selectors) {
+                        const el = document.querySelector(s);
+                        if (el) return el;
+                    }
+                    return null;
+                };
+
+                const email = getField(["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"]);
+                const pass = getField(["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"]);
+                
+                if (!email || !pass) return { ok: false, emailFound: !!email, passFound: !!pass };
                 
                 // Block social redirects
                 document.querySelectorAll('button, a').forEach(el => {
                     const t = (el.innerText || "").toLowerCase();
                     if (t.includes("google") || t.includes("microsoft") || t.includes("apple")) {
                         el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); return false; };
+                        el.style.opacity = '0.3';
                     }
                 });
 
@@ -346,25 +357,45 @@ def submit_credentials():
             """
             res = browser.execute_script(fill_js, email, password) or {}
             if not res.get("ok"): 
-                 return jsonify({"ok": False, "status": "LOGIN_FIELDS_NOT_FOUND", "currentUrl": browser.current_url}), 400
+                 return jsonify({
+                     "ok": False, 
+                     "status": "LOGIN_FIELDS_NOT_FOUND", 
+                     "details": res,
+                     "currentUrl": browser.current_url
+                 }), 400
             
             login_telemetry["typedEmail"], login_telemetry["typedPassword"] = res.get("u"), res.get("p")
 
             # Click Submit
             click_js = """
-                const email = document.querySelector("#username");
+                const selectors = [
+                    'button[type="submit"]', 
+                    '#login-submit', 
+                    '.login__form_action_container button',
+                    'form[action*="login"] button'
+                ];
+                let btn = null;
+                for (const s of selectors) {
+                    const el = document.querySelector(s);
+                    if (el && (el.innerText || "").toLowerCase().includes("sign in")) {
+                        btn = el; break;
+                    }
+                }
+                if (!btn) btn = document.querySelector('button[type="submit"]');
+
+                if (btn) { 
+                    btn.click(); return "clicked"; 
+                }
+                
+                const email = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
                 const form = email?.closest("form");
-                if (!form) return false;
-                const btn = Array.from(form.querySelectorAll("button")).find(b => {
-                    const t = (b.innerText || "").toLowerCase();
-                    if (t.includes("google") || t.includes("microsoft") || t.includes("apple")) return false;
-                    return b.type === "submit" || t.trim() === "sign in" || t.trim() === "submit";
-                });
-                if (btn) { btn.click(); return true; }
-                form.submit(); return true;
+                if (form) {
+                    form.submit(); return "form_submitted";
+                }
+                return "failed";
             """
-            clicked = browser.execute_script(click_js)
-            login_telemetry["submitClicked"] = bool(clicked)
+            submit_res = browser.execute_script(click_js)
+            login_telemetry["submitClicked"] = (submit_res != "failed")
             
             # Wait for reaction
             time.sleep(2)
