@@ -403,8 +403,21 @@ def find_first_visible_login_element(selectors: list[tuple[str, str]], timeout: 
         for by, selector in selectors:
             try:
                 element = driver.find_element(by, selector)
-                if element.is_displayed() and element.is_enabled():
-                    return element
+                try:
+                    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+                except Exception:
+                    pass
+                if element.is_enabled():
+                    try:
+                        is_visible = driver.execute_script(
+                            "const rect = arguments[0].getBoundingClientRect();"
+                            "return (rect.width > 0 && rect.height > 0) || (arguments[0].offsetWidth > 0 || arguments[0].offsetHeight > 0);",
+                            element
+                        )
+                    except Exception:
+                        is_visible = True
+                    if is_visible or element.is_displayed():
+                        return element
             except Exception as error:
                 last_error = error
         sleep(0.5)
@@ -412,25 +425,57 @@ def find_first_visible_login_element(selectors: list[tuple[str, str]], timeout: 
 
 
 def fill_login_input(element: WebElement, value: str) -> None:
+    # 1. Scroll element into view before interacting
+    try:
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        sleep(0.2)
+    except Exception:
+        pass
+
+    # 2. Clear input using both standard clear and fallback select all + backspace
     try:
         element.clear()
     except Exception:
         pass
     try:
         element.send_keys(Keys.CONTROL + "a")
-        element.send_keys(value)
-        return
+        element.send_keys(Keys.BACKSPACE)
     except Exception:
-        driver.execute_script(
-            """
-            arguments[0].focus();
-            arguments[0].value = arguments[1];
-            arguments[0].dispatchEvent(new Event('input', { bubbles: true }));
-            arguments[0].dispatchEvent(new Event('change', { bubbles: true }));
-            """,
-            element,
-            value,
-        )
+        pass
+
+    # 3. Use standard send_keys as default typing method
+    try:
+        element.send_keys(value)
+    except Exception:
+        pass
+
+    # 4. Verify if field holds the expected value. If not, use JS fallback
+    try:
+        current_val = element.get_attribute("value")
+    except Exception:
+        current_val = None
+
+    if current_val != value:
+        try:
+            driver.execute_script(
+                """
+                var el = arguments[0];
+                var val = arguments[1];
+                el.focus();
+                el.value = val;
+                el.dispatchEvent(new Event('focus', { bubbles: true }));
+                el.dispatchEvent(new Event('keydown', { bubbles: true }));
+                el.dispatchEvent(new Event('keypress', { bubbles: true }));
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                el.dispatchEvent(new Event('keyup', { bubbles: true }));
+                el.dispatchEvent(new Event('blur', { bubbles: true }));
+                """,
+                element,
+                value,
+            )
+        except Exception as js_err:
+            print_lg(f"JavaScript fallback typing failed: {js_err}")
 
 
 def submit_linkedin_login_form() -> None:
@@ -440,10 +485,43 @@ def submit_linkedin_login_form() -> None:
             (By.XPATH, '//button[@type="submit"]'),
             (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "sign in")]'),
             (By.CSS_SELECTOR, 'button[data-litms-control-urn="login-submit"]'),
+            (By.ID, "login-submit"),
         ],
         timeout=8.0,
     )
-    submit_button.click()
+    # Scroll button into view
+    try:
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", submit_button)
+        sleep(0.2)
+    except Exception:
+        pass
+
+    submitted = False
+    # Attempt standard click
+    try:
+        submit_button.click()
+        submitted = True
+    except Exception as click_err:
+        print_lg(f"Click submit button failed: {click_err}")
+        # Fall back to calling .submit() on parent form
+        try:
+            form = submit_button.find_element(By.XPATH, "./ancestor::form")
+            form.submit()
+            submitted = True
+        except Exception as form_err:
+            print_lg(f"Form submit fallback failed: {form_err}")
+
+    if not submitted:
+        # Final fallback: JS click/submit
+        try:
+            driver.execute_script("arguments[0].click();", submit_button)
+        except Exception as js_click_err:
+            print_lg(f"JS click fallback failed: {js_click_err}")
+            try:
+                driver.execute_script("arguments[0].submit();", submit_button.find_element(By.XPATH, "./ancestor::form"))
+            except Exception as js_form_err:
+                print_lg(f"JS form submit fallback failed: {js_form_err}")
+                raise js_form_err
 
 
 def prompt_manual_linkedin_login(reason_message: str) -> bool:

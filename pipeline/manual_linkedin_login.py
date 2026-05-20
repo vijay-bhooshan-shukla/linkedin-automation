@@ -36,6 +36,8 @@ actions = None
 wait = None
 
 login_in_progress = False
+login_submitted = False
+submitted_at = 0.0
 last_submit_failed = False
 
 
@@ -123,7 +125,7 @@ def log_milestone_and_screenshot(milestone: str):
 
 
 def current_state() -> dict[str, object]:
-    global login_in_progress, last_submit_failed
+    global login_in_progress, login_submitted, submitted_at, last_submit_failed
     with driver_lock:
         browser = ensure_driver()
         _bind_run_ai_bot()
@@ -140,14 +142,47 @@ def current_state() -> dict[str, object]:
         if logged_in:
             status = "LOGIN_SUCCESS"
             last_submit_failed = False
+            login_submitted = False
         elif login_in_progress:
             status = "LOGIN_IN_PROGRESS"
         elif challenge_required:
             status = "LOGIN_CHALLENGE_REQUIRED"
+            login_submitted = False
         elif last_submit_failed:
             status = "LOGIN_FAILED"
+            login_submitted = False
+        elif login_submitted:
+            # Check for error elements on the page to fail fast
+            has_error = False
+            for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
+                try:
+                    err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                    if err_el.is_displayed() and err_el.text.strip():
+                        has_error = True
+                        break
+                except Exception:
+                    pass
+            
+            if has_error:
+                status = "LOGIN_FAILED"
+                last_submit_failed = True
+                login_submitted = False
+            elif time.time() - submitted_at > 20.0:
+                # Timeout submission, assume failed
+                status = "LOGIN_FAILED"
+                last_submit_failed = True
+                login_submitted = False
+            else:
+                status = "LOGIN_SUBMITTED"
         else:
             status = "LOGIN_REQUIRED"
+
+        # Log milestones to console if they are triggered
+        if status == "LOGIN_SUCCESS":
+            print("LOGIN_SUCCESS", flush=True)
+            print("CONTINUING_JOB_APPLY", flush=True)
+        elif status == "LOGIN_REQUIRED":
+            print("LOGIN_REQUIRED", flush=True)
 
         return {
             "status": status,
@@ -201,6 +236,7 @@ def start_login():
             browser = ensure_driver()
             _bind_run_ai_bot()
             log_milestone_and_screenshot("LOGIN_PAGE_OPENED")
+            log_milestone_and_screenshot("MANUAL_LOGIN_MODAL_TRIGGERED")
 
             current_url = (browser.current_url or "").lower()
             login_surface_visible = any(
@@ -221,8 +257,9 @@ def start_login():
 @app.route("/submit", methods=["POST"])
 @app.route("/submit-login", methods=["POST"])
 def submit_login():
-    global login_in_progress, last_submit_failed
+    global login_in_progress, login_submitted, submitted_at, last_submit_failed
     print("SUBMIT_LOGIN_RECEIVED", flush=True)
+    print("LOGIN_SUBMIT_CLICKED", flush=True)
 
     payload = request.get_json(silent=True) or {}
     username = str(payload.get("username") or "").strip()
@@ -233,6 +270,7 @@ def submit_login():
         return jsonify({"ok": False, "error": "username and password are required"}), 400
 
     login_in_progress = True
+    login_submitted = False
     last_submit_failed = False
 
     browser = None
@@ -253,12 +291,10 @@ def submit_login():
 
             email_selectors = [
                 (By.CSS_SELECTOR, 'input[name="session_key"]'),
-                (By.CSS_SELECTOR, 'input#username'),
-                (By.CSS_SELECTOR, 'input[name="username"]'),
-                (By.CSS_SELECTOR, 'input[type="email"]'),
-                (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
                 (By.ID, "username"),
-                (By.NAME, "session_key"),
+                (By.CSS_SELECTOR, "input#username"),
+                (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
+                (By.CSS_SELECTOR, 'input[type="email"]'),
             ]
             try:
                 email_field = find_first_visible_login_element(email_selectors, timeout=20.0)
@@ -269,6 +305,7 @@ def submit_login():
                 except Exception:
                     pass
                 login_in_progress = False
+                print(f"EMAIL_FIELD_NOT_FOUND currentUrl={browser.current_url} pageTitle={browser.title}", flush=True)
                 return jsonify({
                     "ok": False,
                     "error": "EMAIL_FIELD_NOT_FOUND",
@@ -284,12 +321,10 @@ def submit_login():
 
             password_selectors = [
                 (By.CSS_SELECTOR, 'input[name="session_password"]'),
-                (By.CSS_SELECTOR, 'input#password'),
-                (By.CSS_SELECTOR, 'input[name="password"]'),
-                (By.CSS_SELECTOR, 'input[type="password"]'),
-                (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
                 (By.ID, "password"),
-                (By.NAME, "session_password"),
+                (By.CSS_SELECTOR, "input#password"),
+                (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
+                (By.CSS_SELECTOR, 'input[type="password"]'),
             ]
             try:
                 password_field = find_first_visible_login_element(password_selectors, timeout=20.0)
@@ -300,6 +335,7 @@ def submit_login():
                 except Exception:
                     pass
                 login_in_progress = False
+                print(f"PASSWORD_FIELD_NOT_FOUND currentUrl={browser.current_url} pageTitle={browser.title}", flush=True)
                 return jsonify({
                     "ok": False,
                     "error": "PASSWORD_FIELD_NOT_FOUND",
@@ -319,9 +355,9 @@ def submit_login():
             log_milestone_and_screenshot("SCREENSHOT_AFTER_SUBMIT")
 
             login_in_progress = False
+            login_submitted = True
+            submitted_at = time.time()
             state = current_state()
-            if state.get("status") == "LOGIN_REQUIRED":
-                state["status"] = "LOGIN_SUBMITTED"
             state["ok"] = True
             state["screenshotUrl"] = f"/api/linkedin-login/screenshot?runId={runId}&t={int(time.time() * 1000)}"
             return jsonify(state)
