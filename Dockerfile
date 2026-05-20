@@ -9,6 +9,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
     PIPELINE_CHROME_HEADLESS=true \
     DEFAULT_RESUME_PATH=/app/data/resumes/default/resume.pdf \
+    BROWSER_PROFILE_DIR=/app/data/chrome/linkedin-profile \
+    MANUAL_LOGIN_HELPER_URL=http://127.0.0.1:8765 \
     DISPLAY=:99 \
     PORT=3000
 

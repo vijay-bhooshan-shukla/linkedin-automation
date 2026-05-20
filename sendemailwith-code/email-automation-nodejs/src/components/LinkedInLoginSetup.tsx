@@ -205,6 +205,30 @@ export default function LinkedInLoginSetup() {
     }
   };
 
+  const handleValidateSession = async () => {
+    setIsStatusLoading(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await fetch('/api/linkedin-login/validate-session');
+      const data = await res.json();
+      if (res.ok && data.authenticated) {
+        setLoginStatus('LOGIN_SUCCESS');
+        setActionSuccess('Session validated: You are authenticated on LinkedIn.');
+      } else {
+        setLoginStatus('LOGIN_REQUIRED');
+        setActionError('Session invalid: You are not authenticated or session expired.');
+      }
+      if (data.currentUrl) setCurrentUrl(data.currentUrl);
+      if (data.pageTitle) setPageTitle(data.pageTitle);
+      setScreenshotTime(Date.now());
+    } catch (e: unknown) {
+      setActionError(e instanceof Error ? e.message : 'Error validating session');
+    } finally {
+      setIsStatusLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -239,10 +263,20 @@ export default function LinkedInLoginSetup() {
                     <CheckCircle2 className="h-3 w-3" />
                     CONNECTED (SESSION_REUSED)
                   </span>
+                ) : loginStatus === 'LOGIN_IN_PROGRESS' || loginStatus === 'LOGIN_SUBMITTED' ? (
+                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    <RefreshCw className="h-3 w-3 animate-spin" />
+                    IN PROGRESS
+                  </span>
+                ) : loginStatus === 'LOGIN_CHALLENGE_REQUIRED' ? (
+                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                    <Key className="h-3 w-3" />
+                    OTP REQUIRED
+                  </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
                     <AlertTriangle className="h-3 w-3" />
-                    LOGIN REQUIRED
+                    {loginStatus.replace('_', ' ')}
                   </span>
                 )}
               </div>
@@ -258,7 +292,7 @@ export default function LinkedInLoginSetup() {
             {actionSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 font-medium">{actionSuccess}</div>}
             {actionError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 font-medium">{actionError}</div>}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleCheckStatus}
@@ -267,6 +301,15 @@ export default function LinkedInLoginSetup() {
               >
                 <RefreshCw className={`h-3 w-3 ${isStatusLoading ? 'animate-spin' : ''}`} />
                 Check Status
+              </button>
+              <button
+                type="button"
+                onClick={handleValidateSession}
+                disabled={isStatusLoading || isLoginLoading || isCookiesLoading}
+                className="flex items-center gap-2 rounded-xl bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-200 transition disabled:opacity-50"
+              >
+                <CheckCircle2 className={`h-3 w-3 ${isStatusLoading ? 'animate-spin' : ''}`} />
+                Validate Session
               </button>
               <button
                 type="button"

@@ -30,7 +30,9 @@ export PYTHONPATH=/app:/app/linkdin_automation:${PYTHONPATH:-}
 # Ensure directories exist
 mkdir -p "$PIPELINE_DATA_DIR"
 mkdir -p "$BROWSER_PROFILE_DIR"
+mkdir -p "$PIPELINE_BROWSER_PROFILE_DIR"
 mkdir -p /app/data/debug
+mkdir -p /app/data/resumes/default
 mkdir -p "$LOG_DIR"
 mkdir -p "$(dirname "$SQLITE_DB_PATH")"
 mkdir -p "$(dirname "$DEFAULT_RESUME_PATH")"
