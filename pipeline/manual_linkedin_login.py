@@ -113,7 +113,11 @@ login_telemetry = {
     "challengeDetected": False,
     "authCookiesDetected": False,
     "finalStatus": "LOGIN_REQUIRED",
-    "lastAction": "None"
+    "lastAction": "None",
+    "submitButtonFound": False,
+    "submitAttemptMethod": "None",
+    "submitTriggered": False,
+    "urlChangedAfterSubmit": False
 }
 
 
@@ -846,130 +850,204 @@ def submit_login():
                         time.sleep(3)
                         continue
 
-                submit_res = {}
-                try:
-                    submit_res = browser.execute_script("""
-                        const emailInput = document.querySelector("#username")
-                          || document.querySelector('input[name="session_key"]')
-                          || document.querySelector('input[autocomplete="username"]');
-                        const passwordInput = document.querySelector("#password")
-                          || document.querySelector('input[name="session_password"]')
-                          || document.querySelector('input[autocomplete="current-password"]');
+            from selenium.webdriver.common.keys import Keys
+            from selenium.webdriver.common.action_chains import ActionChains
 
-                        const form = (emailInput ? emailInput.closest("form") : null) || (passwordInput ? passwordInput.closest("form") : null);
-                        if (!form) {
-                          return { success: false, error: "FORM_NOT_FOUND" };
-                        }
-
-                        const buttons = Array.from(form.querySelectorAll("button, input[type='submit']"));
-                        const submitBtn = form.querySelector('button[type="submit"]') || buttons.find(btn => {
-                          const text = (btn.innerText || btn.textContent || btn.value || "").toLowerCase();
-                          const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
-                          return (text.includes("sign in") || text.includes("submit") || btn.type === "submit") &&
-                                 !/google|microsoft|apple/i.test(text) && !/google|microsoft|apple/i.test(aria);
-                        });
-
-                        if (!submitBtn) {
-                          form.submit();
-                          return { success: true, method: "form_submit" };
-                        }
-
-                        const text = (submitBtn.innerText || submitBtn.textContent || submitBtn.value || "").toLowerCase();
-                        const aria = (submitBtn.getAttribute("aria-label") || "").toLowerCase();
-                        if (/google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(aria)) {
-                          return { success: false, error: "SOCIAL_BUTTON_BLOCKED" };
-                        }
-
-                        submitBtn.scrollIntoView({ block: "center" });
-                        submitBtn.focus();
-                        submitBtn.click();
-                        return { success: true, method: "click", buttonText: submitBtn.innerText || submitBtn.textContent || submitBtn.value };
-                    """) or {}
-                except Exception as e:
-                    print(f"JS submit click error: {e}", flush=True)
-                    submit_res = {"success": False, "error": f"JS_ERROR: {str(e)}"}
-
-                btn_text = submit_res.get("buttonText", "N/A")
-                success = submit_res.get("success", False)
-                err = submit_res.get("error", "")
-
-                print(f"submit button text: {btn_text}", flush=True)
-                is_social_blocked = (str(err).upper() == "SOCIAL_BUTTON_BLOCKED")
-                print(f"blocked social login click: {str(is_social_blocked).lower()}", flush=True)
-
-                if success:
-                    success_submission = True
-                    login_telemetry["submitClicked"] = True
-                    login_telemetry["lastAction"] = f"Submit clicked via JS button: {btn_text}"
-                    break
-                else:
-                    print(f"Submission returned success=False: {err}", flush=True)
-                    if is_social_blocked:
-                        print("Social button blocked, retrying...", flush=True)
-                        browser.get("https://www.linkedin.com/login/")
-                        time.sleep(3)
-                        continue
-                    elif err == "FORM_NOT_FOUND":
-                        try:
-                            submit_linkedin_login_form()
-                            success_submission = True
-                        except Exception as e:
-                            print(f"Fallback submit error: {e}", flush=True)
-                        break
-                    else:
-                        break
-
-            if not success_submission:
-                print("Falling back to standard submit helper", flush=True)
-                try:
-                    submit_linkedin_login_form()
-                    login_telemetry["submitClicked"] = True
-                    login_telemetry["lastAction"] = "Submit triggered via fallback helper"
-                except Exception as e:
-                    print(f"Fallback submit error: {e}", flush=True)
-
-            login_telemetry["lastAction"] = "Waiting for page transition after submit"
-
-            print("SIGNIN_CLICKED", flush=True)
-
-            start_wait = time.time()
+            success_submission = False
+            btn_text = "N/A"
             final_status = "LOGIN_TIMEOUT"
-            while time.time() - start_wait < 20.0:
+            
+            # 1. Before submit - Save screenshot and button HTML
+            try:
+                browser.save_screenshot(str(screenshot_path().parent / "before-submit.png"))
+                btn_info = browser.execute_script("""
+                    const emailInput = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
+                    const passInput = document.querySelector("#password") || document.querySelector('input[name="session_password"]');
+                    const form = (emailInput ? emailInput.closest("form") : null) || (passInput ? passInput.closest("form") : null);
+                    if (!form) return null;
+                    const btn = form.querySelector('button[type="submit"]') || Array.from(form.querySelectorAll("button")).find(b => /sign in/i.test(b.innerText));
+                    if (!btn) return null;
+                    return {
+                        outerHTML: btn.outerHTML,
+                        text: btn.innerText || btn.textContent || btn.value,
+                        ariaLabel: btn.getAttribute("aria-label"),
+                        disabled: btn.disabled,
+                        visible: (btn.getBoundingClientRect().width > 0 && btn.getBoundingClientRect().height > 0)
+                    };
+                """)
+                if btn_info:
+                    with open(screenshot_path().parent / "submit-button.html", "w", encoding="utf-8") as f:
+                        f.write(btn_info.get("outerHTML", ""))
+                    print(f"[Flask Helper] Submit button found: {btn_info}", flush=True)
+                    login_telemetry["submitButtonFound"] = True
+                    btn_text = btn_info.get("text", "N/A")
+            except Exception as e:
+                print(f"[Flask Helper] Error capturing pre-submit artifacts: {e}", flush=True)
+
+            # Define methods to try
+            methods = ["JS_CLICK", "MOUSE_EVENT", "REQUEST_SUBMIT", "FORM_SUBMIT", "SELENIUM_CLICK", "ENTER_KEY"]
+            original_url = browser.current_url
+            
+            for method in methods:
+                print(f"[Flask Helper] Attempting submission method: {method}", flush=True)
+                login_telemetry["submitAttemptMethod"] = method
+                
                 try:
-                    logged_in = bool(runAiBot.is_logged_in_LN())
-                except Exception:
+                    if method == "JS_CLICK":
+                        browser.execute_script("""
+                            const emailInput = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
+                            const passInput = document.querySelector("#password") || document.querySelector('input[name="session_password"]');
+                            const form = (emailInput ? emailInput.closest("form") : null) || (passInput ? passInput.closest("form") : null);
+                            const btn = form?.querySelector('button[type="submit"]') || Array.from(form?.querySelectorAll("button") || []).find(b => /sign in/i.test(b.innerText));
+                            if (btn) btn.click();
+                        """)
+                    elif method == "MOUSE_EVENT":
+                        browser.execute_script("""
+                            const emailInput = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
+                            const passInput = document.querySelector("#password") || document.querySelector('input[name="session_password"]');
+                            const form = (emailInput ? emailInput.closest("form") : null) || (passInput ? passInput.closest("form") : null);
+                            const btn = form?.querySelector('button[type="submit"]') || Array.from(form?.querySelectorAll("button") || []).find(b => /sign in/i.test(b.innerText));
+                            if (btn) btn.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+                        """)
+                    elif method == "REQUEST_SUBMIT":
+                        browser.execute_script("""
+                            const emailInput = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
+                            const form = emailInput?.closest("form");
+                            if (form && typeof form.requestSubmit === "function") form.requestSubmit();
+                        """)
+                    elif method == "FORM_SUBMIT":
+                        browser.execute_script("""
+                            const emailInput = document.querySelector("#username") || document.querySelector('input[name="session_key"]');
+                            const form = emailInput?.closest("form");
+                            if (form) form.submit();
+                        """)
+                    elif method == "SELENIUM_CLICK":
+                        btn = None
+                        try:
+                            # Try to find button with Selenium
+                            selectors = ["button[type='submit']", "button.btn__primary--large", "#login-submit"]
+                            for sel in selectors:
+                                try:
+                                    btn = browser.find_element(By.CSS_SELECTOR, sel)
+                                    if btn.is_displayed(): break
+                                except: pass
+                            
+                            if not btn:
+                                # Fallback find by text
+                                btns = browser.find_elements(By.TAG_NAME, "button")
+                                for b in btns:
+                                    if "sign in" in b.text.lower():
+                                        btn = b
+                                        break
+                            
+                            if btn:
+                                browser.execute_script("arguments[0].scrollIntoView({block:'center'})", btn)
+                                ActionChains(browser).move_to_element(btn).click().perform()
+                            else:
+                                print("[Flask Helper] Selenium click failed: Button not found in DOM via Selenium", flush=True)
+                                continue
+                        except Exception as e:
+                            print(f"[Flask Helper] Selenium click error: {e}", flush=True)
+                            continue
+                    elif method == "ENTER_KEY":
+                        try:
+                            pass_input = browser.find_element(By.ID, "password")
+                        except:
+                            try:
+                                pass_input = browser.find_element(By.NAME, "session_password")
+                            except:
+                                pass_input = None
+                        
+                        if pass_input:
+                            pass_input.send_keys(Keys.ENTER)
+                        else:
+                            print("[Flask Helper] Enter key failed: Password field not found", flush=True)
+                            continue
+
+                    login_telemetry["submitTriggered"] = True
+                    
+                    # Wait and check for transition
+                    print(f"[Flask Helper] Method {method} triggered. Waiting 3s for transition...", flush=True)
+                    time.sleep(3)
+                    
+                    curr_url = browser.current_url or ""
+                    if curr_url != original_url:
+                        login_telemetry["urlChangedAfterSubmit"] = True
+                        print(f"[Flask Helper] URL changed: {original_url} -> {curr_url}", flush=True)
+                    
+                    # Check for immediate success or challenge
                     logged_in = False
-                
-                curr_url = browser.current_url or ""
-                if logged_in or any(marker in curr_url for marker in ["/feed", "/jobs", "/mynetwork", "/in/"]):
-                    final_status = "LOGIN_SUCCESS"
-                    break
-
-                if is_challenge_page(browser):
-                    final_status = "LOGIN_CHALLENGE_REQUIRED"
-                    break
-
-                has_credentials_error = False
-                for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
                     try:
-                        err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
-                        if err_el.is_displayed() and err_el.text.strip():
-                            has_credentials_error = True
-                            break
-                    except Exception:
-                        pass
-                
-                if has_credentials_error:
-                    final_status = "LOGIN_FAILED"
-                    break
+                        logged_in = bool(runAiBot.is_logged_in_LN())
+                    except: pass
+                    
+                    if logged_in or any(marker in curr_url for marker in ["/feed", "/jobs", "/mynetwork", "/in/"]):
+                        final_status = "LOGIN_SUCCESS"
+                        success_submission = True
+                        break
+                    
+                    if is_challenge_page(browser):
+                        final_status = "LOGIN_CHALLENGE_REQUIRED"
+                        success_submission = True
+                        break
+                    
+                    # Check for error messages
+                    has_credentials_error = False
+                    for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
+                        try:
+                            err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                            if err_el.is_displayed() and err_el.text.strip():
+                                has_credentials_error = True
+                                break
+                        except: pass
+                    
+                    if has_credentials_error:
+                        final_status = "LOGIN_FAILED"
+                        success_submission = True
+                        break
 
-                time.sleep(1)
+                except Exception as e:
+                    print(f"[Flask Helper] Method {method} failed with error: {e}", flush=True)
+            
+            # If not already decided by loop break, wait up to 10 more seconds for slow redirect
+            if not success_submission:
+                print("[Flask Helper] All methods attempted. Waiting up to 10s more for slow transitions...", flush=True)
+                start_wait = time.time()
+                while time.time() - start_wait < 10.0:
+                    curr_url = browser.current_url or ""
+                    logged_in = False
+                    try: logged_in = bool(runAiBot.is_logged_in_LN())
+                    except: pass
+                    
+                    if logged_in or any(marker in curr_url for marker in ["/feed", "/jobs", "/mynetwork", "/in/"]):
+                        final_status = "LOGIN_SUCCESS"
+                        break
+                    if is_challenge_page(browser):
+                        final_status = "LOGIN_CHALLENGE_REQUIRED"
+                        break
+                    
+                    has_err = False
+                    for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
+                        try:
+                            el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                            if el.is_displayed() and el.text.strip():
+                                has_err = True; break
+                        except: pass
+                    if has_err:
+                        final_status = "LOGIN_FAILED"
+                        break
+                    time.sleep(1)
+
+            # Post-submit artifacts
+            try:
+                browser.save_screenshot(str(screenshot_path().parent / "after-submit.png"))
+            except: pass
 
             print(f"actual status detected: {final_status}", flush=True)
             print(f"current URL after submit: {browser.current_url}", flush=True)
 
             login_in_progress = False
-            login_submitted = (final_status == "LOGIN_SUBMITTED" or final_status == "LOGIN_CHALLENGE_REQUIRED")
+            login_submitted = (final_status == "LOGIN_SUCCESS" or final_status == "LOGIN_CHALLENGE_REQUIRED")
             submitted_at = time.time()
 
             if final_status == "LOGIN_SUCCESS":
@@ -981,7 +1059,7 @@ def submit_login():
                 save_failure_debug_artifacts(browser, typing_res, btn_text, final_status)
             elif final_status == "LOGIN_TIMEOUT":
                 last_submit_failed = True
-                last_error_msg = "Submission timed out (20 seconds reached without transition)."
+                last_error_msg = "Submission timed out (all methods exhausted without transition)."
                 save_failure_debug_artifacts(browser, typing_res, btn_text, final_status)
             else:
                 last_submit_failed = False
