@@ -11,7 +11,8 @@ export async function POST(req: Request) {
   const username = typeof body.username === 'string' ? body.username : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
-  console.log(`[Next.js API] submit-login endpoint called. runId=${runId}, username=${username}`);
+  console.log(`[Next.js API] /api/linkedin-login/submit-login called. runId=${runId}, username=${username}`);
+  console.log(`[Next.js API] Proxying to helper: /submit-login`);
 
   const result = await safeProxyRequest('/submit-login', 'POST', {
     username,
@@ -20,12 +21,16 @@ export async function POST(req: Request) {
   });
 
   if (result.ok && runId) {
+    console.log(`[Next.js API] Submission successful. Result status: ${result.status}`);
     await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
     if (result.status === 'LOGIN_CHALLENGE_REQUIRED') {
+      console.log(`[Next.js API] Challenge required for runId=${runId}`);
       await appendPipelineLog(runId, 'warning', 'LOGIN_CHALLENGE_REQUIRED');
     }
+  } else if (!result.ok) {
+    console.error(`[Next.js API] Submission failed: ${result.error || 'Unknown error'}`);
   }
 
-  console.log(`[Next.js API] submit-login endpoint returning: ${JSON.stringify(result)}`);
+  console.log(`[Next.js API] /api/linkedin-login/submit-login returning status=${result.ok ? 'OK' : 'FAILED'}`);
   return NextResponse.json(result);
 }

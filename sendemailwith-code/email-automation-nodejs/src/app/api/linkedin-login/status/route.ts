@@ -11,7 +11,8 @@ export async function GET() {
   const runStatus = activeRun?.status || 'idle';
   const runId = activeRun?.runId || '';
 
-  console.log(`[Next.js API] status endpoint called. runId=${runId}, runStatus=${runStatus}`);
+  console.log(`[Next.js API] /api/linkedin-login/status called. runId=${runId}, runStatus=${runStatus}`);
+  console.log(`[Next.js API] Proxying to helper: /status`);
 
   const result = await safeProxyRequest('/status', 'GET');
 
@@ -22,8 +23,11 @@ export async function GET() {
     result.runId = runId;
     result.runStatus = runStatus;
     result.screenshotUrl = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`;
+    console.log(`[Next.js API] Status check successful. status=${result.status}`);
+  } else {
+    console.error(`[Next.js API] Status check failed: ${result.error || 'Unknown error'}`);
   }
 
-  console.log(`[Next.js API] status endpoint returning: ${JSON.stringify(result)}`);
+  console.log(`[Next.js API] /api/linkedin-login/status returning status=${result.ok ? 'OK' : 'FAILED'}`);
   return NextResponse.json(result);
 }

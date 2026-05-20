@@ -602,3 +602,46 @@ Cycle number: 1
 Running single target job flow for: https://www.linkedin.com/jobs/view/123456789
 ########################################################################################################################
 
+LinkedIn auto login is disabled in secrets.py. Please log in manually before the bot continues.
+LinkedIn login form was not ready at https://www.linkedin.com/login. Trying fallback if available.
+missing form
+LinkedIn login form was not ready at https://www.linkedin.com/uas/login. Trying fallback if available.
+missing form
+Couldn't Login!
+AUTO_LOGIN_STARTED
+AUTO_LOGIN_FAILED
+Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.
+User did not configure username and password in secrets.py, hence automatic login is unavailable. Please log in manually.
+LinkedIn login form was not ready at https://www.linkedin.com/login. Trying fallback if available.
+missing form
+LinkedIn login form was not ready at https://www.linkedin.com/uas/login. Trying fallback if available.
+missing form
+Couldn't Login!
+AUTO_LOGIN_STARTED
+AUTO_LOGIN_FAILED
+Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.
+Please login manually.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.
+Verification code field located.
+Verification code typed successfully.

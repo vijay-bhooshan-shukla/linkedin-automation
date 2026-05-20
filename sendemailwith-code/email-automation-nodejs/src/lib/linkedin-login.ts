@@ -67,7 +67,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
       ...process.env,
       PYTHONUNBUFFERED: '1',
       PYTHONPATH: WORKSPACE_ROOT,
-      BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || '/tmp/chrome-profile',
+      BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : '/tmp/chrome-profile'),
       LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -112,7 +112,10 @@ export async function safeProxyRequest(
   timeoutMs = 30000
 ): Promise<SafeProxyResponse> {
   const url = helperUrl(pathname);
-  console.log(`[Next.js API Proxy] ${method} ${pathname} called. helperUrl=${url}, body=${body ? JSON.stringify(body) : 'none'}`);
+  console.log(`[Next.js API Proxy] ${method} ${pathname} called. helperUrl=${url}`);
+  if (body) {
+    console.log(`[Next.js API Proxy] Request body keys: ${Object.keys(body).join(', ')}`);
+  }
 
   try {
     await ensureManualLoginHelper();
@@ -148,9 +151,9 @@ export async function safeProxyRequest(
 
     const responseText = await response.text();
     const bodyPreview = responseText.substring(0, 500);
-    console.log(`[Next.js API Proxy] helper response body preview (first 500 chars): ${bodyPreview}`);
 
     if (response.status >= 400 || !contentType.toLowerCase().includes('application/json')) {
+      console.error(`[Next.js API Proxy] Error: Helper returned non-JSON or error status. Preview: ${bodyPreview}`);
       return {
         ok: false,
         status: 'HELPER_PROXY_FAILED',
@@ -163,11 +166,13 @@ export async function safeProxyRequest(
 
     try {
       const resultJson = JSON.parse(responseText);
+      console.log(`[Next.js API Proxy] Successfully parsed JSON response from helper`);
       return {
         ok: response.ok,
         ...resultJson,
       };
     } catch (parseErr: unknown) {
+      console.error(`[Next.js API Proxy] JSON parse error: ${parseErr}`);
       return {
         ok: false,
         status: 'HELPER_PROXY_FAILED',

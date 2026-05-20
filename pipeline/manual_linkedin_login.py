@@ -11,18 +11,31 @@ from flask import Flask, jsonify, request, send_file
 
 # Keep the browser profile consistent with deployment/local configuration.
 def _get_chrome_profile_dir() -> str:
-    env_dir = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    # Prioritize /app/data on Render/Linux environments for persistent sessions
     is_render = (os.name == 'posix' and os.path.exists("/app")) or os.environ.get("RENDER") == "true"
+    env_dir = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    
     if is_render:
-        path = "/app/data/chrome/linkedin-profile"
+        render_path = "/app/data/chrome/linkedin-profile"
+        print(f"[Flask Helper] Render environment detected. Using profile: {render_path}", flush=True)
         try:
-            os.makedirs(path, exist_ok=True)
-            return path
-        except Exception:
-            pass
+            os.makedirs(render_path, exist_ok=True)
+            return render_path
+        except Exception as e:
+            print(f"[Flask Helper] ERROR creating {render_path}: {e}", flush=True)
+
     if env_dir and env_dir != "/tmp/chrome-profile":
+        print(f"[Flask Helper] Using BROWSER_PROFILE_DIR from env: {env_dir}", flush=True)
         return env_dir
-    return "/tmp/chrome-profile"
+
+    # Default fallback
+    fallback = "/app/data/chrome/linkedin-profile" if is_render else "/tmp/chrome-profile"
+    print(f"[Flask Helper] Defaulting profile to: {fallback}", flush=True)
+    try:
+        os.makedirs(fallback, exist_ok=True)
+    except Exception:
+        pass
+    return fallback
 
 os.environ["BROWSER_PROFILE_DIR"] = _get_chrome_profile_dir()
 os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = os.environ["BROWSER_PROFILE_DIR"]
@@ -49,15 +62,24 @@ app = Flask(__name__)
 
 @app.before_request
 def log_request_info():
+    # Log Next.js route called
     print(f"[Flask Helper] Request received: {request.method} {request.path}", flush=True)
 
 @app.after_request
 def log_response_info(response):
     try:
-        body_preview = response.get_data(as_text=True)[:200]
+        # Avoid reading large binary data
+        if response.content_type and "image" in response.content_type:
+            body_preview = "<image binary data>"
+        else:
+            body_preview = response.get_data(as_text=True)[:500]
     except Exception:
         body_preview = "binary/non-text"
-    print(f"[Flask Helper] Response returned: status={response.status} body={body_preview}", flush=True)
+    
+    # Log response status and body preview
+    print(f"[Flask Helper] Response status: {response.status}", flush=True)
+    print(f"[Flask Helper] Response content-type: {response.content_type}", flush=True)
+    print(f"[Flask Helper] Response body preview: {body_preview}", flush=True)
     return response
 
 driver_lock = threading.RLock()
@@ -104,12 +126,16 @@ def has_li_at_cookie(browser) -> bool:
 
 
 def screenshot_path() -> Path:
-    if os.path.exists("/app") or os.environ.get("RENDER") == "true":
+    # Use persistent /app/data/debug on Render or fallback to local WORKSPACE_ROOT/data/debug
+    is_render = (os.name == 'posix' and os.path.exists("/app")) or os.environ.get("RENDER") == "true"
+    if is_render:
         debug_dir = Path("/app/data/debug")
     else:
         debug_dir = WORKSPACE_ROOT / "data" / "debug"
+    
     debug_dir.mkdir(parents=True, exist_ok=True)
-    return debug_dir / "login_screenshot.png"
+    target = debug_dir / "login_screenshot.png"
+    return target
 
 
 def _driver_is_alive() -> bool:
