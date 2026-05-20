@@ -222,6 +222,61 @@ class ManualLinkedInLoginTests(unittest.TestCase):
             self.assertFalse(state["loginRequired"])
             self.assertFalse(state["challengeRequired"])
 
+    def test_prevent_social_login_and_redirects(self) -> None:
+        fake_driver = FakeDriver()
+        fake_driver.current_url = "https://login.live.com/oauth20_auth"
+        
+        email = FakeElement("email-helper")
+        password = FakeElement("password-helper")
+        
+        submit_result_1 = {
+            "success": False,
+            "error": "social_button_blocked",
+            "buttonText": "Sign in with Microsoft",
+            "buttonAria": "Sign in with Microsoft",
+            "parentForm": True,
+            "socialBlocked": True
+        }
+        submit_result_2 = {
+            "success": True,
+            "method": "click",
+            "buttonText": "Sign in",
+            "buttonAria": "Sign in to LinkedIn",
+            "parentForm": True,
+            "socialBlocked": False
+        }
+        
+        call_count = 0
+        def mock_execute_script(script, *args):
+            nonlocal call_count
+            if "closest('form')" in script:
+                call_count += 1
+                if call_count == 1:
+                    return submit_result_1
+                return submit_result_2
+            if "arguments[0].value" in script:
+                return "person@example.com" if args[0].name == "email-helper" else "secret-value"
+            return None
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=fake_driver), \
+             mock.patch.object(self.helper, "save_screenshot", return_value="login_screenshot.png"), \
+             mock.patch.object(self.helper.time, "sleep"), \
+             mock.patch.object(
+                 self.helper,
+                 "find_first_visible_login_element",
+                 side_effect=[email, password, email, password],
+                 create=True,
+             ), \
+             mock.patch.object(fake_driver, "execute_script", side_effect=mock_execute_script):
+            
+            response = self.client.post(
+                "/submit-login",
+                json={"username": "person@example.com", "password": "secret-value", "runId": "run-test"},
+            )
+            
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("https://www.linkedin.com/login/", fake_driver.visited_urls)
+
 
 if __name__ == "__main__":
     unittest.main()

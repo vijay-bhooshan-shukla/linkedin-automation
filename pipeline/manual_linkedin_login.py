@@ -403,280 +403,346 @@ def submit_login():
 
             # 1. Gather diagnostic parameters
             driver_id = id(browser)
-            try:
-                curr_url = browser.current_url or ""
-            except Exception:
-                curr_url = "N/A"
-            try:
-                curr_title = browser.title or ""
-            except Exception:
-                curr_title = "N/A"
-            try:
-                page_src = browser.page_source or ""
-            except Exception:
-                page_src = ""
+            max_attempts = 2
+            success_submission = False
 
-            # Ensure driver switches back to default content in case it is trapped in an iframe
-            try:
-                browser.switch_to.default_content()
-            except Exception:
-                pass
-
-            try:
-                all_inputs = browser.find_elements(By.TAG_NAME, "input")
-            except Exception:
-                all_inputs = []
-
-            print(f"DIAGNOSTIC LOGS - driver_id: {driver_id}", flush=True)
-            print(f"DIAGNOSTIC LOGS - current_url: {curr_url}", flush=True)
-            print(f"DIAGNOSTIC LOGS - title: {curr_title}", flush=True)
-            print(f"DIAGNOSTIC LOGS - page_source length: {len(page_src)}", flush=True)
-            print(f"DIAGNOSTIC LOGS - first 2000 chars of page_source:\n{page_src[:2000]}", flush=True)
-            print(f"DIAGNOSTIC LOGS - count of all input elements: {len(all_inputs)}", flush=True)
-            for idx, inp in enumerate(all_inputs):
-                try:
-                    inp_type = inp.get_attribute("type") or ""
-                    inp_id = inp.get_attribute("id") or ""
-                    inp_name = inp.get_attribute("name") or ""
-                    inp_aria = inp.get_attribute("aria-label") or ""
-                    inp_placeholder = inp.get_attribute("placeholder") or ""
-                    inp_autocomplete = inp.get_attribute("autocomplete") or ""
-                    inp_disp = inp.is_displayed()
-                    inp_en = inp.is_enabled()
-                    print(f"DIAGNOSTIC LOGS - input {idx}: type={inp_type}, id={inp_id}, name={inp_name}, aria-label={inp_aria}, placeholder={inp_placeholder}, autocomplete={inp_autocomplete}, displayed={inp_disp}, enabled={inp_en}", flush=True)
-                except Exception as e:
-                    print(f"DIAGNOSTIC LOGS - input {idx} error: {e}", flush=True)
-
-            if len(all_inputs) == 0 or "linkedin.com" not in curr_url.lower():
-                print("DIAGNOSTIC WARNING: input count is 0 or page is not LinkedIn login page! Check if driver is correct.", flush=True)
-
-            # 2. Redirect to login surface if not visible
-            login_surface_visible = any(
-                marker in curr_url.lower()
-                for marker in ("/login", "/uas/login", "/checkpoint", "/challenge", "/captcha")
-            )
-            if "linkedin.com" not in curr_url.lower() or not login_surface_visible:
-                browser.get("https://www.linkedin.com/login")
-                time.sleep(2)
+            for attempt in range(max_attempts):
                 try:
                     curr_url = browser.current_url or ""
-                    curr_title = browser.title or ""
-                    page_src = browser.page_source or ""
-                    all_inputs = browser.find_elements(By.TAG_NAME, "input")
+                except Exception:
+                    curr_url = "N/A"
+
+                print(f"current_url before typing: {curr_url}", flush=True)
+
+                is_social_page = (
+                    "login.live.com" in curr_url.lower() or
+                    "microsoftonline.com" in curr_url.lower() or
+                    "accounts.google.com" in curr_url.lower() or
+                    "appleid.apple.com" in curr_url.lower()
+                )
+                print(f"social login page detected: {str(is_social_page).lower()}", flush=True)
+
+                if is_social_page or "linkedin.com" not in curr_url.lower():
+                    print(f"Redirecting back to LinkedIn login. Attempt {attempt + 1}", flush=True)
+                    browser.get("https://www.linkedin.com/login/")
+                    time.sleep(3)
+                    try:
+                        curr_url = browser.current_url or ""
+                    except Exception:
+                        curr_url = "N/A"
+
+                # Ensure driver switches back to default content in case it is trapped in an iframe
+                try:
+                    browser.switch_to.default_content()
                 except Exception:
                     pass
 
-            # 3. Locate Email input
-            email_field = None
-            try:
-                email_field = browser.execute_script("""
-                    const inputs = Array.from(document.querySelectorAll('input'));
-                    return inputs.find(i =>
-                        i.id === 'username' ||
-                        i.name === 'session_key' ||
-                        i.autocomplete === 'username' ||
-                        /email|phone/i.test(i.placeholder || '') ||
-                        /email|phone/i.test(i.getAttribute('aria-label') || '')
-                    ) || null;
-                """)
-            except Exception as e:
-                print(f"JS email lookup error: {e}", flush=True)
-
-            if not email_field:
-                print("JS email lookup failed, falling back to standard selectors", flush=True)
-                email_selectors = [
-                    (By.ID, "username"),
-                    (By.CSS_SELECTOR, 'input[name="session_key"]'),
-                    (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
-                    (By.CSS_SELECTOR, 'input[aria-label*="Email"]'),
-                    (By.CSS_SELECTOR, 'input[placeholder*="Email"]'),
-                    (By.CSS_SELECTOR, 'input[type="text"]'),
-                    (By.CSS_SELECTOR, 'input[type="email"]'),
-                ]
                 try:
-                    email_field = find_first_visible_login_element(email_selectors, timeout=10.0)
-                except Exception as e:
-                    print(f"Email fallback selector search failed: {e}", flush=True)
-
-            if not email_field:
-                debug_dir = Path("/app/data/debug")
-                try:
-                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    all_inputs = browser.find_elements(By.TAG_NAME, "input")
                 except Exception:
-                    debug_dir = Path("debug_logs")
-                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    all_inputs = []
+
                 try:
-                    browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                    with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                except Exception as e:
-                    print(f"Failed to save debug artifacts: {e}", flush=True)
-
-                login_in_progress = False
-                error_msg = f"EMAIL_FIELD_NOT_FOUND: input_count={len(all_inputs)}, url={curr_url}, title={curr_title}, driver_id={driver_id}"
-                print(error_msg, flush=True)
-                return jsonify({
-                    "ok": False,
-                    "error": error_msg,
-                    "currentUrl": curr_url,
-                    "pageTitle": curr_title,
-                    "htmlSnippet": page_src[:5000]
-                }), 400
-
-            print("EMAIL_SELECTOR_FOUND", flush=True)
-
-            # 4. Type Email and verify
-            try:
-                browser.execute_script("""
-                    const el = arguments[0];
-                    const val = arguments[1];
-                    el.focus();
-                    el.value = val;
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                    el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));
-                    el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-                """, email_field, username)
-            except Exception as e:
-                print(f"JS typing email error: {e}", flush=True)
-
-            email_val = ""
-            try:
-                email_val = browser.execute_script("return arguments[0].value;", email_field) or ""
-            except Exception:
-                pass
-            if email_val != username:
-                print("JS email typing verification failed, using standard typing fallback", flush=True)
-                try:
-                    fill_login_input(email_field, username)
-                except Exception as e:
-                    print(f"Fallback email typing error: {e}", flush=True)
-
-            try:
-                email_val = browser.execute_script("return arguments[0].value;", email_field) or ""
-            except Exception:
-                pass
-            print(f"email typed: {email_val == username}", flush=True)
-            print("EMAIL_TYPED", flush=True)
-            log_milestone_and_screenshot("SCREENSHOT_AFTER_EMAIL")
-
-            # 5. Locate Password input
-            password_field = None
-            try:
-                password_field = browser.execute_script("""
-                    const inputs = Array.from(document.querySelectorAll('input'));
-                    return inputs.find(i =>
-                        i.id === 'password' ||
-                        i.name === 'session_password' ||
-                        i.autocomplete === 'current-password' ||
-                        i.type === 'password'
-                    ) || null;
-                """)
-            except Exception as e:
-                print(f"JS password lookup error: {e}", flush=True)
-
-            if not password_field:
-                print("JS password lookup failed, falling back to standard selectors", flush=True)
-                password_selectors = [
-                    (By.ID, "password"),
-                    (By.CSS_SELECTOR, 'input[name="session_password"]'),
-                    (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
-                    (By.CSS_SELECTOR, 'input[aria-label*="Password"]'),
-                    (By.CSS_SELECTOR, 'input[type="password"]'),
-                ]
-                try:
-                    password_field = find_first_visible_login_element(password_selectors, timeout=10.0)
-                except Exception as e:
-                    print(f"Password fallback selector search failed: {e}", flush=True)
-
-            if not password_field:
-                debug_dir = Path("/app/data/debug")
-                try:
-                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    curr_title = browser.title or ""
                 except Exception:
-                    debug_dir = Path("debug_logs")
-                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    curr_title = "N/A"
                 try:
-                    browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                    with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                except Exception as e:
-                    print(f"Failed to save debug artifacts: {e}", flush=True)
+                    page_src = browser.page_source or ""
+                except Exception:
+                    page_src = ""
 
-                login_in_progress = False
-                error_msg = f"PASSWORD_FIELD_NOT_FOUND: input_count={len(all_inputs)}, url={curr_url}, title={curr_title}, driver_id={driver_id}"
-                print(error_msg, flush=True)
-                return jsonify({
-                    "ok": False,
-                    "error": error_msg,
-                    "currentUrl": curr_url,
-                    "pageTitle": curr_title,
-                    "htmlSnippet": page_src[:5000]
-                }), 400
+                print(f"DIAGNOSTIC LOGS - driver_id: {driver_id}", flush=True)
+                print(f"DIAGNOSTIC LOGS - current_url: {curr_url}", flush=True)
+                print(f"DIAGNOSTIC LOGS - title: {curr_title}", flush=True)
+                print(f"DIAGNOSTIC LOGS - page_source length: {len(page_src)}", flush=True)
+                print(f"DIAGNOSTIC LOGS - count of all input elements: {len(all_inputs)}", flush=True)
 
-            print("PASSWORD_SELECTOR_FOUND", flush=True)
-
-            # 6. Type Password and verify
-            try:
-                browser.execute_script("""
-                    const el = arguments[0];
-                    const val = arguments[1];
-                    el.focus();
-                    el.value = val;
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                    el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));
-                    el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-                """, password_field, password)
-            except Exception as e:
-                print(f"JS typing password error: {e}", flush=True)
-
-            pass_val = ""
-            try:
-                pass_val = browser.execute_script("return arguments[0].value;", password_field) or ""
-            except Exception:
-                pass
-            if len(pass_val) == 0:
-                print("JS password typing verification failed, using standard typing fallback", flush=True)
+                # Locate Email input
+                email_field = None
                 try:
-                    fill_login_input(password_field, password)
+                    email_field = browser.execute_script("""
+                        const inputs = Array.from(document.querySelectorAll('input'));
+                        return inputs.find(i =>
+                            i.id === 'username' ||
+                            i.name === 'session_key' ||
+                            i.autocomplete === 'username' ||
+                            /email|phone/i.test(i.placeholder || '') ||
+                            /email|phone/i.test(i.getAttribute('aria-label') || '')
+                        ) || null;
+                    """)
                 except Exception as e:
-                    print(f"Fallback password typing error: {e}", flush=True)
+                    print(f"JS email lookup error: {e}", flush=True)
 
-            try:
-                pass_val = browser.execute_script("return arguments[0].value;", password_field) or ""
-            except Exception:
-                pass
-            print(f"password typed length > 0: {len(pass_val) > 0}", flush=True)
-            print("PASSWORD_TYPED", flush=True)
-            log_milestone_and_screenshot("SCREENSHOT_AFTER_PASSWORD")
+                if not email_field:
+                    print("JS email lookup failed, falling back to standard selectors", flush=True)
+                    email_selectors = [
+                        (By.ID, "username"),
+                        (By.CSS_SELECTOR, 'input[name="session_key"]'),
+                        (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
+                        (By.CSS_SELECTOR, 'input[aria-label*="Email"]'),
+                        (By.CSS_SELECTOR, 'input[placeholder*="Email"]'),
+                        (By.CSS_SELECTOR, 'input[type="text"]'),
+                        (By.CSS_SELECTOR, 'input[type="email"]'),
+                    ]
+                    try:
+                        email_field = find_first_visible_login_element(email_selectors, timeout=10.0)
+                    except Exception as e:
+                        print(f"Email fallback selector search failed: {e}", flush=True)
 
-            # 7. Form submission via JS first, standard helper fallback
-            js_submit_success = False
-            try:
-                js_submit_success = browser.execute_script("""
-                    const btn = document.querySelector('button[type="submit"]') ||
-                                Array.from(document.querySelectorAll('button')).find(b =>
-                                  /sign in|submit|continue/i.test(b.innerText || b.textContent || '')
-                                );
-                    if (btn) {
-                        btn.focus();
-                        btn.click();
-                        return true;
-                    }
-                    return false;
-                """)
-            except Exception as e:
-                print(f"JS submit click error: {e}", flush=True)
+                if not email_field:
+                    if attempt == max_attempts - 1:
+                        debug_dir = Path("/app/data/debug")
+                        try:
+                            debug_dir.mkdir(parents=True, exist_ok=True)
+                        except Exception:
+                            debug_dir = Path("debug_logs")
+                            debug_dir.mkdir(parents=True, exist_ok=True)
+                        try:
+                            browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
+                            with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
+                                f.write(browser.page_source or "")
+                        except Exception as e:
+                            print(f"Failed to save debug artifacts: {e}", flush=True)
 
-            if not js_submit_success:
+                        login_in_progress = False
+                        error_msg = f"EMAIL_FIELD_NOT_FOUND: input_count={len(all_inputs)}, url={curr_url}, title={curr_title}, driver_id={driver_id}"
+                        print(error_msg, flush=True)
+                        return jsonify({
+                            "ok": False,
+                            "error": error_msg,
+                            "currentUrl": curr_url,
+                            "pageTitle": curr_title,
+                            "htmlSnippet": page_src[:5000]
+                        }), 400
+                    else:
+                        print("Email field not found. Retrying typing...", flush=True)
+                        continue
+
+                print("EMAIL_SELECTOR_FOUND", flush=True)
+
+                # Type Email and verify
+                try:
+                    browser.execute_script("""
+                        const el = arguments[0];
+                        const val = arguments[1];
+                        el.focus();
+                        el.value = val;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                        el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));
+                        el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+                    """, email_field, username)
+                except Exception as e:
+                    print(f"JS typing email error: {e}", flush=True)
+
+                email_val = ""
+                try:
+                    email_val = browser.execute_script("return arguments[0].value;", email_field) or ""
+                except Exception:
+                    pass
+                if email_val != username:
+                    print("JS email typing verification failed, using standard typing fallback", flush=True)
+                    try:
+                        fill_login_input(email_field, username)
+                    except Exception as e:
+                        print(f"Fallback email typing error: {e}", flush=True)
+
+                print("EMAIL_TYPED", flush=True)
+                log_milestone_and_screenshot("SCREENSHOT_AFTER_EMAIL")
+
+                # Locate Password input
+                password_field = None
+                try:
+                    password_field = browser.execute_script("""
+                        const inputs = Array.from(document.querySelectorAll('input'));
+                        return inputs.find(i =>
+                            i.id === 'password' ||
+                            i.name === 'session_password' ||
+                            i.autocomplete === 'current-password' ||
+                            i.type === 'password'
+                        ) || null;
+                    """)
+                except Exception as e:
+                    print(f"JS password lookup error: {e}", flush=True)
+
+                if not password_field:
+                    print("JS password lookup failed, falling back to standard selectors", flush=True)
+                    password_selectors = [
+                        (By.ID, "password"),
+                        (By.CSS_SELECTOR, 'input[name="session_password"]'),
+                        (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
+                        (By.CSS_SELECTOR, 'input[aria-label*="Password"]'),
+                        (By.CSS_SELECTOR, 'input[type="password"]'),
+                    ]
+                    try:
+                        password_field = find_first_visible_login_element(password_selectors, timeout=10.0)
+                    except Exception as e:
+                        print(f"Password fallback selector search failed: {e}", flush=True)
+
+                if not password_field:
+                    if attempt == max_attempts - 1:
+                        debug_dir = Path("/app/data/debug")
+                        try:
+                            debug_dir.mkdir(parents=True, exist_ok=True)
+                        except Exception:
+                            debug_dir = Path("debug_logs")
+                            debug_dir.mkdir(parents=True, exist_ok=True)
+                        try:
+                            browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
+                            with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
+                                f.write(browser.page_source or "")
+                        except Exception as e:
+                            print(f"Failed to save debug artifacts: {e}", flush=True)
+
+                        login_in_progress = False
+                        error_msg = f"PASSWORD_FIELD_NOT_FOUND: input_count={len(all_inputs)}, url={curr_url}, title={curr_title}, driver_id={driver_id}"
+                        print(error_msg, flush=True)
+                        return jsonify({
+                            "ok": False,
+                            "error": error_msg,
+                            "currentUrl": curr_url,
+                            "pageTitle": curr_title,
+                            "htmlSnippet": page_src[:5000]
+                        }), 400
+                    else:
+                        print("Password field not found. Retrying typing...", flush=True)
+                        continue
+
+                print("PASSWORD_SELECTOR_FOUND", flush=True)
+
+                # Type Password and verify
+                try:
+                    browser.execute_script("""
+                        const el = arguments[0];
+                        const val = arguments[1];
+                        el.focus();
+                        el.value = val;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                        el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));
+                        el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+                    """, password_field, password)
+                except Exception as e:
+                    print(f"JS typing password error: {e}", flush=True)
+
+                pass_val = ""
+                try:
+                    pass_val = browser.execute_script("return arguments[0].value;", password_field) or ""
+                except Exception:
+                    pass
+                if len(pass_val) == 0:
+                    print("JS password typing verification failed, using standard typing fallback", flush=True)
+                    try:
+                        fill_login_input(password_field, password)
+                    except Exception as e:
+                        print(f"Fallback password typing error: {e}", flush=True)
+
+                print("PASSWORD_TYPED", flush=True)
+                log_milestone_and_screenshot("SCREENSHOT_AFTER_PASSWORD")
+
+                # Double check URL before clicking submit
+                try:
+                    curr_url = browser.current_url or ""
+                except Exception:
+                    curr_url = "N/A"
+                is_social_page = (
+                    "login.live.com" in curr_url.lower() or
+                    "microsoftonline.com" in curr_url.lower() or
+                    "accounts.google.com" in curr_url.lower() or
+                    "appleid.apple.com" in curr_url.lower()
+                )
+                if is_social_page or "linkedin.com" not in curr_url.lower():
+                    print("Social login page detected before submit click. Redirecting back to LinkedIn login and retrying.", flush=True)
+                    browser.get("https://www.linkedin.com/login/")
+                    time.sleep(3)
+                    continue
+
+                # Form submission via JS first, standard helper fallback
+                submit_res = {}
+                try:
+                    submit_res = browser.execute_script("""
+                        const email = document.querySelector('#username') || document.querySelector('input[name="session_key"]');
+                        const password = document.querySelector('#password') || document.querySelector('input[name="session_password"]');
+                        const form = (email ? email.closest('form') : null) || (password ? password.closest('form') : null);
+                        if (!form) {
+                            return { success: false, error: 'form_not_found', buttonText: 'N/A', buttonAria: 'N/A', parentForm: false, socialBlocked: false };
+                        }
+                        
+                        let btn = form.querySelector('button[type="submit"]');
+                        if (btn) {
+                            const text = (btn.innerText || btn.textContent || '').trim();
+                            const ariaLabel = btn.getAttribute('aria-label') || '';
+                            const isSocial = /google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(ariaLabel);
+                            if (isSocial) {
+                                return { success: false, error: 'social_button_blocked', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: true };
+                            }
+                            
+                            btn.focus();
+                            btn.click();
+                            return { success: true, method: 'click', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: false };
+                        } else {
+                            const buttons = Array.from(form.querySelectorAll('button'));
+                            const submitBtn = buttons.find(b => {
+                                const text = (b.innerText || b.textContent || '').trim();
+                                const ariaLabel = b.getAttribute('aria-label') || '';
+                                const isSocial = /google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(ariaLabel);
+                                return !isSocial && /sign in|submit/i.test(text);
+                            });
+                            
+                            if (submitBtn) {
+                                const text = (submitBtn.innerText || submitBtn.textContent || '').trim();
+                                const ariaLabel = submitBtn.getAttribute('aria-label') || '';
+                                submitBtn.focus();
+                                submitBtn.click();
+                                return { success: true, method: 'click', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: false };
+                            } else {
+                                form.submit();
+                                return { success: true, method: 'form_submit', buttonText: 'N/A', buttonAria: 'N/A', parentForm: true, socialBlocked: false };
+                            }
+                        }
+                    """) or {}
+                except Exception as e:
+                    print(f"JS submit click error: {e}", flush=True)
+
+                btn_text = submit_res.get("buttonText", "N/A")
+                btn_aria = submit_res.get("buttonAria", "N/A")
+                parent_form_found = submit_res.get("parentForm", False)
+                social_blocked = submit_res.get("socialBlocked", False)
+                success = submit_res.get("success", False)
+                err = submit_res.get("error", "")
+
+                print(f"submit button text: {btn_text}", flush=True)
+                print(f"submit button aria-label: {btn_aria}", flush=True)
+                print(f"submit button parent form found: {str(parent_form_found).lower()}", flush=True)
+                print(f"blocked social login click: {str(social_blocked).lower()}", flush=True)
+
+                if success:
+                    success_submission = True
+                    break
+                else:
+                    print(f"Submission query returned success=False. Error: {err}", flush=True)
+                    if err == "social_button_blocked":
+                        print("Social button click blocked. Redirecting and retrying...", flush=True)
+                        browser.get("https://www.linkedin.com/login/")
+                        time.sleep(3)
+                        continue
+                    elif err == "form_not_found":
+                        print("Form not found inside JS submit context. Using fallback standard submission.", flush=True)
+                        try:
+                            submit_linkedin_login_form()
+                            success_submission = True
+                        except Exception as e:
+                            print(f"Fallback submit helper error: {e}", flush=True)
+                        break
+                    else:
+                        break
+
+            if not success_submission:
                 print("JS submit click failed or button not found, falling back to standard submit helper", flush=True)
                 try:
                     submit_linkedin_login_form()
                 except Exception as e:
                     print(f"Fallback submit helper error: {e}", flush=True)
-            else:
-                print("JS submit clicked successfully", flush=True)
 
             print("SIGNIN_CLICKED", flush=True)
             time.sleep(5)
