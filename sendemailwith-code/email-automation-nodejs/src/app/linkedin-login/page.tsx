@@ -52,6 +52,8 @@ export default function LinkedInLoginPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isSubmittingCode, setIsSubmittingCode] = useState(false);
 
   const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
     setStatus(data.status || 'LOGIN_REQUIRED');
@@ -111,7 +113,7 @@ export default function LinkedInLoginPage() {
   // 2. Poll Status and Screenshot Every 2 Seconds
   useEffect(() => {
     const interval = setInterval(async () => {
-      if (isLoading || isSubmitting || isChecking) {
+      if (isLoading || isSubmitting || isChecking || isSubmittingCode) {
         return;
       }
 
@@ -127,7 +129,7 @@ export default function LinkedInLoginPage() {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [applyLoginState, isChecking, isLoading, isSubmitting]);
+  }, [applyLoginState, isChecking, isLoading, isSubmitting, isSubmittingCode]);
 
   // 3. Handle Auto-start Job Apply when LOGIN_SUCCESS is detected
   useEffect(() => {
@@ -204,6 +206,43 @@ export default function LinkedInLoginPage() {
     }
   };
 
+  // 4b. Submit verification code
+  const handleSubmitCode = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!verificationCode) {
+      setError('Please enter the verification code.');
+      return;
+    }
+
+    setIsSubmittingCode(true);
+    setError(null);
+    setInfoMessage('Submitting verification code...');
+    try {
+      const res = await fetch('/api/linkedin-login/submit-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: verificationCode, runId }),
+      });
+      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to submit verification code.');
+      if (data.ok) {
+        setStatus(data.status);
+        setCurrentUrl(data.currentUrl);
+        setPageTitle(data.pageTitle);
+        setScreenshotTick(Date.now());
+        setInfoMessage('Verification code submitted.');
+        if (data.status === 'LOGIN_SUCCESS') {
+          setVerificationCode('');
+        }
+      } else {
+        setError(data.error || 'Failed to submit verification code.');
+      }
+    } catch (codeErr: unknown) {
+      setError(codeErr instanceof Error ? codeErr.message : 'Failed to submit verification code.');
+    } finally {
+      setIsSubmittingCode(false);
+    }
+  };
+
   // 5. Check Login Status manually
   const handleCheckStatus = async () => {
     setIsChecking(true);
@@ -242,6 +281,13 @@ export default function LinkedInLoginPage() {
         return 'bg-amber-100 text-amber-700 border border-amber-200';
       case 'LOGIN_FAILED':
         return 'bg-rose-100 text-rose-700 border border-rose-200';
+      case 'CODE_SUBMITTED':
+        return 'bg-indigo-100 text-indigo-700 border border-indigo-200';
+      case 'CODE_INVALID':
+        return 'bg-rose-100 text-rose-700 border border-rose-200';
+      case 'CODE_FIELD_NOT_FOUND':
+      case 'CODE_SUBMIT_FAILED':
+        return 'bg-orange-100 text-orange-700 border border-orange-200';
       default:
         return 'bg-slate-100 text-slate-700 border border-slate-200';
     }
@@ -429,6 +475,42 @@ export default function LinkedInLoginPage() {
                     </button>
                   </div>
                 </form>
+
+                {(status === 'LOGIN_CHALLENGE_REQUIRED' || status.startsWith('CODE_')) && (
+                  <form onSubmit={handleSubmitCode} className="mt-6 pt-6 border-t border-slate-100 space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1.5">
+                        Enter Verification Code
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        disabled={isLoading || isSubmittingCode}
+                        value={verificationCode}
+                        onChange={(e) => setVerificationCode(e.target.value)}
+                        placeholder="e.g. 123456"
+                        className="form-input w-full border-amber-200 focus:border-amber-500 focus:ring-amber-500"
+                      />
+                    </div>
+
+                    <div className="pt-2">
+                      <button
+                        type="submit"
+                        disabled={isLoading || isSubmittingCode}
+                        className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg font-medium text-sm hover:bg-amber-700 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                      >
+                        {isSubmittingCode ? (
+                          <>
+                            <LoaderCircle className="h-4 w-4 animate-spin" />
+                            Submitting Verification Code...
+                          </>
+                        ) : (
+                          'Submit Verification Code'
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">

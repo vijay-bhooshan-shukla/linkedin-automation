@@ -26,6 +26,8 @@ from runAiBot import (  # noqa: E402
     fill_login_input,
     find_first_visible_login_element,
     submit_linkedin_login_form,
+    fill_verification_code,
+    submit_verification_code,
 )
 
 app = Flask(__name__)
@@ -39,6 +41,12 @@ login_in_progress = False
 login_submitted = False
 submitted_at = 0.0
 last_submit_failed = False
+
+code_submitted = False
+code_submitted_at = 0.0
+last_code_failed = False
+last_code_field_not_found = False
+last_code_submit_failed = False
 
 
 def screenshot_path() -> Path:
@@ -124,15 +132,65 @@ def log_milestone_and_screenshot(milestone: str):
         print(f"Failed to save screenshot at {milestone}: {e}", flush=True)
 
 
+def is_challenge_page(browser) -> bool:
+    try:
+        url = (browser.current_url or "").lower()
+        title = (browser.title or "").lower()
+        
+        # Check URL and title first for quick match
+        direct_markers = [
+            "checkpoint/challenge",
+            "checkpoint",
+            "challenge",
+            "captcha",
+            "security verification",
+            "enter code",
+            "pin",
+            "verification code",
+            "two step verification",
+            "two-step",
+            "email verification",
+            "email-verification"
+        ]
+        if any(marker in url or marker in title for marker in direct_markers):
+            return True
+
+        # Fallback check page text
+        body_text = ""
+        try:
+            body_el = browser.find_element(By.TAG_NAME, "body")
+            body_text = (body_el.text or "").lower()
+        except Exception:
+            pass
+
+        page_markers = [
+            "enter verification code",
+            "security verification",
+            "verification code",
+            "two-step verification",
+            "confirm your identity",
+            "quick security check",
+            "we sent a code to",
+            "verification pin",
+            "security challenge",
+            "two step verification"
+        ]
+        if any(marker in body_text for marker in page_markers):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def current_state() -> dict[str, object]:
     global login_in_progress, login_submitted, submitted_at, last_submit_failed
+    global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
     with driver_lock:
         browser = ensure_driver()
         _bind_run_ai_bot()
         current_url = browser.current_url or ""
         page_title = browser.title or ""
-        lowered_url = current_url.lower()
-        challenge_required = any(marker in lowered_url for marker in ("/checkpoint", "/challenge", "/captcha"))
+        challenge_required = is_challenge_page(browser)
 
         try:
             logged_in = bool(runAiBot.is_logged_in_LN())
@@ -143,8 +201,49 @@ def current_state() -> dict[str, object]:
             status = "LOGIN_SUCCESS"
             last_submit_failed = False
             login_submitted = False
+            code_submitted = False
+            last_code_failed = False
+            last_code_field_not_found = False
+            last_code_submit_failed = False
         elif login_in_progress:
             status = "LOGIN_IN_PROGRESS"
+        elif last_code_field_not_found:
+            status = "CODE_FIELD_NOT_FOUND"
+        elif last_code_submit_failed:
+            status = "CODE_SUBMIT_FAILED"
+        elif last_code_failed:
+            status = "CODE_INVALID"
+        elif code_submitted:
+            # Check for invalid code error on page to fail fast
+            has_error = False
+            error_selectors = [
+                ".form__label--error",
+                "#error-for-pin",
+                "#error-for-verification_code",
+                "[role='alert']",
+                ".error-message",
+                "div.alert.error"
+            ]
+            for err_sel in error_selectors:
+                try:
+                    err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                    if err_el.is_displayed() and err_el.text.strip():
+                        has_error = True
+                        break
+                except Exception:
+                    pass
+
+            if has_error:
+                status = "CODE_INVALID"
+                last_code_failed = True
+                code_submitted = False
+            elif time.time() - code_submitted_at > 20.0:
+                # Timeout
+                status = "CODE_INVALID"
+                last_code_failed = True
+                code_submitted = False
+            else:
+                status = "CODE_SUBMITTED"
         elif challenge_required:
             status = "LOGIN_CHALLENGE_REQUIRED"
             login_submitted = False
@@ -183,6 +282,9 @@ def current_state() -> dict[str, object]:
             print("CONTINUING_JOB_APPLY", flush=True)
         elif status == "LOGIN_REQUIRED":
             print("LOGIN_REQUIRED", flush=True)
+        elif status == "LOGIN_CHALLENGE_REQUIRED":
+            print("LOGIN_CHALLENGE_REQUIRED", flush=True)
+            print("challenge detected", flush=True)
 
         return {
             "status": status,
@@ -390,6 +492,89 @@ def check_login():
     except Exception as error:
         traceback.print_exc()
         return jsonify({"error": str(error)}), 500
+
+
+@app.route("/submit-code", methods=["POST"])
+def submit_code():
+    global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
+    print("SUBMIT_CODE_RECEIVED", flush=True)
+    print("CODE_SUBMITTED", flush=True)
+
+    payload = request.get_json(silent=True) or {}
+    code = str(payload.get("code") or "").strip()
+    runId = str(payload.get("runId") or "").strip()
+
+    if not code:
+        return jsonify({"ok": False, "error": "verification code is required"}), 400
+
+    code_submitted = True
+    code_submitted_at = time.time()
+    last_code_failed = False
+    last_code_field_not_found = False
+    last_code_submit_failed = False
+
+    browser = None
+    try:
+        with driver_lock:
+            browser = ensure_driver()
+            _bind_run_ai_bot()
+            print("ACTIVE_DRIVER_FOUND_FOR_CODE", flush=True)
+
+            # 1. Fill the verification code input
+            try:
+                print("code field selector used: input[name='pin'], input[name='verification_code'], input[id*='code'], input[inputmode='numeric'], input[type='text'], input[type='number']", flush=True)
+                fill_verification_code(code)
+                print("code typed successfully", flush=True)
+                log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_TYPED")
+            except Exception as e:
+                print(f"CODE_FIELD_NOT_FOUND: {e}", flush=True)
+                last_code_field_not_found = True
+                code_submitted = False
+                return jsonify({
+                    "ok": False,
+                    "error": "CODE_FIELD_NOT_FOUND",
+                    "currentUrl": browser.current_url,
+                    "pageTitle": browser.title,
+                }), 400
+
+            # 2. Submit the verification code
+            try:
+                submit_verification_code()
+                print("verification submitted", flush=True)
+                time.sleep(5) # wait for redirect/navigation
+                log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_SUBMIT")
+            except Exception as e:
+                print(f"CODE_SUBMIT_FAILED: {e}", flush=True)
+                last_code_submit_failed = True
+                code_submitted = False
+                return jsonify({
+                    "ok": False,
+                    "error": "CODE_SUBMIT_FAILED",
+                    "currentUrl": browser.current_url,
+                    "pageTitle": browser.title,
+                }), 400
+
+            # 3. Check new status
+            state = current_state()
+            state["ok"] = True
+            
+            # If status becomes LOGIN_SUCCESS, print the logs so parser notices it
+            if state.get("status") == "LOGIN_SUCCESS":
+                print("login success confirmed", flush=True)
+                print("CODE_SUCCESS", flush=True)
+                print("LOGIN_SUCCESS", flush=True)
+                print("CONTINUING_JOB_APPLY", flush=True)
+            else:
+                # If still on challenge page
+                print(f"resulting URL: {browser.current_url}", flush=True)
+                
+            state["screenshotUrl"] = f"/api/linkedin-login/screenshot?runId={runId}&t={int(time.time() * 1000)}"
+            return jsonify(state)
+
+    except Exception as error:
+        traceback.print_exc()
+        code_submitted = False
+        return jsonify({"ok": False, "error": str(error)}), 500
 
 
 @app.route("/screenshot", methods=["GET"])

@@ -524,6 +524,140 @@ def submit_linkedin_login_form() -> None:
                 raise js_form_err
 
 
+def fill_verification_code(code: str) -> None:
+    # 1. Wait for document readyState complete
+    deadline = time.time() + 10.0
+    while time.time() < deadline:
+        try:
+            if driver.execute_script("return document.readyState;") == "complete":
+                break
+        except Exception:
+            pass
+        sleep(0.5)
+
+    # 2. Switch to default content to ensure frame safety
+    try:
+        driver.switch_to.default_content()
+    except Exception:
+        pass
+
+    # 3. Locate code input field
+    code_selectors = [
+        (By.CSS_SELECTOR, 'input[name="pin"]'),
+        (By.CSS_SELECTOR, 'input[name="verification_code"]'),
+        (By.CSS_SELECTOR, 'input[id*="code"]'),
+        (By.CSS_SELECTOR, 'input[inputmode="numeric"]'),
+        (By.CSS_SELECTOR, 'input[type="text"]'),
+        (By.CSS_SELECTOR, 'input[type="number"]'),
+    ]
+
+    code_field = find_first_visible_login_element(code_selectors, timeout=12.0)
+    print_lg("Verification code field located.")
+
+    # 4. Scroll into view and click
+    try:
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", code_field)
+        sleep(0.2)
+    except Exception:
+        pass
+    try:
+        code_field.click()
+    except Exception:
+        pass
+
+    # 5. Clear field using dual methods
+    try:
+        code_field.clear()
+    except Exception:
+        pass
+    try:
+        code_field.send_keys(Keys.CONTROL + "a")
+        code_field.send_keys(Keys.BACKSPACE)
+    except Exception:
+        pass
+
+    # 6. Type the code
+    try:
+        code_field.send_keys(code)
+    except Exception:
+        pass
+
+    # 7. Verify typed value
+    try:
+        current_val = code_field.get_attribute("value")
+    except Exception:
+        current_val = None
+
+    if current_val != code:
+        try:
+            driver.execute_script(
+                """
+                var el = arguments[0];
+                var val = arguments[1];
+                el.focus();
+                el.value = val;
+                el.dispatchEvent(new Event('focus', { bubbles: true }));
+                el.dispatchEvent(new Event('keydown', { bubbles: true }));
+                el.dispatchEvent(new Event('keypress', { bubbles: true }));
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                el.dispatchEvent(new Event('keyup', { bubbles: true }));
+                el.dispatchEvent(new Event('blur', { bubbles: true }));
+                """,
+                code_field,
+                code
+            )
+            print_lg("Fallback JavaScript typing used for verification code.")
+        except Exception as js_err:
+            print_lg(f"JavaScript fallback typing for code failed: {js_err}")
+
+    print_lg("Verification code typed successfully.")
+
+
+def submit_verification_code() -> None:
+    submit_selectors = [
+        (By.CSS_SELECTOR, 'button[type="submit"]'),
+        (By.CSS_SELECTOR, 'button[aria-label*="Verify"]'),
+        (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "submit")]'),
+        (By.XPATH, '//button[contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"), "continue")]'),
+        (By.XPATH, '//input[@type="submit"]'),
+    ]
+    submit_btn = find_first_visible_login_element(submit_selectors, timeout=8.0)
+
+    # Scroll into view
+    try:
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", submit_btn)
+        sleep(0.2)
+    except Exception:
+        pass
+
+    submitted = False
+    try:
+        submit_btn.click()
+        submitted = True
+    except Exception as click_err:
+        print_lg(f"Click submit verification code button failed: {click_err}")
+        try:
+            form = submit_btn.find_element(By.XPATH, "./ancestor::form")
+            form.submit()
+            submitted = True
+        except Exception as form_err:
+            print_lg(f"Verification code form submit fallback failed: {form_err}")
+
+    if not submitted:
+        try:
+            driver.execute_script("arguments[0].click();", submit_btn)
+        except Exception as js_click_err:
+            print_lg(f"JS click verification submit button failed: {js_click_err}")
+            try:
+                driver.execute_script("arguments[0].submit();", submit_btn.find_element(By.XPATH, "./ancestor::form"))
+            except Exception as js_form_err:
+                print_lg(f"JS form submit verification failed: {js_form_err}")
+                raise js_form_err
+
+    print_lg("Verification code submitted successfully.")
+
+
 def prompt_manual_linkedin_login(reason_message: str) -> bool:
     '''
     Ask the user to log in manually, then confirm the session before continuing.

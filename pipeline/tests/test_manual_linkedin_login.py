@@ -151,6 +151,77 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         )
         submit_form.assert_called_once()
 
+    def test_challenge_page_detection(self) -> None:
+        fake_browser = mock.MagicMock()
+
+        # Test positive match via URL
+        fake_browser.current_url = "https://www.linkedin.com/checkpoint/challenge/select-method"
+        fake_browser.title = "LinkedIn"
+        self.assertTrue(self.helper.is_challenge_page(fake_browser))
+
+        # Test positive match via title
+        fake_browser.current_url = "https://www.linkedin.com/login"
+        fake_browser.title = "Security Verification | LinkedIn"
+        self.assertTrue(self.helper.is_challenge_page(fake_browser))
+
+        # Test positive match via body text
+        fake_browser.current_url = "https://www.linkedin.com/login"
+        fake_browser.title = "LinkedIn"
+        fake_body = mock.MagicMock()
+        fake_body.text = "Enter the 6-digit verification code sent to your email"
+        fake_browser.find_element.return_value = fake_body
+        self.assertTrue(self.helper.is_challenge_page(fake_browser))
+
+        # Test negative match (standard login page)
+        fake_browser.current_url = "https://www.linkedin.com/login"
+        fake_browser.title = "LinkedIn Login"
+        fake_body.text = "Sign in to LinkedIn"
+        self.assertFalse(self.helper.is_challenge_page(fake_browser))
+
+    def test_submit_code_flow(self) -> None:
+        fake_driver = FakeDriver()
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=fake_driver), \
+             mock.patch.object(self.helper, "save_screenshot", return_value="otp_screenshot.png"), \
+             mock.patch.object(self.helper.time, "sleep"), \
+             mock.patch.object(self.helper, "fill_verification_code") as mock_fill, \
+             mock.patch.object(self.helper, "submit_verification_code") as mock_submit:
+
+            response = self.client.post(
+                "/submit-code",
+                json={"code": "123456", "runId": "run-test"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        mock_fill.assert_called_once_with("123456")
+        mock_submit.assert_called_once()
+
+    def test_otp_input_typing(self) -> None:
+        import runAiBot
+        fake_driver = mock.MagicMock()
+        fake_driver.execute_script.return_value = "complete"
+        fake_element = mock.MagicMock()
+        fake_element.get_attribute.return_value = "123456"
+
+        with mock.patch("runAiBot.driver", fake_driver), \
+             mock.patch("runAiBot.find_first_visible_login_element", return_value=fake_element) as mock_find:
+
+            runAiBot.fill_verification_code("123456")
+
+            fake_element.clear.assert_called()
+            fake_element.send_keys.assert_any_call("123456")
+
+    def test_successful_login_state_persistence(self) -> None:
+        fake_driver = FakeDriver()
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=fake_driver), \
+             mock.patch.object(self.helper.runAiBot, "is_logged_in_LN", return_value=True):
+
+            state = self.helper.current_state()
+            self.assertEqual(state["status"], "LOGIN_SUCCESS")
+            self.assertFalse(state["loginRequired"])
+            self.assertFalse(state["challengeRequired"])
+
 
 if __name__ == "__main__":
     unittest.main()
