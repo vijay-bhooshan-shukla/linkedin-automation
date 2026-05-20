@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   console.log(`[Next.js API] /api/linkedin-login/submit-login called. runId=${runId}, username=${username}`);
   console.log(`[Next.js API] Proxying to helper: /submit-login`);
 
-  const result = await safeProxyRequest('/submit-login', 'POST', {
+  const result = await safeProxyRequest('/credentials', 'POST', {
     username,
     password,
     runId,
