@@ -28,6 +28,15 @@ type LinkedInStatusResponse = {
   runId?: string;
   runStatus?: string;
   error?: string;
+  typedEmail?: boolean;
+  typedPassword?: boolean;
+  loginFormDetected?: boolean;
+  submitClicked?: boolean;
+  challengeDetected?: boolean;
+  authCookiesDetected?: boolean;
+  driverAlive?: boolean;
+  lastError?: string;
+  lastLoginAction?: string;
 };
 
 type ResumeStatusResponse = {
@@ -55,6 +64,17 @@ export default function LinkedInLoginPage() {
   const [verificationCode, setVerificationCode] = useState('');
   const [isSubmittingCode, setIsSubmittingCode] = useState(false);
 
+  // Telemetry state
+  const [typedEmail, setTypedEmail] = useState(false);
+  const [typedPassword, setTypedPassword] = useState(false);
+  const [loginFormDetected, setLoginFormDetected] = useState(false);
+  const [submitClicked, setSubmitClicked] = useState(false);
+  const [challengeDetected, setChallengeDetected] = useState(false);
+  const [authCookiesDetected, setAuthCookiesDetected] = useState(false);
+  const [driverAlive, setDriverAlive] = useState(true);
+  const [lastError, setLastError] = useState('');
+  const [lastLoginAction, setLastLoginAction] = useState('None');
+
   const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
     setStatus(data.status || 'LOGIN_REQUIRED');
     setCurrentUrl(data.currentUrl || '');
@@ -62,6 +82,24 @@ export default function LinkedInLoginPage() {
     setRunId(data.runId || '');
     setRunStatus(data.runStatus || 'idle');
     setScreenshotTick(Date.now());
+
+    // Telemetry updates
+    setTypedEmail(!!data.typedEmail);
+    setTypedPassword(!!data.typedPassword);
+    setLoginFormDetected(!!data.loginFormDetected);
+    setSubmitClicked(!!data.submitClicked);
+    setChallengeDetected(!!data.challengeDetected);
+    setAuthCookiesDetected(!!data.authCookiesDetected);
+    setDriverAlive(data.driverAlive !== false);
+    setLastError(data.lastError || '');
+    setLastLoginAction(data.lastLoginAction || 'None');
+
+    // Auto-stop spinners on final states
+    const finalStatuses = ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGIN_TIMEOUT', 'LOGIN_CHALLENGE_REQUIRED'];
+    if (data.status && finalStatuses.includes(data.status)) {
+      setIsSubmitting(false);
+      setIsSubmittingCode(false);
+    }
   }, []);
 
   // 1. Fetch Resume Status and Open Server Chrome Login
@@ -398,140 +436,209 @@ export default function LinkedInLoginPage() {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Control Panel Card */}
-            <article className="workflow-card p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-                    <KeyRound className="h-5 w-5 text-slate-500" />
-                    Session Control
-                  </h3>
-                  <span className={`px-2.5 py-1 text-xs font-semibold rounded-full uppercase tracking-wider ${statusBadgeClass(status)}`}>
-                    {status.replace('_', ' ')}
-                  </span>
-                </div>
-
-                <form onSubmit={handleSubmitLogin} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      LinkedIn Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      disabled={isLoading || isSubmitting || !resumeUploaded}
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="email@example.com"
-                      className="form-input w-full"
-                    />
+            <div className="space-y-8">
+              {/* Control Panel Card */}
+              <article className="workflow-card p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                      <KeyRound className="h-5 w-5 text-slate-500" />
+                      Session Control
+                    </h3>
+                    <span className={`px-2.5 py-1 text-xs font-semibold rounded-full uppercase tracking-wider ${statusBadgeClass(status)}`}>
+                      {status.replace('_', ' ')}
+                    </span>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                      LinkedIn Password
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      disabled={isLoading || isSubmitting || !resumeUploaded}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="form-input w-full"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex gap-3">
-                    <button
-                      type="submit"
-                      disabled={isLoading || isSubmitting || !resumeUploaded}
-                      className="flex-1 px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <LoaderCircle className="h-4 w-4 animate-spin" />
-                          Logging in...
-                        </>
-                      ) : (
-                        'Attempt Credentials Login'
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCheckStatus}
-                      disabled={isLoading || isChecking || isSubmitting}
-                      className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
-                    >
-                      {isChecking ? (
-                        <>
-                          <LoaderCircle className="h-4 w-4 animate-spin" />
-                          Checking...
-                        </>
-                      ) : (
-                        'Check Status'
-                      )}
-                    </button>
-                  </div>
-                </form>
-
-                {(status === 'LOGIN_CHALLENGE_REQUIRED' || status.startsWith('CODE_')) && (
-                  <form onSubmit={handleSubmitCode} className="mt-6 pt-6 border-t border-slate-100 space-y-4">
+                  <form onSubmit={handleSubmitLogin} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1.5">
-                        Enter Verification Code
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        LinkedIn Email
                       </label>
                       <input
-                        type="text"
+                        type="email"
                         required
-                        disabled={isLoading || isSubmittingCode}
-                        value={verificationCode}
-                        onChange={(e) => setVerificationCode(e.target.value)}
-                        placeholder="e.g. 123456"
-                        className="form-input w-full border-amber-200 focus:border-amber-500 focus:ring-amber-500"
+                        disabled={isLoading || isSubmitting || !resumeUploaded}
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="email@example.com"
+                        className="form-input w-full"
                       />
                     </div>
 
-                    <div className="pt-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        LinkedIn Password
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        disabled={isLoading || isSubmitting || !resumeUploaded}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="form-input w-full"
+                      />
+                    </div>
+
+                    <div className="pt-2 flex gap-3">
                       <button
                         type="submit"
-                        disabled={isLoading || isSubmittingCode}
-                        className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg font-medium text-sm hover:bg-amber-700 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                        disabled={isLoading || isSubmitting || !resumeUploaded}
+                        className="flex-1 px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
                       >
-                        {isSubmittingCode ? (
+                        {isSubmitting ? (
                           <>
                             <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Submitting Verification Code...
+                            Logging in...
                           </>
                         ) : (
-                          'Submit Verification Code'
+                          'Attempt Credentials Login'
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleCheckStatus}
+                        disabled={isLoading || isChecking || isSubmitting}
+                        className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                      >
+                        {isChecking ? (
+                          <>
+                            <LoaderCircle className="h-4 w-4 animate-spin" />
+                            Checking...
+                          </>
+                        ) : (
+                          'Check Status'
                         )}
                       </button>
                     </div>
                   </form>
-                )}
-              </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
-                <div className="flex justify-between">
-                  <span>Current URL:</span>
-                  <span className="font-mono truncate max-w-[200px]" title={currentUrl}>
-                    {currentUrl || 'N/A'}
-                  </span>
+                  {(status === 'LOGIN_CHALLENGE_REQUIRED' || status.startsWith('CODE_')) && (
+                    <form onSubmit={handleSubmitCode} className="mt-6 pt-6 border-t border-slate-100 space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1.5">
+                          Enter Verification Code
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          disabled={isLoading || isSubmittingCode}
+                          value={verificationCode}
+                          onChange={(e) => setVerificationCode(e.target.value)}
+                          placeholder="e.g. 123456"
+                          className="form-input w-full border-amber-200 focus:border-amber-500 focus:ring-amber-500"
+                        />
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="submit"
+                          disabled={isLoading || isSubmittingCode}
+                          className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg font-medium text-sm hover:bg-amber-700 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                        >
+                          {isSubmittingCode ? (
+                            <>
+                              <LoaderCircle className="h-4 w-4 animate-spin" />
+                              Submitting Verification Code...
+                            </>
+                          ) : (
+                            'Submit Verification Code'
+                          )}
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </div>
-                <div className="flex justify-between">
-                  <span>Page Title:</span>
-                  <span className="truncate max-w-[200px]" title={pageTitle}>
-                    {pageTitle || 'N/A'}
-                  </span>
+
+                <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
+                  <div className="flex justify-between">
+                    <span>Current URL:</span>
+                    <span className="font-mono truncate max-w-[200px]" title={currentUrl}>
+                      {currentUrl || 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Page Title:</span>
+                    <span className="truncate max-w-[200px]" title={pageTitle}>
+                      {pageTitle || 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Active Run Status:</span>
+                    <span className="font-semibold uppercase text-slate-700">{runStatus}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span>Active Run Status:</span>
-                  <span className="font-semibold uppercase text-slate-700">{runStatus}</span>
+              </article>
+
+              {/* Telemetry & Debug Panel Card */}
+              <article className="workflow-card p-6 space-y-4 bg-slate-50/50">
+                <h3 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                  Telemetry &amp; Debug Panel
+                </h3>
+                
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Selenium URL:</span>
+                    <span className="font-mono text-xs truncate max-w-[250px] text-slate-800" title={currentUrl}>
+                      {currentUrl || 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Page Title:</span>
+                    <span className="text-xs truncate max-w-[250px] text-slate-800" title={pageTitle}>
+                      {pageTitle || 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Last Action:</span>
+                    <span className="text-xs text-slate-800">{lastLoginAction}</span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Email Filled:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${typedEmail ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
+                      {typedEmail ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Password Filled:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${typedPassword ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
+                      {typedPassword ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Submit Clicked:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${submitClicked ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
+                      {submitClicked ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Challenge Page:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${challengeDetected ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-500'}`}>
+                      {challengeDetected ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Auth Cookies Exist:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${authCookiesDetected ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}`}>
+                      {authCookiesDetected ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Driver Status:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${driverAlive ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}`}>
+                      {driverAlive ? 'ALIVE' : 'DEAD'}
+                    </span>
+                  </div>
+                  {lastError && (
+                    <div className="mt-2 p-3 bg-rose-50 border border-rose-100 rounded-lg text-xs text-rose-800 font-mono break-words">
+                      <strong>Error:</strong> {lastError}
+                    </div>
+                  )}
                 </div>
-              </div>
-            </article>
+              </article>
+            </div>
 
             {/* Live Screenshot Card */}
             <article className="workflow-card p-6 flex flex-col">

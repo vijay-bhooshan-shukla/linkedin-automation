@@ -65,6 +65,28 @@ last_action_started_at = 0.0
 last_error_msg = ""
 
 
+login_telemetry = {
+    "typedEmail": False,
+    "typedPassword": False,
+    "currentUrl": "N/A",
+    "pageTitle": "N/A",
+    "loginFormDetected": False,
+    "submitClicked": False,
+    "challengeDetected": False,
+    "authCookiesDetected": False,
+    "finalStatus": "LOGIN_REQUIRED",
+    "lastAction": "None"
+}
+
+
+def has_li_at_cookie(browser) -> bool:
+    try:
+        return bool(browser.get_cookie("li_at"))
+    except Exception:
+        return False
+
+
+
 def screenshot_path() -> Path:
     profile_dir = Path(os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile"))
     profile_dir.mkdir(parents=True, exist_ok=True)
@@ -158,6 +180,20 @@ def is_challenge_page(browser) -> bool:
         url = (browser.current_url or "").lower()
         title = (browser.title or "").lower()
         
+        # Automatic challenge detection (Requirement 4)
+        if "checkpoint/challenge" in url:
+            return True
+            
+        body_text = ""
+        try:
+            body_el = browser.find_element(By.TAG_NAME, "body")
+            body_text = (body_el.text or "").lower()
+        except Exception:
+            pass
+
+        if "enter code" in body_text or "security verification" in body_text or "verification code" in body_text:
+            return True
+
         # Check URL and title first for quick match
         direct_markers = [
             "checkpoint/challenge",
@@ -207,6 +243,7 @@ def current_state() -> dict[str, object]:
     global login_in_progress, login_submitted, submitted_at, last_submit_failed
     global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
     global last_action_started_at, last_error_msg
+    global login_telemetry
     with driver_lock:
         browser = ensure_driver()
         _bind_run_ai_bot()
@@ -214,10 +251,68 @@ def current_state() -> dict[str, object]:
         page_title = browser.title or ""
         challenge_required = is_challenge_page(browser)
 
+        # Update URL and Title telemetry
+        login_telemetry["currentUrl"] = current_url
+        login_telemetry["pageTitle"] = page_title
+
+        # Check DOM values to update telemetry
+        typed_email_detected = False
+        typed_password_detected = False
+        login_form_detected = False
         try:
-            logged_in = bool(runAiBot.is_logged_in_LN())
+            inputs = browser.find_elements(By.TAG_NAME, "input")
+            email_input = None
+            pass_input = None
+            for inp in inputs:
+                try:
+                    name = (inp.get_attribute("name") or "").lower()
+                    inp_id = (inp.get_attribute("id") or "").lower()
+                    inp_type = (inp.get_attribute("type") or "").lower()
+                    placeholder = (inp.get_attribute("placeholder") or "").lower()
+                    
+                    if inp_id == "username" or name == "session_key" or "email" in placeholder or "phone" in placeholder or inp_type == "email":
+                        email_input = inp
+                    elif inp_id == "password" or name == "session_password" or inp_type == "password":
+                        pass_input = inp
+                except Exception:
+                    pass
+            
+            if email_input:
+                login_form_detected = True
+                val = email_input.get_attribute("value")
+                if val and len(val.strip()) > 0:
+                    typed_email_detected = True
+            if pass_input:
+                login_form_detected = True
+                val = pass_input.get_attribute("value")
+                if val and len(val.strip()) > 0:
+                    typed_password_detected = True
         except Exception:
-            logged_in = False
+            pass
+
+        if typed_email_detected:
+            login_telemetry["typedEmail"] = True
+        if typed_password_detected:
+            login_telemetry["typedPassword"] = True
+        if login_form_detected:
+            login_telemetry["loginFormDetected"] = True
+        if challenge_required:
+            login_telemetry["challengeDetected"] = True
+
+        # Automatic success detection (Requirement 3)
+        cookies_exist = has_li_at_cookie(browser)
+        url_success = any(marker in current_url.lower() for marker in ["/feed", "/jobs", "/mynetwork", "/in/"])
+        
+        if cookies_exist:
+            login_telemetry["authCookiesDetected"] = True
+
+        if url_success or cookies_exist:
+            logged_in = True
+        else:
+            try:
+                logged_in = bool(runAiBot.is_logged_in_LN())
+            except Exception:
+                logged_in = False
 
         if login_in_progress and (time.time() - last_action_started_at > 30.0):
             login_in_progress = False
@@ -313,6 +408,8 @@ def current_state() -> dict[str, object]:
             print("LOGIN_CHALLENGE_REQUIRED", flush=True)
             print("challenge detected", flush=True)
 
+        login_telemetry["finalStatus"] = status
+
         return {
             "status": status,
             "currentUrl": current_url,
@@ -322,6 +419,15 @@ def current_state() -> dict[str, object]:
             "screenshotUrl": f"/api/linkedin-login/screenshot?t={int(time.time() * 1000)}",
             "lastError": last_error_msg,
             "driverAlive": _driver_is_alive(),
+            
+            # Telemetry fields
+            "typedEmail": login_telemetry.get("typedEmail", False),
+            "typedPassword": login_telemetry.get("typedPassword", False),
+            "loginFormDetected": login_telemetry.get("loginFormDetected", False),
+            "submitClicked": login_telemetry.get("submitClicked", False),
+            "challengeDetected": login_telemetry.get("challengeDetected", False),
+            "authCookiesDetected": cookies_exist,
+            "lastLoginAction": login_telemetry.get("lastAction", "None")
         }
 
 
@@ -359,6 +465,41 @@ def status_endpoint():
     except Exception as error:
         traceback.print_exc()
         return jsonify({"error": str(error)}), 500
+
+
+@app.route("/validate-session", methods=["GET"])
+def validate_session():
+    try:
+        with driver_lock:
+            if not _driver_is_alive():
+                return jsonify({"authenticated": False, "cookiesExist": False, "error": "Driver is not alive"})
+                
+            browser = ensure_driver()
+            _bind_run_ai_bot()
+            
+            cookies_exist = has_li_at_cookie(browser)
+            
+            original_url = browser.current_url
+            try:
+                browser.get("https://www.linkedin.com/jobs/")
+                time.sleep(2)
+                current_url = browser.current_url or ""
+                authenticated = "linkedin.com/jobs" in current_url and "login" not in current_url and "signup" not in current_url
+                
+                if not authenticated and original_url:
+                    browser.get(original_url)
+            except Exception:
+                authenticated = False
+                
+            return jsonify({
+                "authenticated": authenticated,
+                "cookiesExist": cookies_exist,
+                "currentUrl": browser.current_url,
+                "pageTitle": browser.title
+            })
+    except Exception as error:
+        traceback.print_exc()
+        return jsonify({"authenticated": False, "cookiesExist": False, "error": str(error)}), 500
 
 
 @app.route("/start", methods=["POST"])
@@ -447,8 +588,23 @@ def save_failure_debug_artifacts(browser, typing_res, btn_text, final_status):
 def submit_login():
     global login_in_progress, login_submitted, submitted_at, last_submit_failed
     global last_action_started_at, last_error_msg
+    global login_telemetry
     print("SUBMIT_LOGIN_RECEIVED", flush=True)
     print("LOGIN_SUBMIT_CLICKED", flush=True)
+
+    # Reset telemetry for new login attempt
+    login_telemetry = {
+        "typedEmail": False,
+        "typedPassword": False,
+        "currentUrl": "N/A",
+        "pageTitle": "N/A",
+        "loginFormDetected": False,
+        "submitClicked": False,
+        "challengeDetected": False,
+        "authCookiesDetected": False,
+        "finalStatus": "LOGIN_IN_PROGRESS",
+        "lastAction": "Starting credential login submission"
+    }
 
     payload = request.get_json(silent=True) or {}
     username = str(payload.get("username") or payload.get("email") or "").strip()
@@ -621,6 +777,12 @@ def submit_login():
                 if typed_password_ok is None:
                     typed_password_ok = (typing_res.get("passwordLength", 0) > 0)
 
+                if typed_email_ok and typed_password_ok:
+                    login_telemetry["typedEmail"] = True
+                    login_telemetry["typedPassword"] = True
+                    login_telemetry["loginFormDetected"] = True
+                    login_telemetry["lastAction"] = f"Credentials typed on attempt {attempt + 1}"
+
                 if not typed_email_ok or not typed_password_ok:
                     if attempt == max_attempts - 1:
                         login_in_progress = False
@@ -691,6 +853,8 @@ def submit_login():
 
                 if success:
                     success_submission = True
+                    login_telemetry["submitClicked"] = True
+                    login_telemetry["lastAction"] = f"Submit clicked via JS button: {btn_text}"
                     break
                 else:
                     print(f"Submission returned success=False: {err}", flush=True)
@@ -713,8 +877,12 @@ def submit_login():
                 print("Falling back to standard submit helper", flush=True)
                 try:
                     submit_linkedin_login_form()
+                    login_telemetry["submitClicked"] = True
+                    login_telemetry["lastAction"] = "Submit triggered via fallback helper"
                 except Exception as e:
                     print(f"Fallback submit error: {e}", flush=True)
+
+            login_telemetry["lastAction"] = "Waiting for page transition after submit"
 
             print("SIGNIN_CLICKED", flush=True)
 
@@ -773,6 +941,10 @@ def submit_login():
                 last_submit_failed = False
                 last_error_msg = ""
 
+            login_telemetry["finalStatus"] = final_status
+            login_telemetry["lastAction"] = f"Login attempt completed with status: {final_status}"
+            login_telemetry["authCookiesDetected"] = has_li_at_cookie(browser)
+
             state = current_state()
             state["status"] = final_status
             state["ok"] = True
@@ -818,8 +990,11 @@ def check_login():
 def submit_code():
     global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
     global last_action_started_at, last_error_msg
+    global login_telemetry
     print("SUBMIT_CODE_RECEIVED", flush=True)
     print("CODE_SUBMITTED", flush=True)
+
+    login_telemetry["lastAction"] = "Starting verification code submission"
 
     payload = request.get_json(silent=True) or {}
     code = str(payload.get("code") or "").strip()
@@ -954,12 +1129,16 @@ def submit_code():
             success = submit_res.get("success", False)
             print(f"OTP submit result: {submit_res}", flush=True)
 
-            if not success:
+            if success:
+                login_telemetry["lastAction"] = f"OTP code submitted via JS click: {btn_text}"
+            else:
                 print("JS OTP submit failed, falling back to standard verification submit helper", flush=True)
                 try:
                     submit_verification_code()
+                    login_telemetry["lastAction"] = "OTP code submitted via fallback helper"
                 except Exception as e:
                     print(f"Fallback submit verification code error: {e}", flush=True)
+                    login_telemetry["lastAction"] = "OTP submission failed"
 
             start_wait = time.time()
             otp_status = "CODE_SUBMIT_TIMEOUT"
@@ -1023,6 +1202,10 @@ def submit_code():
                 last_code_failed = False
                 last_error_msg = f"Verification code submit failed or timed out: {otp_status}"
                 save_failure_debug_artifacts(browser, typing_res, btn_text, otp_status)
+
+            login_telemetry["finalStatus"] = otp_status
+            login_telemetry["lastAction"] = f"OTP verification completed with status: {otp_status}"
+            login_telemetry["authCookiesDetected"] = has_li_at_cookie(browser)
 
             state = current_state()
             state["status"] = otp_status
