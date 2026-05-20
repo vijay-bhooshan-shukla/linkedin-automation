@@ -286,23 +286,24 @@ def submit_credentials():
     # 1. Log incoming request details for Render debugging
     content_type = request.headers.get("Content-Type", "N/A")
     data_raw = request.get_data(as_text=True)
-    print(f"[Flask Helper] FLASK_CREDENTIALS_RECEIVED: Method={request.method} Content-Type={content_type} is_json={request.is_json}", flush=True)
-    print(f"[Flask Helper] Raw Payload: {data_raw[:500]}", flush=True)
-
-    payload = request.get_json(silent=True) or {}
     
-    # Support multiple formats
-    user = str(payload.get("email") or payload.get("username") or payload.get("linkedinEmail") or "").strip()
-    pwd = str(payload.get("password") or payload.get("linkedinPassword") or "").strip()
-    
-    print(f"[Flask Helper] Parsed: userPresent={bool(user)} pwdPresent={bool(pwd)}", flush=True)
+    # 2. Accept JSON and force parse
+    data = request.get_json(silent=True) or {}
+    email = data.get("email") or data.get("linkedinEmail")
+    password = data.get("password") or data.get("linkedinPassword")
 
-    if not user or not pwd:
+    print(f"FLASK_CREDENTIALS_CONTENT_TYPE={content_type}", flush=True)
+    print(f"FLASK_CREDENTIALS_KEYS={list(data.keys())}", flush=True)
+    print(f"FLASK_CREDENTIALS_EMAIL_PRESENT={bool(email)}", flush=True)
+    print(f"FLASK_CREDENTIALS_PASSWORD_PRESENT={bool(password)}", flush=True)
+
+    if not email or not password:
         return jsonify({
-            "ok": False, 
-            "status": "MISSING_CREDENTIALS", 
-            "error": "Missing email or password",
-            "receivedKeys": list(payload.keys())
+            "ok": False,
+            "status": "MISSING_CREDENTIALS_IN_FLASK",
+            "receivedKeys": list(data.keys()),
+            "contentType": content_type,
+            "rawPreview": data_raw[:500]
         }), 400
 
     with driver_lock:
@@ -343,7 +344,7 @@ def submit_credentials():
                 set(email, u); set(pass, p);
                 return { ok: true, u: email.value === u, p: pass.value.length > 0 };
             """
-            res = browser.execute_script(fill_js, user, pwd) or {}
+            res = browser.execute_script(fill_js, email, password) or {}
             if not res.get("ok"): 
                  return jsonify({"ok": False, "status": "LOGIN_FIELDS_NOT_FOUND", "currentUrl": browser.current_url}), 400
             
@@ -374,11 +375,19 @@ def submit_credentials():
             if status == "SOCIAL_LOGIN_REDIRECT_BLOCKED":
                 _ensure_linkedin_navigation(browser)
             
-            return jsonify(current_state())
+            return jsonify({
+                "ok": True,
+                "status": "LOGIN_SUBMITTED",
+                "typedEmail": bool(login_telemetry["typedEmail"]),
+                "typedPassword": bool(login_telemetry["typedPassword"]),
+                "submitClicked": bool(login_telemetry["submitClicked"]),
+                "currentUrl": browser.current_url
+            })
 
         except Exception as e:
             login_telemetry["lastError"] = str(e)
             return jsonify({"ok": False, "error": str(e)}), 500
+
 
 @app.route("/submit-code", methods=["POST"])
 def submit_code():

@@ -1,41 +1,72 @@
 import { NextResponse } from 'next/server';
 import { appendPipelineLog } from '@/lib/pipeline';
-import { safeProxyRequest } from '@/lib/linkedin-login';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   let body: any = {};
   try {
-    body = await req.json();
+    body = await request.json();
   } catch (e) {
     console.error("[Next.js API] Failed to parse JSON body");
   }
 
   const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
-  const email = typeof body.email === 'string' ? body.email : (typeof body.linkedinEmail === 'string' ? body.linkedinEmail : '');
-  const password = typeof body.password === 'string' ? body.password : (typeof body.linkedinPassword === 'string' ? body.linkedinPassword : '');
+  const email = body.email || body.linkedinEmail;
+  const password = body.password || body.linkedinPassword;
 
-  const helperUrlString = 'http://127.0.0.1:8765/credentials';
-  console.log(`[Next.js API] NEXT_CREDENTIALS_PROXY helperUrl=${helperUrlString} emailPresent=${!!email} passwordPresent=${!!password}`);
+  console.log(`NEXT_CREDENTIALS_BODY_KEYS=${Object.keys(body)}`);
+  console.log(`NEXT_CREDENTIALS_EMAIL_PRESENT=${!!email}`);
+  console.log(`NEXT_CREDENTIALS_PASSWORD_PRESENT=${!!password}`);
+  console.log(`NEXT_CREDENTIALS_HELPER_URL=http://127.0.0.1:8765/credentials`);
 
-  // We still use safeProxyRequest but it handles the actual fetch
-  const result = await safeProxyRequest('/credentials', 'POST', {
-    email,
-    password,
-    runId,
-  }, 20000);
-
-  if (result.ok && runId) {
-    console.log(`[Next.js API] Credentials submission success. status=${result.status}`);
-    await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
-    if (result.status === 'LOGIN_CHALLENGE_REQUIRED') {
-      await appendPipelineLog(runId, 'warning', 'LOGIN_CHALLENGE_REQUIRED');
-    }
-  } else if (!result.ok) {
-    console.error(`[Next.js API] Credentials submission FAILED. url=${result.helperUrl} status=${result.helperStatus}`);
+  if (!email || !password) {
+    return NextResponse.json({
+      ok: false,
+      status: "MISSING_CREDENTIALS_IN_NEXT",
+      receivedKeys: Object.keys(body)
+    }, { status: 400 });
   }
 
-  return NextResponse.json(result);
+  const helperUrl = 'http://127.0.0.1:8765/credentials';
+  
+  try {
+    const helperRes = await fetch(helperUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({ email, password }),
+      cache: 'no-store'
+    });
+
+    const text = await helperRes.text();
+    let result: any;
+    try {
+      result = JSON.parse(text);
+    } catch (e) {
+      return NextResponse.json({
+        ok: false,
+        status: "HELPER_NON_JSON",
+        helperStatus: helperRes.status,
+        helperUrl,
+        helperBodyPreview: text.slice(0, 500)
+      }, { status: 500 });
+    }
+
+    if (result.ok && runId) {
+      await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
+    }
+
+    return NextResponse.json(result, { status: helperRes.status });
+  } catch (err: any) {
+    return NextResponse.json({
+      ok: false,
+      status: "HELPER_FETCH_ERROR",
+      error: err.message,
+      helperUrl
+    }, { status: 500 });
+  }
 }

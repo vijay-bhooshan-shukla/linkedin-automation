@@ -92,9 +92,9 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         browser = FakeBrowser()
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
              mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"):
-            response = self.client.post("/credentials", json={"username": "test", "password": "pwd"})
+            response = self.client.post("/credentials", json={"email": "test", "password": "pwd"})
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.get_json()["status"], "LOGIN_SUCCESS")
+            self.assertEqual(response.get_json()["status"], "LOGIN_SUBMITTED")
 
     def test_screenshot_returns_actual_file(self):
         browser = FakeBrowser()

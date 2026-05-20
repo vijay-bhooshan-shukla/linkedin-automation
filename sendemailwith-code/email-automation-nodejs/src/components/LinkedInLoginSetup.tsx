@@ -15,6 +15,8 @@ export default function LinkedInLoginSetup() {
   const [isCookiesLoading, setIsCookiesLoading] = useState<boolean>(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [linkedinEmail, setLinkedinEmail] = useState<string>('');
+  const [linkedinPassword, setLinkedinPassword] = useState<string>('');
 
   // Screenshot polling
   const [screenshotTime, setScreenshotTime] = useState<number>(Date.now());
@@ -101,7 +103,10 @@ export default function LinkedInLoginSetup() {
       const res = await fetch('/api/linkedin-login/credentials', { 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}) 
+        body: JSON.stringify({
+          email: linkedinEmail,
+          password: linkedinPassword
+        }) 
       });
       const data = await res.json();
       if (res.ok) {
@@ -296,7 +301,36 @@ export default function LinkedInLoginSetup() {
             {actionSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 font-medium">{actionSuccess}</div>}
             {actionError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 font-medium">{actionError}</div>}
 
-            <div className="flex flex-wrap gap-2">
+            <div className="space-y-3 border-t border-slate-100 pt-4">
+              <label className="block text-xs font-semibold text-slate-700">LinkedIn Credentials Login</label>
+              <div className="grid gap-2">
+                <input
+                  type="email"
+                  placeholder="LinkedIn Email"
+                  value={linkedinEmail}
+                  onChange={(e) => setLinkedinEmail(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 p-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                />
+                <input
+                  type="password"
+                  placeholder="LinkedIn Password"
+                  value={linkedinPassword}
+                  onChange={(e) => setLinkedinPassword(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 p-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleTriggerLogin}
+                  disabled={isStatusLoading || isLoginLoading || isCookiesLoading || !linkedinEmail || !linkedinPassword}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition disabled:opacity-50"
+                >
+                  <Key className={`h-3 w-3 ${isLoginLoading ? 'animate-spin' : ''}`} />
+                  Attempt Credentials Login
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
               <button
                 type="button"
                 onClick={handleCheckStatus}
@@ -314,15 +348,6 @@ export default function LinkedInLoginSetup() {
               >
                 <CheckCircle2 className={`h-3 w-3 ${isStatusLoading ? 'animate-spin' : ''}`} />
                 Validate Session
-              </button>
-              <button
-                type="button"
-                onClick={handleTriggerLogin}
-                disabled={isStatusLoading || isLoginLoading || isCookiesLoading}
-                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition disabled:opacity-50"
-              >
-                <Key className={`h-3 w-3 ${isLoginLoading ? 'animate-spin' : ''}`} />
-                Attempt Credentials Login
               </button>
             </div>
 
