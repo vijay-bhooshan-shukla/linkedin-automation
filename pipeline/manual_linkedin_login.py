@@ -145,25 +145,29 @@ def _detect_status(browser):
     if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
         return "LOGIN_SUCCESS"
     
-    # 3. Challenge (Only if URL or specific title/body markers exist)
+    # 3. Challenge (Only if URL or specific title markers exist)
+    # Check for actual challenge patterns in URL or page content
     challenge_urls = ["/checkpoint", "/challenge", "/captcha"]
-    challenge_markers = ["security verification", "verification code", "enter code", "pin"]
+    challenge_markers = ["security verification", "verification code", "enter code", "pin", "checkpoint"]
     
     is_challenge_url = any(m in url for m in challenge_urls)
     is_challenge_content = any(m in title or m in page_source for m in challenge_markers)
     
     if is_challenge_url or is_challenge_content:
         # Final safety: don't call normal login a challenge
-        if "/login" in url and not is_challenge_content:
+        if "linkedin.com/login" in url and not is_challenge_content:
             return "LOGIN_REQUIRED"
-        return "LOGIN_CHALLENGE_REQUIRED"
+        if "checkpoint" in url or "challenge" in url or is_challenge_content:
+            return "LOGIN_CHALLENGE_REQUIRED"
     
     # 4. Failed
     if any(m in page_source for m in ["invalid credentials", "incorrect password", "couldn\u2019t sign you in", "error-for-password"]):
         return "LOGIN_FAILED"
     
     # 5. Default
-    return "LOGIN_REQUIRED" if "/login" in url else "LOGIN_IN_PROGRESS"
+    if "linkedin.com/login" in url:
+        return "LOGIN_REQUIRED"
+    return "LOGIN_IN_PROGRESS"
 
 def current_state():
     with driver_lock:
@@ -219,9 +223,15 @@ def handle_404(e):
 
 # --- STANDARDIZED ROUTES ---
 
+@app.route("/", methods=["GET", "HEAD"])
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok", "ok": True})
+    routes = [str(rule) for rule in app.url_map.iter_rules()]
+    return jsonify({
+        "ok": True,
+        "status": "MANUAL_LOGIN_HELPER_READY",
+        "availableRoutes": routes
+    })
 
 @app.route("/start", methods=["POST"])
 def start_login():
