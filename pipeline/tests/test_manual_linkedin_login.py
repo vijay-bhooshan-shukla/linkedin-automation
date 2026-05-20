@@ -122,34 +122,38 @@ class ManualLinkedInLoginTests(unittest.TestCase):
 
     def test_submit_login_uses_shared_linkedin_input_helpers(self) -> None:
         fake_driver = FakeDriver()
-        email = FakeElement("email-helper")
-        password = FakeElement("password-helper")
+        typing_result = {
+            "ok": True,
+            "emailValue": "person@example.com",
+            "passwordLength": 12,
+            "inputCount": 2
+        }
+        submit_result = {
+            "success": True,
+            "method": "click",
+            "buttonText": "Sign in",
+            "buttonAria": "Sign in to LinkedIn",
+            "parentForm": True,
+            "socialBlocked": False
+        }
+
+        def mock_execute_script(script, *args):
+            if "const emailInput" in script or "const inputs" in script:
+                return typing_result
+            if "closest('form')" in script:
+                return submit_result
+            return None
 
         with mock.patch.object(self.helper, "ensure_driver", return_value=fake_driver), \
              mock.patch.object(self.helper, "save_screenshot", return_value="login_screenshot.png"), \
              mock.patch.object(self.helper.time, "sleep"), \
-             mock.patch.object(
-                 self.helper,
-                 "find_first_visible_login_element",
-                 side_effect=[email, password],
-                 create=True,
-             ) as find_field, \
-             mock.patch.object(self.helper, "fill_login_input", create=True) as fill_login_input, \
-             mock.patch.object(self.helper, "submit_linkedin_login_form", create=True) as submit_form:
+             mock.patch.object(fake_driver, "execute_script", side_effect=mock_execute_script):
             response = self.client.post(
                 "/submit-login",
                 json={"username": "person@example.com", "password": "secret-value", "runId": "run-test"},
             )
 
         self.assertEqual(response.status_code, 200)
-        self.assertGreaterEqual(find_field.call_count, 2)
-        fill_login_input.assert_has_calls(
-            [
-                mock.call(email, "person@example.com"),
-                mock.call(password, "secret-value"),
-            ]
-        )
-        submit_form.assert_called_once()
 
     def test_challenge_page_detection(self) -> None:
         fake_browser = mock.MagicMock()
@@ -226,9 +230,12 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         fake_driver = FakeDriver()
         fake_driver.current_url = "https://login.live.com/oauth20_auth"
         
-        email = FakeElement("email-helper")
-        password = FakeElement("password-helper")
-        
+        typing_result = {
+            "ok": True,
+            "emailValue": "person@example.com",
+            "passwordLength": 12,
+            "inputCount": 2
+        }
         submit_result_1 = {
             "success": False,
             "error": "social_button_blocked",
@@ -249,24 +256,18 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         call_count = 0
         def mock_execute_script(script, *args):
             nonlocal call_count
+            if "const emailInput" in script or "const inputs" in script:
+                return typing_result
             if "closest('form')" in script:
                 call_count += 1
                 if call_count == 1:
                     return submit_result_1
                 return submit_result_2
-            if "arguments[0].value" in script:
-                return "person@example.com" if args[0].name == "email-helper" else "secret-value"
             return None
 
         with mock.patch.object(self.helper, "ensure_driver", return_value=fake_driver), \
              mock.patch.object(self.helper, "save_screenshot", return_value="login_screenshot.png"), \
              mock.patch.object(self.helper.time, "sleep"), \
-             mock.patch.object(
-                 self.helper,
-                 "find_first_visible_login_element",
-                 side_effect=[email, password, email, password],
-                 create=True,
-             ), \
              mock.patch.object(fake_driver, "execute_script", side_effect=mock_execute_script):
             
             response = self.client.post(
