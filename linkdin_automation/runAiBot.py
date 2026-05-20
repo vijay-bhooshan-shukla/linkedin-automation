@@ -400,6 +400,10 @@ def find_first_visible_login_element(selectors: list[tuple[str, str]], timeout: 
     last_error: Exception | None = None
     deadline = time.time() + timeout
     while time.time() < deadline:
+        try:
+            driver.switch_to.default_content()
+        except Exception:
+            pass
         for by, selector in selectors:
             try:
                 element = driver.find_element(by, selector)
