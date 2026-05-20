@@ -218,8 +218,15 @@ export default function LinkedInLoginPage() {
     setIsSubmitting(true);
     setError(null);
     setInfoMessage('Submitting credentials login...');
+    
+    // Clear old telemetry state
+    setTypedEmail(false);
+    setTypedPassword(false);
+    setSubmitClicked(false);
+    setChallengeDetected(false);
+
     try {
-      const res = await fetch('/api/linkedin-login/submit-login', {
+      const res = await fetch('/api/linkedin-login/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, runId }),
@@ -287,10 +294,8 @@ export default function LinkedInLoginPage() {
     setError(null);
     setInfoMessage('Checking login status...');
     try {
-      const res = await fetch('/api/linkedin-login/check-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ runId }),
+      const res = await fetch('/api/linkedin-login/status', {
+        method: 'GET',
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to check status.');
       if (data.ok) {

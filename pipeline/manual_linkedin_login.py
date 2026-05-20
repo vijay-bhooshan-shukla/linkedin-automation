@@ -137,15 +137,33 @@ def _detect_status(browser):
     page_source = (browser.page_source or "").lower()
     title = (browser.title or "").lower()
     
+    # 1. Social Login Blocked
     if any(s in url for s in ["login.live.com","microsoftonline.com","accounts.google.com","appleid.apple.com"]):
         return "SOCIAL_LOGIN_REDIRECT_BLOCKED"
+    
+    # 2. Success
     if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
         return "LOGIN_SUCCESS"
-    if any(m in url or m in title or m in page_source for m in ["checkpoint", "challenge", "security verification", "verification code", "enter code", "pin", "captcha"]):
+    
+    # 3. Challenge (Only if URL or specific title/body markers exist)
+    challenge_urls = ["/checkpoint", "/challenge", "/captcha"]
+    challenge_markers = ["security verification", "verification code", "enter code", "pin"]
+    
+    is_challenge_url = any(m in url for m in challenge_urls)
+    is_challenge_content = any(m in title or m in page_source for m in challenge_markers)
+    
+    if is_challenge_url or is_challenge_content:
+        # Final safety: don't call normal login a challenge
+        if "/login" in url and not is_challenge_content:
+            return "LOGIN_REQUIRED"
         return "LOGIN_CHALLENGE_REQUIRED"
+    
+    # 4. Failed
     if any(m in page_source for m in ["invalid credentials", "incorrect password", "couldn\u2019t sign you in", "error-for-password"]):
         return "LOGIN_FAILED"
-    return "LOGIN_IN_PROGRESS"
+    
+    # 5. Default
+    return "LOGIN_REQUIRED" if "/login" in url else "LOGIN_IN_PROGRESS"
 
 def current_state():
     with driver_lock:
@@ -156,14 +174,19 @@ def current_state():
         login_telemetry["authCookiesExist"] = has_li_at_cookie(browser)
         
         # Immediate recovery check
-        if "linkedin.com" not in login_telemetry["seleniumUrl"].lower():
+        url_lower = login_telemetry["seleniumUrl"].lower()
+        if not any(m in url_lower for m in ["linkedin.com", "about:blank"]):
              _ensure_linkedin_navigation(browser)
              login_telemetry["seleniumUrl"] = browser.current_url
              login_telemetry["pageTitle"] = browser.title
 
+        status = _detect_status(browser)
+        login_telemetry["finalStatus"] = status
+        login_telemetry["challengeDetected"] = (status == "LOGIN_CHALLENGE_REQUIRED")
+
         return {
             "ok": True,
-            "status": login_telemetry["finalStatus"],
+            "status": status,
             "currentUrl": login_telemetry["seleniumUrl"],
             "pageTitle": login_telemetry["pageTitle"],
             "driverAlive": login_telemetry["driverAlive"],

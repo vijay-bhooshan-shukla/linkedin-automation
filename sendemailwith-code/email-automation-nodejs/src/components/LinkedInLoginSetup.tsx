@@ -98,7 +98,11 @@ export default function LinkedInLoginSetup() {
     setActionError(null);
     setActionSuccess(null);
     try {
-      const res = await fetch('/api/pipeline/login-trigger', { method: 'POST' });
+      const res = await fetch('/api/linkedin-login/credentials', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}) 
+      });
       const data = await res.json();
       if (res.ok) {
         setLoginStatus(data.status || 'LOGIN_REQUIRED');

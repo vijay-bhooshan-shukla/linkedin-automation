@@ -9,9 +9,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
     const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
-    const result = await postManualLoginJson<Record<string, unknown>>('/check-login', {
+    const result = await postManualLoginJson<Record<string, unknown>>('/status', {
       runId,
-      releaseOnSuccess: true,
     });
 
     if (runId) {
