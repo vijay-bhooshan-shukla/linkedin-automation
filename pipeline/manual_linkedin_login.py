@@ -741,6 +741,7 @@ def check_login():
 
 
 @app.route("/submit-code", methods=["POST"])
+@app.route("/api/linkedin-login/submit-code", methods=["POST"])
 def submit_code():
     global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
     print("SUBMIT_CODE_RECEIVED", flush=True)
