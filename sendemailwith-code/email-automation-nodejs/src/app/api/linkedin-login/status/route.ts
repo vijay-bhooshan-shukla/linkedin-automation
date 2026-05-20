@@ -31,13 +31,8 @@ export async function GET() {
       ok: true,
       runId,
       runStatus,
-      status: result.status,
-      currentUrl: result.currentUrl,
-      pageTitle: result.pageTitle,
-      loginRequired: result.loginRequired,
-      challengeRequired: result.challengeRequired,
-      screenshotUrl: `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`,
       ...result,
+      screenshotUrl: `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${Date.now()}`,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to retrieve LinkedIn login status.';
