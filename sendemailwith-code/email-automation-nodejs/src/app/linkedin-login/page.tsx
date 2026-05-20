@@ -207,6 +207,19 @@ export default function LinkedInLoginPage() {
     }
   }, [status, runStatus, resumeUploaded]);
 
+  const handleDebugPing = async () => {
+    setInfoMessage('Pinging helper...');
+    try {
+      const res = await fetch('/api/linkedin-login/debug-ping');
+      const data = await res.json();
+      alert(JSON.stringify(data, null, 2));
+    } catch (e) {
+      alert("Ping failed: " + e);
+    } finally {
+      setInfoMessage(null);
+    }
+  };
+
   // 4. Submit login credentials
   const handleSubmitLogin = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -219,16 +232,14 @@ export default function LinkedInLoginPage() {
     setError(null);
     setInfoMessage('Submitting credentials login...');
     
-    // Clear old telemetry state
+    // CLEAR old state
     setTypedEmail(false);
     setTypedPassword(false);
     setSubmitClicked(false);
     setChallengeDetected(false);
+    setStatus('LOGIN_REQUIRED');
 
     try {
-      // CLEAR old state
-      setStatus('LOGIN_REQUIRED');
-      
       const res = await fetch('/api/linkedin-login/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -519,6 +530,14 @@ export default function LinkedInLoginPage() {
                         ) : (
                           'Check Status'
                         )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleDebugPing}
+                        className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                      >
+                        Debug Ping Helper
                       </button>
                     </div>
                   </form>
