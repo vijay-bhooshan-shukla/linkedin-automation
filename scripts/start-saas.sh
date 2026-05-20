@@ -6,7 +6,8 @@ export HEADLESS="${HEADLESS:-true}"
 export RUN_WORKER_IN_WEB="${RUN_WORKER_IN_WEB:-true}"
 
 export PIPELINE_DATA_DIR="/app/data/pipeline"
-export BROWSER_PROFILE_DIR="/tmp/chrome-profile"
+export BROWSER_PROFILE_DIR="/app/data/chrome/linkedin-profile"
+export PIPELINE_BROWSER_PROFILE_DIR="/app/data/chrome/linkedin-profile"
 
 if [ -d "/data" ]; then
   export LOG_DIR="${LOG_DIR:-/data/logs}"
@@ -29,6 +30,7 @@ export PYTHONPATH=/app:/app/linkdin_automation:${PYTHONPATH:-}
 # Ensure directories exist
 mkdir -p "$PIPELINE_DATA_DIR"
 mkdir -p "$BROWSER_PROFILE_DIR"
+mkdir -p /app/data/debug
 mkdir -p "$LOG_DIR"
 mkdir -p "$(dirname "$SQLITE_DB_PATH")"
 mkdir -p "$(dirname "$DEFAULT_RESUME_PATH")"

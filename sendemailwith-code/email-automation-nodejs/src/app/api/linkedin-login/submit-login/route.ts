@@ -1,33 +1,31 @@
 import { NextResponse } from 'next/server';
 import { appendPipelineLog } from '@/lib/pipeline';
-import { postManualLoginJson } from '@/lib/linkedin-login';
+import { safeProxyRequest } from '@/lib/linkedin-login';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
-    const username = typeof body.username === 'string' ? body.username : '';
-    const password = typeof body.password === 'string' ? body.password : '';
+  const body = await req.json().catch(() => ({}));
+  const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
+  const username = typeof body.username === 'string' ? body.username : '';
+  const password = typeof body.password === 'string' ? body.password : '';
 
-    const result = await postManualLoginJson<Record<string, unknown>>('/submit-login', {
-      username,
-      password,
-      runId,
-    });
+  console.log(`[Next.js API] submit-login endpoint called. runId=${runId}, username=${username}`);
 
-    if (runId) {
-      await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
-      if (result.status === 'LOGIN_CHALLENGE_REQUIRED') {
-        await appendPipelineLog(runId, 'warning', 'LOGIN_CHALLENGE_REQUIRED');
-      }
+  const result = await safeProxyRequest('/submit-login', 'POST', {
+    username,
+    password,
+    runId,
+  });
+
+  if (result.ok && runId) {
+    await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
+    if (result.status === 'LOGIN_CHALLENGE_REQUIRED') {
+      await appendPipelineLog(runId, 'warning', 'LOGIN_CHALLENGE_REQUIRED');
     }
-
-    return NextResponse.json({ ok: true, ...result });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to submit LinkedIn login.';
-    return NextResponse.json({ ok: false, error: message });
   }
+
+  console.log(`[Next.js API] submit-login endpoint returning: ${JSON.stringify(result)}`);
+  return NextResponse.json(result);
 }

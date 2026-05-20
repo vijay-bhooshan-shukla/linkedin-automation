@@ -95,24 +95,126 @@ export async function ensureManualLoginHelper(): Promise<void> {
   throw new Error('LinkedIn manual login helper did not start.');
 }
 
-export async function postManualLoginJson<T>(pathname: string, payload: ManualLoginPayload = {}): Promise<T> {
-  await ensureManualLoginHelper();
-  const response = await fetch(helperUrl(pathname), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    cache: 'no-store',
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(typeof data.error === 'string' ? data.error : 'LinkedIn manual login helper failed.');
+export type SafeProxyResponse = {
+  ok: boolean;
+  status: string;
+  error?: string;
+  helperUrl?: string;
+  helperStatus?: number;
+  helperBodyPreview?: string;
+  [key: string]: any;
+};
+
+export async function safeProxyRequest(
+  pathname: string,
+  method: 'GET' | 'POST',
+  body?: Record<string, unknown>,
+  timeoutMs = 30000
+): Promise<SafeProxyResponse> {
+  const url = helperUrl(pathname);
+  console.log(`[Next.js API Proxy] ${method} ${pathname} called. helperUrl=${url}, body=${body ? JSON.stringify(body) : 'none'}`);
+
+  try {
+    await ensureManualLoginHelper();
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.error(`[Next.js API Proxy] Python helper spawn failed: ${errorMsg}`);
+    return {
+      ok: false,
+      status: 'HELPER_PROXY_FAILED',
+      error: 'Python manual login helper unavailable',
+      details: `Failed to ensure helper is running: ${errorMsg}`,
+      helperUrl: url,
+    };
   }
-  return data as T;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+
+    clearTimeout(timeoutId);
+
+    console.log(`[Next.js API Proxy] helper response status: ${response.status}`);
+    const contentType = response.headers.get('content-type') || '';
+    console.log(`[Next.js API Proxy] helper response content-type: ${contentType}`);
+
+    const responseText = await response.text();
+    const bodyPreview = responseText.substring(0, 500);
+    console.log(`[Next.js API Proxy] helper response body preview (first 500 chars): ${bodyPreview}`);
+
+    if (response.status >= 400 || !contentType.toLowerCase().includes('application/json')) {
+      return {
+        ok: false,
+        status: 'HELPER_PROXY_FAILED',
+        error: `Helper returned status ${response.status} with non-JSON or error content`,
+        helperUrl: url,
+        helperStatus: response.status,
+        helperBodyPreview: bodyPreview,
+      };
+    }
+
+    try {
+      const resultJson = JSON.parse(responseText);
+      return {
+        ok: response.ok,
+        ...resultJson,
+      };
+    } catch (parseErr: unknown) {
+      return {
+        ok: false,
+        status: 'HELPER_PROXY_FAILED',
+        error: 'Failed to parse helper JSON response',
+        helperUrl: url,
+        helperStatus: response.status,
+        helperBodyPreview: bodyPreview,
+        details: parseErr instanceof Error ? parseErr.message : String(parseErr),
+      };
+    }
+  } catch (error: unknown) {
+    clearTimeout(timeoutId);
+
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.error(`[Next.js API Proxy] Request to helper timed out after ${timeoutMs}ms.`);
+      return {
+        ok: false,
+        status: 'HELPER_PROXY_FAILED',
+        error: `Python manual login helper timed out after ${timeoutMs}ms`,
+        helperUrl: url,
+      };
+    }
+
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[Next.js API Proxy] Error during helper communication: ${message}`);
+    return {
+      ok: false,
+      status: 'HELPER_PROXY_FAILED',
+      error: `Error communicating with helper: ${message}`,
+      helperUrl: url,
+    };
+  }
+}
+
+export async function postManualLoginJson<T = any>(
+  pathname: string,
+  body?: Record<string, unknown>,
+  timeoutMs = 30000
+): Promise<T> {
+  const result = await safeProxyRequest(pathname, 'POST', body, timeoutMs);
+  return result as T;
 }
 
 export async function getManualLoginScreenshot(): Promise<{ data: Buffer; contentType: string }> {
   await ensureManualLoginHelper();
-  const response = await fetch(helperUrl('/screenshot'), { cache: 'no-store' });
+  const url = helperUrl('/screenshot');
+  const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw new Error(typeof data.error === 'string' ? data.error : 'Failed to capture LinkedIn screenshot.');
@@ -120,31 +222,5 @@ export async function getManualLoginScreenshot(): Promise<{ data: Buffer; conten
   const contentType = response.headers.get('content-type') || 'image/png';
   const data = Buffer.from(await response.arrayBuffer());
   return { data, contentType };
-}
-
-export async function getManualLoginStatus<T>(): Promise<T> {
-  await ensureManualLoginHelper();
-  const response = await fetch(helperUrl('/status'), {
-    method: 'GET',
-    cache: 'no-store',
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(typeof data.error === 'string' ? data.error : 'LinkedIn manual login helper failed.');
-  }
-  return data as T;
-}
-
-export async function getManualLoginValidateSession<T>(): Promise<T> {
-  await ensureManualLoginHelper();
-  const response = await fetch(helperUrl('/validate-session'), {
-    method: 'GET',
-    cache: 'no-store',
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(typeof data.error === 'string' ? data.error : 'LinkedIn manual login helper failed.');
-  }
-  return data as T;
 }
 

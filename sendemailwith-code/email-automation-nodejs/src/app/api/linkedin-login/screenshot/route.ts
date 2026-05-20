@@ -6,9 +6,11 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const runId = url.searchParams.get('runId')?.trim() || '';
+  console.log(`[Next.js API] screenshot endpoint called. runId=${runId}`);
+
   try {
-    const url = new URL(req.url);
-    const runId = url.searchParams.get('runId')?.trim() || '';
     const screenshot = await getManualLoginScreenshot();
 
     if (runId) {
@@ -16,6 +18,7 @@ export async function GET(req: Request) {
       await appendPipelineLog(runId, 'info', 'LOGIN_SCREENSHOT_SERVED');
     }
 
+    console.log(`[Next.js API] screenshot successfully captured. type=${screenshot.contentType}, size=${screenshot.data.length} bytes`);
     const body = new Uint8Array(screenshot.data);
     return new NextResponse(body, {
       headers: {
@@ -25,6 +28,12 @@ export async function GET(req: Request) {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to capture LinkedIn screenshot.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error(`[Next.js API] screenshot capture failed: ${message}`);
+    return NextResponse.json({
+      ok: false,
+      status: 'HELPER_PROXY_FAILED',
+      error: message,
+      helperUrl: `http://127.0.0.1:8765/screenshot`,
+    }, { status: 502 });
   }
 }

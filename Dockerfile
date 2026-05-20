@@ -64,7 +64,7 @@ RUN rm -rf node_modules \
 
 WORKDIR /app
 RUN chmod +x /app/scripts/start-saas.sh /app/scripts/start-worker.sh \
-    && mkdir -p /app/data/pipeline /app/data/chrome /app/data/resumes/default /tmp/chrome-profile \
+    && mkdir -p /app/data/pipeline /app/data/chrome/linkedin-profile /app/data/debug /app/data/resumes/default \
     && ln -sf /usr/bin/chromium /usr/bin/google-chrome
 
 EXPOSE 3000

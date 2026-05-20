@@ -12,18 +12,20 @@ from flask import Flask, jsonify, request, send_file
 # Keep the browser profile consistent with deployment/local configuration.
 def _get_chrome_profile_dir() -> str:
     env_dir = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
-    if env_dir:
-        return env_dir
-    if os.path.exists("/app") or os.environ.get("RENDER") == "true":
+    is_render = (os.name == 'posix' and os.path.exists("/app")) or os.environ.get("RENDER") == "true"
+    if is_render:
         path = "/app/data/chrome/linkedin-profile"
         try:
             os.makedirs(path, exist_ok=True)
             return path
         except Exception:
             pass
+    if env_dir and env_dir != "/tmp/chrome-profile":
+        return env_dir
     return "/tmp/chrome-profile"
 
 os.environ["BROWSER_PROFILE_DIR"] = _get_chrome_profile_dir()
+os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = os.environ["BROWSER_PROFILE_DIR"]
 os.environ.setdefault("HEADLESS", "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +46,20 @@ from runAiBot import (  # noqa: E402
 )
 
 app = Flask(__name__)
+
+@app.before_request
+def log_request_info():
+    print(f"[Flask Helper] Request received: {request.method} {request.path}", flush=True)
+
+@app.after_request
+def log_response_info(response):
+    try:
+        body_preview = response.get_data(as_text=True)[:200]
+    except Exception:
+        body_preview = "binary/non-text"
+    print(f"[Flask Helper] Response returned: status={response.status} body={body_preview}", flush=True)
+    return response
+
 driver_lock = threading.RLock()
 driver = None
 options = None
@@ -88,9 +104,12 @@ def has_li_at_cookie(browser) -> bool:
 
 
 def screenshot_path() -> Path:
-    profile_dir = Path(os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile"))
-    profile_dir.mkdir(parents=True, exist_ok=True)
-    return profile_dir / "login_screenshot.png"
+    if os.path.exists("/app") or os.environ.get("RENDER") == "true":
+        debug_dir = Path("/app/data/debug")
+    else:
+        debug_dir = WORKSPACE_ROOT / "data" / "debug"
+    debug_dir.mkdir(parents=True, exist_ok=True)
+    return debug_dir / "login_screenshot.png"
 
 
 def _driver_is_alive() -> bool:
@@ -411,6 +430,7 @@ def current_state() -> dict[str, object]:
         login_telemetry["finalStatus"] = status
 
         return {
+            "ok": True,
             "status": status,
             "currentUrl": current_url,
             "pageTitle": page_title,
