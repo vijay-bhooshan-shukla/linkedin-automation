@@ -226,10 +226,13 @@ export default function LinkedInLoginPage() {
     setChallengeDetected(false);
 
     try {
+      // CLEAR old state
+      setStatus('LOGIN_REQUIRED');
+      
       const res = await fetch('/api/linkedin-login/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, runId }),
+        body: JSON.stringify({ email: username, password, runId }),
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to submit login.');
       if (data.ok) {

@@ -120,7 +120,12 @@ export default function LinkedInManualLoginModal({
     setIsSubmitting(true);
     setError(null);
     try {
-      const result = await postJson('/api/linkedin-login/credentials', { runId, username, password });
+      // CLEAR old status to force UI refresh
+      setStatus('LOGIN_REQUIRED');
+      
+      const payload = { runId, email: username, password }; 
+      const result = await postJson('/api/linkedin-login/credentials', payload);
+      
       if (result.ok === false || result.error) {
         setError(result.error || 'Failed to submit LinkedIn credentials.');
       } else {
@@ -140,8 +145,8 @@ export default function LinkedInManualLoginModal({
     setIsChecking(true);
     setError(null);
     try {
-      const headers = buildBridgeHeaders(baseUrl);
-      const res = await fetch(apiUrl('/api/linkedin-login/status'), { headers });
+      // Direct call to proxy status
+      const res = await fetch('/api/linkedin-login/status', { method: 'GET' });
       const result = await res.json();
       if (result.ok === false || result.error) {
         setError(result.error || 'Failed to verify LinkedIn login status.');

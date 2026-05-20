@@ -113,7 +113,6 @@ def ensure_driver():
             return driver
             
         print("[Flask Helper] Starting new Chrome session (timeout 8s)...", flush=True)
-        # Use a timeout wrapper if needed, but createChromeSession is usually fast
         o, d, a, w = createChromeSession(force_stable=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()
@@ -145,8 +144,7 @@ def _detect_status(browser):
     if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
         return "LOGIN_SUCCESS"
     
-    # 3. Challenge (Only if URL or specific title markers exist)
-    # Check for actual challenge patterns in URL or page content
+    # 3. Challenge (Only if patterns exist)
     challenge_urls = ["/checkpoint", "/challenge", "/captcha"]
     challenge_markers = ["security verification", "verification code", "enter code", "pin", "checkpoint"]
     
@@ -157,7 +155,7 @@ def _detect_status(browser):
         # Final safety: don't call normal login a challenge
         if "linkedin.com/login" in url and not is_challenge_content:
             return "LOGIN_REQUIRED"
-        if "checkpoint" in url or "challenge" in url or is_challenge_content:
+        if ("checkpoint" in url or "challenge" in url or is_challenge_content):
             return "LOGIN_CHALLENGE_REQUIRED"
     
     # 4. Failed
@@ -213,6 +211,7 @@ def save_debug_artifacts_on_failure(browser):
 @app.errorhandler(NotFound)
 def handle_404(e):
     routes = [str(rule) for rule in app.url_map.iter_rules()]
+    print(f"[Flask Helper] 404 Error: Path={request.path} Method={request.method}", flush=True)
     return jsonify({
         "ok": False,
         "status": "HELPER_ROUTE_NOT_FOUND",
@@ -224,12 +223,21 @@ def handle_404(e):
 # --- STANDARDIZED ROUTES ---
 
 @app.route("/", methods=["GET", "HEAD"])
+def root():
+    routes = [str(rule) for rule in app.url_map.iter_rules()]
+    print(f"[Flask Helper] Root Ping Received (Method={request.method})", flush=True)
+    return jsonify({
+        "ok": True, 
+        "status": "MANUAL_LOGIN_HELPER_READY", 
+        "availableRoutes": routes
+    })
+
 @app.route("/health", methods=["GET"])
 def health():
     routes = [str(rule) for rule in app.url_map.iter_rules()]
     return jsonify({
         "ok": True,
-        "status": "MANUAL_LOGIN_HELPER_READY",
+        "status": "HEALTH_CHECK_OK",
         "availableRoutes": routes
     })
 
@@ -256,19 +264,35 @@ def get_screenshot():
     path = debug_dir / "login_live.png"
     with driver_lock:
         browser = ensure_driver()
-        _ensure_linkedin_navigation(browser) # Ensure we are on LI for screenshot
+        _ensure_linkedin_navigation(browser)
         browser.save_screenshot(str(path))
     return send_file(str(path), mimetype='image/png')
 
 @app.route("/credentials", methods=["POST"])
 def submit_credentials():
     global login_telemetry
-    payload = request.get_json(silent=True) or {}
-    user = str(payload.get("username") or payload.get("email") or "").strip()
-    pwd = str(payload.get("password") or "").strip()
     
+    # Mandatory JSON logging
+    content_type = request.headers.get("Content-Type", "N/A")
+    data_raw = request.get_data(as_text=True)
+    print(f"[Flask Helper] /credentials INCOMING: Method={request.method} Content-Type={content_type} is_json={request.is_json}", flush=True)
+    print(f"[Flask Helper] Data Preview: {data_raw[:500]}", flush=True)
+
+    payload = request.get_json(silent=True) or {}
+    
+    # Support multiple key formats
+    user = str(payload.get("email") or payload.get("username") or payload.get("linkedinEmail") or "").strip()
+    pwd = str(payload.get("password") or payload.get("linkedinPassword") or "").strip()
+    
+    print(f"[Flask Helper] Parsed: userPresent={bool(user)} pwdPresent={bool(pwd)}", flush=True)
+
     if not user or not pwd:
-        return jsonify({"ok": False, "error": "Missing credentials"}), 400
+        return jsonify({
+            "ok": False, 
+            "status": "MISSING_CREDENTIALS", 
+            "error": "Missing email or password",
+            "receivedKeys": list(payload.keys())
+        }), 400
 
     login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
     start_t = time.time()
@@ -277,8 +301,6 @@ def submit_credentials():
         with driver_lock:
             browser = ensure_driver()
             _bind_run_ai_bot()
-            
-            # Nav Enforcement
             _ensure_linkedin_navigation(browser)
 
             fill_js = """
@@ -318,7 +340,7 @@ def submit_credentials():
                 const btn = Array.from(form.querySelectorAll("button")).find(b => {
                     const t = (b.innerText || "").toLowerCase();
                     if (t.includes("google") || t.includes("microsoft") || t.includes("apple")) return false;
-                    return b.type === "submit" || t.trim() === "sign in" || t.trim() === "submit";
+                    return b.type === "submit" || t.trim().toLowerCase() === "sign in" || t.trim().toLowerCase() === "submit";
                 });
                 return btn ? { text: btn.innerText || btn.textContent } : null;
             """
@@ -400,7 +422,6 @@ def validate_session():
             time.sleep(2)
             auth = "linkedin.com/jobs" in browser.current_url and "login" not in browser.current_url
             if not auth: 
-                # Revert
                 browser.get(orig) if orig else browser.get("https://www.linkedin.com/login/")
             return jsonify({
                 "ok": True,

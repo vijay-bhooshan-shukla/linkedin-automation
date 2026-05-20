@@ -112,10 +112,13 @@ export async function safeProxyRequest(
   timeoutMs = 30000
 ): Promise<SafeProxyResponse> {
   const url = helperUrl(pathname);
-  console.log(`[Next.js API Proxy] ${method} ${pathname} called. helperUrl=${url}`);
-  if (body) {
-    console.log(`[Next.js API Proxy] Request body keys: ${Object.keys(body).join(', ')}`);
-  }
+  
+  const emailPresent = !!(body?.email || body?.username || body?.linkedinEmail);
+  const passwordPresent = !!(body?.password || body?.linkedinPassword);
+
+  console.log(`[Next.js API Proxy] ${method} ${pathname} called.`);
+  console.log(`[Next.js API Proxy] FULL_HELPER_URL: ${url}`);
+  console.log(`[Next.js API Proxy] Payload Info: emailPresent=${emailPresent} passwordPresent=${passwordPresent}`);
 
   try {
     await ensureManualLoginHelper();
@@ -137,7 +140,12 @@ export async function safeProxyRequest(
   try {
     const response = await fetch(url, {
       method,
-      headers: method === 'POST' ? { 'Content-Type': 'application/json' } : undefined,
+      headers: method === 'POST' ? { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      } : {
+        'Accept': 'application/json'
+      },
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
       cache: 'no-store',
