@@ -370,19 +370,17 @@ def submit_credentials():
                 # Scroll & Clear
                 browser.execute_script("arguments[0].scrollIntoView({block:'center'});", u_field)
                 u_field.click()
-                u_field.send_keys(Keys.CONTROL + "a")
-                u_field.send_keys(Keys.DELETE)
+                u_field.clear()
                 u_field.send_keys(email)
                 
                 p_field.click()
-                p_field.send_keys(Keys.CONTROL + "a")
-                p_field.send_keys(Keys.DELETE)
+                p_field.clear()
                 p_field.send_keys(password)
                 
                 login_telemetry["typedEmail"] = True
                 login_telemetry["typedPassword"] = True
             except Exception as e:
-                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": str(e)}), 500
+                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": f"{str(e)} - {traceback.format_exc()}"}), 500
 
             # 3. Submission Phase
             submit_js = """
@@ -418,8 +416,9 @@ def submit_credentials():
             })
 
         except Exception as e:
-            login_telemetry["lastError"] = str(e)
-            return jsonify({"ok": False, "error": f"Automation Error: {str(e)}"}), 500
+            tb = traceback.format_exc()
+            login_telemetry["lastError"] = f"{str(e)}\\n{tb}"
+            return jsonify({"ok": False, "error": f"Automation Error: {str(e)}", "details": tb}), 500
 
 
 @app.route("/submit-code", methods=["POST"])
