@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { appendPipelineLog } from '@/lib/pipeline';
+import { safeProxyRequest } from '@/lib/linkedin-login';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
   const email = body.email || body.linkedinEmail;
   const password = body.password || body.linkedinPassword;
 
+  // Exact logs requested
   console.log(`NEXT_CREDENTIALS_BODY_KEYS=${Object.keys(body)}`);
   console.log(`NEXT_CREDENTIALS_EMAIL_PRESENT=${!!email}`);
   console.log(`NEXT_CREDENTIALS_PASSWORD_PRESENT=${!!password}`);
@@ -29,44 +31,26 @@ export async function POST(request: Request) {
     }, { status: 400 });
   }
 
-  const helperUrl = 'http://127.0.0.1:8765/credentials';
-  
-  try {
-    const helperRes = await fetch(helperUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({ email, password }),
-      cache: 'no-store'
-    });
+  // Use safeProxyRequest to ensure helper is running and handle communication
+  const result = await safeProxyRequest('/credentials', 'POST', {
+    email,
+    password
+  }, 45000);
 
-    const text = await helperRes.text();
-    let result: any;
-    try {
-      result = JSON.parse(text);
-    } catch (e) {
-      return NextResponse.json({
-        ok: false,
-        status: "HELPER_NON_JSON",
-        helperStatus: helperRes.status,
-        helperUrl,
-        helperBodyPreview: text.slice(0, 500)
-      }, { status: 500 });
-    }
-
-    if (result.ok && runId) {
-      await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
-    }
-
-    return NextResponse.json(result, { status: helperRes.status });
-  } catch (err: any) {
-    return NextResponse.json({
-      ok: false,
-      status: "HELPER_FETCH_ERROR",
-      error: err.message,
-      helperUrl
-    }, { status: 500 });
+  if (result.ok && runId) {
+    await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
   }
+
+  // Handle non-JSON or other errors from safeProxyRequest
+  if (result.status === 'HELPER_PROXY_FAILED') {
+      return NextResponse.json({
+          ok: false,
+          status: "HELPER_NON_JSON",
+          helperStatus: result.helperStatus,
+          helperUrl: result.helperUrl,
+          helperBodyPreview: result.helperBodyPreview || result.error
+      }, { status: 500 });
+  }
+
+  return NextResponse.json(result, { status: result.helperStatus || 200 });
 }
