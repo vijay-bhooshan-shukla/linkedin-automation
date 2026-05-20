@@ -61,6 +61,9 @@ last_code_failed = False
 last_code_field_not_found = False
 last_code_submit_failed = False
 
+last_action_started_at = 0.0
+last_error_msg = ""
+
 
 def screenshot_path() -> Path:
     profile_dir = Path(os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile"))
@@ -203,6 +206,7 @@ def is_challenge_page(browser) -> bool:
 def current_state() -> dict[str, object]:
     global login_in_progress, login_submitted, submitted_at, last_submit_failed
     global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
+    global last_action_started_at, last_error_msg
     with driver_lock:
         browser = ensure_driver()
         _bind_run_ai_bot()
@@ -215,7 +219,12 @@ def current_state() -> dict[str, object]:
         except Exception:
             logged_in = False
 
-        if logged_in:
+        if login_in_progress and (time.time() - last_action_started_at > 30.0):
+            login_in_progress = False
+            status = "LOGIN_TIMEOUT"
+            last_submit_failed = True
+            last_error_msg = "Credentials login attempt timed out (longer than 30 seconds)."
+        elif logged_in:
             status = "LOGIN_SUCCESS"
             last_submit_failed = False
             login_submitted = False
@@ -311,6 +320,8 @@ def current_state() -> dict[str, object]:
             "loginRequired": status != "LOGIN_SUCCESS",
             "challengeRequired": challenge_required,
             "screenshotUrl": f"/api/linkedin-login/screenshot?t={int(time.time() * 1000)}",
+            "lastError": last_error_msg,
+            "driverAlive": _driver_is_alive(),
         }
 
 
@@ -375,24 +386,82 @@ def start_login():
         return jsonify({"error": str(error)}), 500
 
 
+def save_failure_debug_artifacts(browser, typing_res, btn_text, final_status):
+    global last_error_msg
+    try:
+        debug_dir = Path("/app/data/debug")
+        debug_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        debug_dir = Path("debug_logs")
+        debug_dir.mkdir(parents=True, exist_ok=True)
+        
+    try:
+        # Save screenshot
+        if hasattr(browser, "save_screenshot"):
+            browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
+        
+        # Save page source
+        with open(debug_dir / "linkedin-login-failure.html", "w", encoding="utf-8") as f:
+            f.write(browser.page_source or "")
+            
+        # Get input elements metadata
+        inputs_meta = []
+        try:
+            inputs_meta = browser.execute_script("""
+                return Array.from(document.querySelectorAll("input")).map(i => ({
+                    type: i.type,
+                    id: i.id,
+                    name: i.name,
+                    placeholder: i.placeholder,
+                    autocomplete: i.autocomplete,
+                    aria: i.getAttribute("aria-label"),
+                    visible: (i.getBoundingClientRect().width > 0 && i.getBoundingClientRect().height > 0)
+                }));
+            """) or []
+        except Exception:
+            pass
+
+        # Save JSON
+        import json
+        debug_json = {
+            "current_url": browser.current_url or "",
+            "title": browser.title or "",
+            "driver_id": id(browser),
+            "input_count": len(inputs_meta),
+            "all_input_metadata": inputs_meta,
+            "typing_result": typing_res,
+            "submit_button_text": btn_text,
+            "final_status": final_status
+        }
+        with open(debug_dir / "linkedin-login-debug.json", "w", encoding="utf-8") as f:
+            json.dump(debug_json, f, indent=2)
+            
+        print(f"Debug artifacts saved to {debug_dir}", flush=True)
+    except Exception as e:
+        print(f"Error saving failure debug artifacts: {e}", flush=True)
+
+
 @app.route("/submit", methods=["POST"])
 @app.route("/submit-login", methods=["POST"])
+@app.route("/api/linkedin-login/credentials", methods=["POST"])
 def submit_login():
     global login_in_progress, login_submitted, submitted_at, last_submit_failed
+    global last_action_started_at, last_error_msg
     print("SUBMIT_LOGIN_RECEIVED", flush=True)
     print("LOGIN_SUBMIT_CLICKED", flush=True)
 
     payload = request.get_json(silent=True) or {}
-    username = str(payload.get("username") or "").strip()
+    username = str(payload.get("username") or payload.get("email") or "").strip()
     password = str(payload.get("password") or "").strip()
     runId = str(payload.get("runId") or "").strip()
 
     if not username or not password:
-        return jsonify({"ok": False, "error": "username and password are required"}), 400
+        return jsonify({"ok": False, "error": "email/username and password are required"}), 400
 
     login_in_progress = True
     login_submitted = False
     last_submit_failed = False
+    last_action_started_at = time.time()
 
     browser = None
     try:
@@ -401,9 +470,14 @@ def submit_login():
             _bind_run_ai_bot()
             print("ACTIVE_DRIVER_FOUND", flush=True)
 
-            # 1. Gather diagnostic parameters
-            driver_id = id(browser)
+            try:
+                browser.switch_to.default_content()
+            except Exception:
+                pass
+
             max_attempts = 2
+            typing_res = {}
+            btn_text = "N/A"
             success_submission = False
 
             for attempt in range(max_attempts):
@@ -411,7 +485,6 @@ def submit_login():
                     curr_url = browser.current_url or ""
                 except Exception:
                     curr_url = "N/A"
-
                 print(f"current_url before typing: {curr_url}", flush=True)
 
                 is_social_page = (
@@ -431,77 +504,88 @@ def submit_login():
                     except Exception:
                         curr_url = "N/A"
 
-                # Ensure driver switches back to default content in case it is trapped in an iframe
                 try:
-                    browser.switch_to.default_content()
+                    browser.execute_script("return document.readyState;")
                 except Exception:
                     pass
 
-                try:
-                    all_inputs = browser.find_elements(By.TAG_NAME, "input")
-                except Exception:
-                    all_inputs = []
-
-                try:
-                    curr_title = browser.title or ""
-                except Exception:
-                    curr_title = "N/A"
-                try:
-                    page_src = browser.page_source or ""
-                except Exception:
-                    page_src = ""
-
-                print(f"DIAGNOSTIC LOGS - driver_id: {driver_id}", flush=True)
-                print(f"DIAGNOSTIC LOGS - current_url: {curr_url}", flush=True)
-                print(f"DIAGNOSTIC LOGS - title: {curr_title}", flush=True)
-                print(f"DIAGNOSTIC LOGS - page_source length: {len(page_src)}", flush=True)
-                print(f"DIAGNOSTIC LOGS - count of all input elements: {len(all_inputs)}", flush=True)
-
-                # Execute JS direct DOM typing script
                 typing_js = """
-                    const email = arguments[0];
-                    const password = arguments[1];
+                    const emailValue = arguments[0];
+                    const passwordValue = arguments[1];
+
+                    function visible(el) {
+                      if (!el) return false;
+                      const r = el.getBoundingClientRect();
+                      const s = window.getComputedStyle(el);
+                      return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+                    }
 
                     const inputs = Array.from(document.querySelectorAll("input"));
+                    const emailInput =
+                      document.querySelector("#username") ||
+                      document.querySelector('input[name="session_key"]') ||
+                      document.querySelector('input[autocomplete="username"]') ||
+                      inputs.find(i => visible(i) && /email|phone/i.test(i.placeholder || "")) ||
+                      inputs.find(i => visible(i) && /email|phone/i.test(i.getAttribute("aria-label") || "")) ||
+                      inputs.find(i => visible(i) && (i.type === "text" || i.type === "email"));
 
-                    const emailInput = document.querySelector("#username")
-                      || document.querySelector('input[name="session_key"]')
-                      || inputs.find(i => /email|phone/i.test(i.placeholder || ""))
-                      || inputs.find(i => i.type === "text");
-
-                    const passInput = document.querySelector("#password")
-                      || document.querySelector('input[name="session_password"]')
-                      || inputs.find(i => i.type === "password");
+                    const passwordInput =
+                      document.querySelector("#password") ||
+                      document.querySelector('input[name="session_password"]') ||
+                      document.querySelector('input[autocomplete="current-password"]') ||
+                      inputs.find(i => visible(i) && i.type === "password");
 
                     function setNativeValue(el, value) {
-                      const prototype = Object.getPrototypeOf(el);
-                      const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
-                      descriptor.set.call(el, value);
+                      el.scrollIntoView({ block: "center" });
+                      el.focus();
+                      const proto = Object.getPrototypeOf(el);
+                      const desc = Object.getOwnPropertyDescriptor(proto, "value");
+                      if (desc && desc.set) desc.set.call(el, value);
+                      else el.value = value;
                       el.dispatchEvent(new Event("input", { bubbles: true }));
                       el.dispatchEvent(new Event("change", { bubbles: true }));
+                      el.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
                       el.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
                     }
 
-                    if (!emailInput) return { ok:false, error:"EMAIL_FIELD_NOT_FOUND", inputCount: inputs.length };
-                    if (!passInput) return { ok:false, error:"PASSWORD_FIELD_NOT_FOUND", inputCount: inputs.length };
+                    if (!emailInput) {
+                      return {
+                        ok: false,
+                        error: "EMAIL_FIELD_NOT_FOUND",
+                        inputCount: inputs.length,
+                        inputs: inputs.map(i => ({
+                          type: i.type,
+                          id: i.id,
+                          name: i.name,
+                          placeholder: i.placeholder,
+                          autocomplete: i.autocomplete,
+                          aria: i.getAttribute("aria-label"),
+                          visible: visible(i)
+                        }))
+                      };
+                    }
 
-                    emailInput.scrollIntoView({block:"center"});
-                    emailInput.focus();
-                    setNativeValue(emailInput, email);
+                    if (!passwordInput) {
+                      return {
+                        ok: false,
+                        error: "PASSWORD_FIELD_NOT_FOUND",
+                        inputCount: inputs.length
+                      };
+                    }
 
-                    passInput.scrollIntoView({block:"center"});
-                    passInput.focus();
-                    setNativeValue(passInput, password);
+                    setNativeValue(emailInput, emailValue);
+                    setNativeValue(passwordInput, passwordValue);
 
                     return {
                       ok: true,
+                      typedEmail: emailInput.value === emailValue,
+                      typedPassword: passwordInput.value.length > 0,
                       emailValue: emailInput.value,
-                      passwordLength: passInput.value.length,
+                      passwordLength: passwordInput.value.length,
                       inputCount: inputs.length
                     };
                 """
 
-                typing_res = {}
                 try:
                     typing_res = browser.execute_script(typing_js, username, password) or {}
                 except Exception as e:
@@ -513,28 +597,16 @@ def submit_login():
                 if not typing_res.get("ok"):
                     err = typing_res.get("error", "UNKNOWN_ERROR")
                     if attempt == max_attempts - 1:
-                        # Save screenshot/HTML and exit with 400
-                        debug_dir = Path("/app/data/debug")
-                        try:
-                            debug_dir.mkdir(parents=True, exist_ok=True)
-                        except Exception:
-                            debug_dir = Path("debug_logs")
-                            debug_dir.mkdir(parents=True, exist_ok=True)
-                        try:
-                            browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                            with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                                f.write(browser.page_source or "")
-                        except Exception as e:
-                            print(f"Failed to save debug artifacts: {e}", flush=True)
-
                         login_in_progress = False
-                        print(f"Typing failed on final attempt: {err}", flush=True)
+                        last_submit_failed = True
+                        last_error_msg = f"Typing credentials failed: {err}"
+                        save_failure_debug_artifacts(browser, typing_res, "N/A", "LOGIN_FAILED")
                         return jsonify({
                             "ok": False,
                             "error": err,
-                            "currentUrl": curr_url,
-                            "pageTitle": curr_title,
-                            "htmlSnippet": page_src[:5000]
+                            "currentUrl": browser.current_url,
+                            "pageTitle": browser.title,
+                            "typingResult": typing_res
                         }), 400
                     else:
                         print(f"Typing failed on attempt {attempt + 1}: {err}. Retrying...", flush=True)
@@ -542,198 +614,167 @@ def submit_login():
                         time.sleep(3)
                         continue
 
-                email_val = typing_res.get("emailValue", "")
-                password_len = typing_res.get("passwordLength", 0)
-                email_matched = (email_val == username)
+                typed_email_ok = typing_res.get("typedEmail")
+                if typed_email_ok is None:
+                    typed_email_ok = (typing_res.get("emailValue") == username)
+                typed_password_ok = typing_res.get("typedPassword")
+                if typed_password_ok is None:
+                    typed_password_ok = (typing_res.get("passwordLength", 0) > 0)
 
-                print(f"email value matched: {str(email_matched).lower()}", flush=True)
-                print(f"password length: {password_len}", flush=True)
-
-                if not email_matched or password_len <= 0:
+                if not typed_email_ok or not typed_password_ok:
                     if attempt == max_attempts - 1:
                         login_in_progress = False
-                        print("Verification failed on final attempt: FIELD_VALUE_NOT_SET", flush=True)
+                        last_submit_failed = True
+                        last_error_msg = "Credentials verified to be unset or incorrect in DOM after JS typing."
+                        save_failure_debug_artifacts(browser, typing_res, "N/A", "FIELD_VALUE_NOT_SET")
                         return jsonify({
                             "ok": False,
                             "error": "FIELD_VALUE_NOT_SET",
-                            "details": f"emailValue: {email_val}, passwordLength: {password_len}"
+                            "details": f"typedEmail: {typing_res.get('typedEmail')}, typedPassword: {typing_res.get('typedPassword')}"
                         }), 400
                     else:
-                        print(f"Verification failed on attempt {attempt + 1}: FIELD_VALUE_NOT_SET. Retrying...", flush=True)
+                        print(f"Verification failed: FIELD_VALUE_NOT_SET on attempt {attempt + 1}. Retrying...", flush=True)
                         browser.get("https://www.linkedin.com/login/")
                         time.sleep(3)
                         continue
 
-                # Double check URL before clicking submit
-                try:
-                    curr_url = browser.current_url or ""
-                except Exception:
-                    curr_url = "N/A"
-                is_social_page = (
-                    "login.live.com" in curr_url.lower() or
-                    "microsoftonline.com" in curr_url.lower() or
-                    "accounts.google.com" in curr_url.lower() or
-                    "appleid.apple.com" in curr_url.lower()
-                )
-                if is_social_page or "linkedin.com" not in curr_url.lower():
-                    print("Social login page detected before submit click. Redirecting back to LinkedIn login and retrying.", flush=True)
-                    browser.get("https://www.linkedin.com/login/")
-                    time.sleep(3)
-                    continue
-
-                # Save screenshot and HTML before submit
-                debug_dir = Path("/app/data/debug")
-                try:
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                except Exception:
-                    debug_dir = Path("debug_logs")
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                try:
-                    browser.save_screenshot(str(debug_dir / "before-linkedin-submit.png"))
-                    with open(debug_dir / "before-linkedin-submit.html", "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                except Exception as e:
-                    print(f"Failed to save before-submit debug artifacts: {e}", flush=True)
-
-                # Form submission via JS
                 submit_res = {}
                 try:
                     submit_res = browser.execute_script("""
-                        const emailInput = document.querySelector('#username') || document.querySelector('input[name="session_key"]');
-                        const passInput = document.querySelector('#password') || document.querySelector('input[name="session_password"]');
-                        const form = (emailInput ? emailInput.closest('form') : null) || (passInput ? passInput.closest('form') : null);
+                        const emailInput = document.querySelector("#username")
+                          || document.querySelector('input[name="session_key"]')
+                          || document.querySelector('input[autocomplete="username"]');
+                        const passwordInput = document.querySelector("#password")
+                          || document.querySelector('input[name="session_password"]')
+                          || document.querySelector('input[autocomplete="current-password"]');
+
+                        const form = (emailInput ? emailInput.closest("form") : null) || (passwordInput ? passwordInput.closest("form") : null);
                         if (!form) {
-                            return { success: false, error: 'form_not_found', buttonText: 'N/A', buttonAria: 'N/A', parentForm: false, socialBlocked: false };
+                          return { success: false, error: "FORM_NOT_FOUND" };
                         }
-                        
-                        let btn = form.querySelector('button[type="submit"]');
-                        if (btn) {
-                            const text = (btn.innerText || btn.textContent || '').trim();
-                            const ariaLabel = btn.getAttribute('aria-label') || '';
-                            const isSocial = /google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(ariaLabel);
-                            if (isSocial) {
-                                return { success: false, error: 'social_button_blocked', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: true };
-                            }
-                            
-                            btn.focus();
-                            btn.click();
-                            return { success: true, method: 'click', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: false };
-                        } else {
-                            const buttons = Array.from(form.querySelectorAll('button'));
-                            const submitBtn = buttons.find(b => {
-                                const text = (b.innerText || b.textContent || '').trim();
-                                const ariaLabel = b.getAttribute('aria-label') || '';
-                                const isSocial = /google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(ariaLabel);
-                                return !isSocial && /sign in|submit/i.test(text);
-                            });
-                            
-                            if (submitBtn) {
-                                const text = (submitBtn.innerText || submitBtn.textContent || '').trim();
-                                const ariaLabel = submitBtn.getAttribute('aria-label') || '';
-                                submitBtn.focus();
-                                submitBtn.click();
-                                return { success: true, method: 'click', buttonText: text, buttonAria: ariaLabel, parentForm: true, socialBlocked: false };
-                            } else {
-                                form.submit();
-                                return { success: true, method: 'form_submit', buttonText: 'N/A', buttonAria: 'N/A', parentForm: true, socialBlocked: false };
-                            }
+
+                        const buttons = Array.from(form.querySelectorAll("button, input[type='submit']"));
+                        const submitBtn = form.querySelector('button[type="submit"]') || buttons.find(btn => {
+                          const text = (btn.innerText || btn.textContent || btn.value || "").toLowerCase();
+                          const aria = (btn.getAttribute("aria-label") || "").toLowerCase();
+                          return (text.includes("sign in") || text.includes("submit") || btn.type === "submit") &&
+                                 !/google|microsoft|apple/i.test(text) && !/google|microsoft|apple/i.test(aria);
+                        });
+
+                        if (!submitBtn) {
+                          form.submit();
+                          return { success: true, method: "form_submit" };
                         }
+
+                        const text = (submitBtn.innerText || submitBtn.textContent || submitBtn.value || "").toLowerCase();
+                        const aria = (submitBtn.getAttribute("aria-label") || "").toLowerCase();
+                        if (/google|microsoft|apple/i.test(text) || /google|microsoft|apple/i.test(aria)) {
+                          return { success: false, error: "SOCIAL_BUTTON_BLOCKED" };
+                        }
+
+                        submitBtn.scrollIntoView({ block: "center" });
+                        submitBtn.focus();
+                        submitBtn.click();
+                        return { success: true, method: "click", buttonText: submitBtn.innerText || submitBtn.textContent || submitBtn.value };
                     """) or {}
                 except Exception as e:
                     print(f"JS submit click error: {e}", flush=True)
+                    submit_res = {"success": False, "error": f"JS_ERROR: {str(e)}"}
 
                 btn_text = submit_res.get("buttonText", "N/A")
-                btn_aria = submit_res.get("buttonAria", "N/A")
-                parent_form_found = submit_res.get("parentForm", False)
-                social_blocked = submit_res.get("socialBlocked", False)
                 success = submit_res.get("success", False)
                 err = submit_res.get("error", "")
 
                 print(f"submit button text: {btn_text}", flush=True)
-                print(f"submit button aria-label: {btn_aria}", flush=True)
-                print(f"submit button parent form found: {str(parent_form_found).lower()}", flush=True)
-                print(f"blocked social login click: {str(social_blocked).lower()}", flush=True)
+                is_social_blocked = (str(err).upper() == "SOCIAL_BUTTON_BLOCKED")
+                print(f"blocked social login click: {str(is_social_blocked).lower()}", flush=True)
 
                 if success:
                     success_submission = True
                     break
                 else:
-                    print(f"Submission query returned success=False. Error: {err}", flush=True)
-                    if err == "social_button_blocked":
-                        print("Social button click blocked. Redirecting and retrying...", flush=True)
+                    print(f"Submission returned success=False: {err}", flush=True)
+                    if is_social_blocked:
+                        print("Social button blocked, retrying...", flush=True)
                         browser.get("https://www.linkedin.com/login/")
                         time.sleep(3)
                         continue
-                    elif err == "form_not_found":
-                        print("Form not found inside JS submit context. Using fallback standard submission.", flush=True)
+                    elif err == "FORM_NOT_FOUND":
                         try:
                             submit_linkedin_login_form()
                             success_submission = True
                         except Exception as e:
-                            print(f"Fallback submit helper error: {e}", flush=True)
+                            print(f"Fallback submit error: {e}", flush=True)
                         break
                     else:
                         break
 
             if not success_submission:
-                print("JS submit click failed or button not found, falling back to standard submit helper", flush=True)
+                print("Falling back to standard submit helper", flush=True)
                 try:
                     submit_linkedin_login_form()
                 except Exception as e:
-                    print(f"Fallback submit helper error: {e}", flush=True)
+                    print(f"Fallback submit error: {e}", flush=True)
 
             print("SIGNIN_CLICKED", flush=True)
-            
-            # Wait 5-10 seconds and return actual status
-            time.sleep(7)
 
-            # Detect actual status
-            try:
-                logged_in = bool(runAiBot.is_logged_in_LN())
-            except Exception:
-                logged_in = False
-
-            challenge_detected = is_challenge_page(browser)
-
-            # Check for credentials invalid error
-            has_credentials_error = False
-            for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
+            start_wait = time.time()
+            final_status = "LOGIN_TIMEOUT"
+            while time.time() - start_wait < 20.0:
                 try:
-                    err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
-                    if err_el.is_displayed() and err_el.text.strip():
-                        has_credentials_error = True
-                        break
+                    logged_in = bool(runAiBot.is_logged_in_LN())
                 except Exception:
-                    pass
+                    logged_in = False
+                
+                curr_url = browser.current_url or ""
+                if logged_in or any(marker in curr_url for marker in ["/feed", "/jobs", "/mynetwork", "/in/"]):
+                    final_status = "LOGIN_SUCCESS"
+                    break
 
-            # Determine actual status
-            if logged_in:
-                status = "LOGIN_SUCCESS"
-                login_submitted = False
-                login_in_progress = False
-                last_submit_failed = False
-            elif challenge_detected:
-                status = "LOGIN_CHALLENGE_REQUIRED"
-                login_submitted = False
-                login_in_progress = False
-                last_submit_failed = False
-            elif has_credentials_error:
-                status = "LOGIN_FAILED"
-                login_submitted = False
-                login_in_progress = False
-                last_submit_failed = True
-            else:
-                status = "LOGIN_SUBMITTED"
+                if is_challenge_page(browser):
+                    final_status = "LOGIN_CHALLENGE_REQUIRED"
+                    break
 
-            print(f"actual status detected: {status}", flush=True)
+                has_credentials_error = False
+                for err_sel in ["#error-for-username", "#error-for-password", "div.alert.error", "[role='alert']", ".form__label--error"]:
+                    try:
+                        err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                        if err_el.is_displayed() and err_el.text.strip():
+                            has_credentials_error = True
+                            break
+                    except Exception:
+                        pass
+                
+                if has_credentials_error:
+                    final_status = "LOGIN_FAILED"
+                    break
+
+                time.sleep(1)
+
+            print(f"actual status detected: {final_status}", flush=True)
             print(f"current URL after submit: {browser.current_url}", flush=True)
-            log_milestone_and_screenshot("SCREENSHOT_AFTER_SUBMIT")
 
             login_in_progress = False
-            login_submitted = (status == "LOGIN_SUBMITTED")
+            login_submitted = (final_status == "LOGIN_SUBMITTED" or final_status == "LOGIN_CHALLENGE_REQUIRED")
             submitted_at = time.time()
+
+            if final_status == "LOGIN_SUCCESS":
+                last_submit_failed = False
+                last_error_msg = ""
+            elif final_status == "LOGIN_FAILED":
+                last_submit_failed = True
+                last_error_msg = "Invalid credentials or login error displayed on page."
+                save_failure_debug_artifacts(browser, typing_res, btn_text, final_status)
+            elif final_status == "LOGIN_TIMEOUT":
+                last_submit_failed = True
+                last_error_msg = "Submission timed out (20 seconds reached without transition)."
+                save_failure_debug_artifacts(browser, typing_res, btn_text, final_status)
+            else:
+                last_submit_failed = False
+                last_error_msg = ""
+
             state = current_state()
-            state["status"] = status
+            state["status"] = final_status
             state["ok"] = True
             state["screenshotUrl"] = f"/api/linkedin-login/screenshot?runId={runId}&t={int(time.time() * 1000)}"
             return jsonify(state)
@@ -742,20 +783,9 @@ def submit_login():
         traceback.print_exc()
         login_in_progress = False
         last_submit_failed = True
-        debug_dir = Path("/app/data/debug")
-        try:
-            debug_dir.mkdir(parents=True, exist_ok=True)
-        except Exception:
-            debug_dir = Path("debug_logs")
-            debug_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            if browser:
-                browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                    f.write(browser.page_source or "")
-        except Exception as e:
-            print(f"Failed to save debug artifacts in outer exception: {e}", flush=True)
-
+        last_error_msg = f"Exception during submit login: {str(error)}"
+        if browser:
+            save_failure_debug_artifacts(browser, {}, "N/A", "ERROR")
         return jsonify({
             "ok": False,
             "error": str(error),
@@ -787,6 +817,7 @@ def check_login():
 @app.route("/api/linkedin-login/submit-code", methods=["POST"])
 def submit_code():
     global code_submitted, code_submitted_at, last_code_failed, last_code_field_not_found, last_code_submit_failed
+    global last_action_started_at, last_error_msg
     print("SUBMIT_CODE_RECEIVED", flush=True)
     print("CODE_SUBMITTED", flush=True)
 
@@ -802,6 +833,7 @@ def submit_code():
     last_code_failed = False
     last_code_field_not_found = False
     last_code_submit_failed = False
+    last_action_started_at = time.time()
 
     browser = None
     try:
@@ -810,104 +842,201 @@ def submit_code():
             _bind_run_ai_bot()
             print("ACTIVE_DRIVER_FOUND_FOR_CODE", flush=True)
 
-            # Log current URL and page title
-            print(f"current URL: {browser.current_url}", flush=True)
-            print(f"page title: {browser.title}", flush=True)
-
-            # Ensure we are out of any potential iframe
             try:
                 browser.switch_to.default_content()
             except Exception:
                 pass
 
-            # 1. Fill the verification code input
             try:
-                fill_verification_code(code)
-                print("code typed successfully", flush=True)
-                log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_TYPED")
-            except Exception as e:
-                print(f"CODE_FIELD_NOT_FOUND: {e}", flush=True)
-                last_code_field_not_found = True
-                code_submitted = False
+                browser.execute_script("return document.readyState;")
+            except Exception:
+                pass
 
-                debug_dir = Path("/app/data/debug")
-                try:
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                except Exception:
-                    debug_dir = Path("debug_logs")
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                try:
-                    browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                    with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                except Exception as de:
-                    print(f"Failed to save debug artifacts: {de}", flush=True)
+            code_js = """
+                const codeValue = arguments[0];
 
-                return jsonify({
-                    "ok": False,
-                    "error": f"CODE_FIELD_NOT_FOUND: {str(e)}",
-                    "currentUrl": browser.current_url,
-                    "pageTitle": browser.title,
-                }), 400
+                const inputs = Array.from(document.querySelectorAll("input"));
+                const codeInput = document.querySelector('input[name="pin"]')
+                  || document.querySelector('input[name="verification_code"]')
+                  || document.querySelector('input[id*="code"]')
+                  || document.querySelector('input[aria-label*="code"]')
+                  || document.querySelector('input[placeholder*="code"]')
+                  || inputs.find(i => i.getAttribute("inputmode") === "numeric")
+                  || inputs.find(i => i.type === "text" || i.type === "number");
 
-            # 2. Submit the verification code
-            code_submitted_flag = False
+                if (!codeInput) {
+                  return { ok: false, error: "CODE_FIELD_NOT_FOUND" };
+                }
+
+                function setNativeValue(el, value) {
+                  el.scrollIntoView({ block: "center" });
+                  el.focus();
+                  const proto = Object.getPrototypeOf(el);
+                  const desc = Object.getOwnPropertyDescriptor(proto, "value");
+                  if (desc && desc.set) desc.set.call(el, value);
+                  else el.value = value;
+                  el.dispatchEvent(new Event("input", { bubbles: true }));
+                  el.dispatchEvent(new Event("change", { bubbles: true }));
+                  el.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
+                  el.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
+                }
+
+                setNativeValue(codeInput, codeValue);
+
+                return {
+                  ok: true,
+                  typedCode: codeInput.value === codeValue,
+                  codeValue: codeInput.value
+                };
+            """
+
+            typing_res = {}
             try:
-                submit_verification_code()
-                code_submitted_flag = True
-                print("verification submitted", flush=True)
-                time.sleep(5) # wait for redirect/navigation
-                log_milestone_and_screenshot("SCREENSHOT_AFTER_CODE_SUBMIT")
+                typing_res = browser.execute_script(code_js, code) or {}
             except Exception as e:
-                print(f"CODE_SUBMIT_FAILED: {e}", flush=True)
-                last_code_submit_failed = True
-                code_submitted = False
-                print(f"code submitted: {code_submitted_flag}", flush=True)
-                print(f"final URL: {browser.current_url}", flush=True)
+                print(f"JS OTP typing execution error: {e}", flush=True)
+                typing_res = {"ok": False, "error": f"JS_EXECUTION_ERROR: {str(e)}"}
 
-                debug_dir = Path("/app/data/debug")
+            print(f"JS OTP typing result: {typing_res}", flush=True)
+
+            if not typing_res.get("ok") or not typing_res.get("typedCode"):
+                # Try fallback using Python typing helper
                 try:
-                    debug_dir.mkdir(parents=True, exist_ok=True)
+                    print("OTP typing script returned failure. Falling back to fill_verification_code...", flush=True)
+                    fill_verification_code(code)
+                    typing_res = {"ok": True, "typedCode": True}
+                except Exception as e:
+                    print(f"Fallback OTP typing helper failed: {e}", flush=True)
+                    last_code_field_not_found = True
+                    code_submitted = False
+                    last_error_msg = f"OTP typing failed: {typing_res.get('error', 'CODE_FIELD_NOT_FOUND')}"
+                    save_failure_debug_artifacts(browser, typing_res, "N/A", "CODE_FIELD_NOT_FOUND")
+                    return jsonify({
+                        "ok": False,
+                        "error": "CODE_FIELD_NOT_FOUND",
+                        "currentUrl": browser.current_url,
+                        "pageTitle": browser.title,
+                    }), 400
+
+            submit_res = {}
+            try:
+                submit_res = browser.execute_script("""
+                    const buttons = Array.from(document.querySelectorAll("button, input[type='submit']"));
+                    const submitBtn = buttons.find(b => {
+                      const text = (b.innerText || b.textContent || b.value || "").trim().toLowerCase();
+                      const type = b.type || "";
+                      return text.includes("submit") || text.includes("verify") || text.includes("continue") || type === "submit";
+                    });
+
+                    if (!submitBtn) {
+                      const inputs = Array.from(document.querySelectorAll("input"));
+                      const codeInput = document.querySelector('input[name="pin"]')
+                        || document.querySelector('input[name="verification_code"]')
+                        || document.querySelector('input[id*="code"]');
+                      const form = codeInput ? codeInput.closest("form") : null;
+                      if (form) {
+                        form.submit();
+                        return { success: true, method: "form_submit" };
+                      }
+                      return { success: false, error: "SUBMIT_BUTTON_NOT_FOUND" };
+                    }
+
+                    submitBtn.scrollIntoView({ block: "center" });
+                    submitBtn.focus();
+                    submitBtn.click();
+                    return { success: true, method: "click", buttonText: submitBtn.innerText || submitBtn.textContent || submitBtn.value };
+                """) or {}
+            except Exception as e:
+                print(f"JS OTP submit click error: {e}", flush=True)
+                submit_res = {"success": False, "error": f"JS_ERROR: {str(e)}"}
+
+            btn_text = submit_res.get("buttonText", "N/A")
+            success = submit_res.get("success", False)
+            print(f"OTP submit result: {submit_res}", flush=True)
+
+            if not success:
+                print("JS OTP submit failed, falling back to standard verification submit helper", flush=True)
+                try:
+                    submit_verification_code()
+                except Exception as e:
+                    print(f"Fallback submit verification code error: {e}", flush=True)
+
+            start_wait = time.time()
+            otp_status = "CODE_SUBMIT_TIMEOUT"
+            while time.time() - start_wait < 20.0:
+                try:
+                    logged_in = bool(runAiBot.is_logged_in_LN())
                 except Exception:
-                    debug_dir = Path("debug_logs")
-                    debug_dir.mkdir(parents=True, exist_ok=True)
-                try:
-                    browser.save_screenshot(str(debug_dir / "linkedin-login-failure.png"))
-                    with open(debug_dir / "linkedin-login-page.html", "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                except Exception as de:
-                    print(f"Failed to save debug artifacts: {de}", flush=True)
-
-                return jsonify({
-                    "ok": False,
-                    "error": f"CODE_SUBMIT_FAILED: {str(e)}",
-                    "currentUrl": browser.current_url,
-                    "pageTitle": browser.title,
-                }), 400
-
-            print(f"code submitted: {code_submitted_flag}", flush=True)
-            print(f"final URL: {browser.current_url}", flush=True)
-
-            # 3. Check new status
-            state = current_state()
-            state["ok"] = True
-            
-            # If status becomes LOGIN_SUCCESS, print the logs so parser notices it
-            if state.get("status") == "LOGIN_SUCCESS":
-                print("login success confirmed", flush=True)
-                print("CODE_SUCCESS", flush=True)
-                print("LOGIN_SUCCESS", flush=True)
-                print("CONTINUING_JOB_APPLY", flush=True)
-            else:
-                # If still on challenge page
-                print(f"resulting URL: {browser.current_url}", flush=True)
+                    logged_in = False
                 
+                curr_url = browser.current_url or ""
+                if logged_in or any(marker in curr_url for marker in ["/feed", "/jobs", "/mynetwork", "/in/"]):
+                    otp_status = "LOGIN_SUCCESS"
+                    break
+
+                has_code_error = False
+                error_selectors = [
+                    ".form__label--error",
+                    "#error-for-pin",
+                    "#error-for-verification_code",
+                    "[role='alert']",
+                    ".error-message",
+                    "div.alert.error"
+                ]
+                for err_sel in error_selectors:
+                    try:
+                        err_el = browser.find_element(By.CSS_SELECTOR, err_sel)
+                        if err_el.is_displayed() and err_el.text.strip():
+                            has_code_error = True
+                            break
+                    except Exception:
+                        pass
+                
+                if has_code_error:
+                    otp_status = "CODE_INVALID"
+                    break
+
+                time.sleep(1)
+
+            if otp_status == "CODE_SUBMIT_TIMEOUT":
+                if is_challenge_page(browser):
+                    otp_status = "LOGIN_CHALLENGE_REQUIRED"
+
+            print(f"actual OTP status detected: {otp_status}", flush=True)
+
+            code_submitted = False
+            if otp_status == "LOGIN_SUCCESS":
+                last_code_failed = False
+                last_code_submit_failed = False
+                last_error_msg = ""
+            elif otp_status == "CODE_INVALID":
+                last_code_failed = True
+                last_code_submit_failed = False
+                last_error_msg = "Invalid verification code entered."
+                save_failure_debug_artifacts(browser, typing_res, btn_text, otp_status)
+            elif otp_status == "LOGIN_CHALLENGE_REQUIRED":
+                last_code_failed = False
+                last_code_submit_failed = False
+                last_error_msg = "Challenge page still active after verification code submit."
+            else:
+                last_code_submit_failed = True
+                last_code_failed = False
+                last_error_msg = f"Verification code submit failed or timed out: {otp_status}"
+                save_failure_debug_artifacts(browser, typing_res, btn_text, otp_status)
+
+            state = current_state()
+            state["status"] = otp_status
+            state["ok"] = True
             state["screenshotUrl"] = f"/api/linkedin-login/screenshot?runId={runId}&t={int(time.time() * 1000)}"
             return jsonify(state)
 
     except Exception as error:
         traceback.print_exc()
         code_submitted = False
+        last_code_submit_failed = True
+        last_error_msg = f"Exception during submit code: {str(error)}"
+        if browser:
+            save_failure_debug_artifacts(browser, {}, "N/A", "ERROR")
         return jsonify({"ok": False, "error": str(error)}), 500
 
 

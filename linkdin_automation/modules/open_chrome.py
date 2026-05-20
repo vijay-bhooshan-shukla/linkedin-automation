@@ -264,8 +264,13 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
 
     print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
     
+    env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
     profile_dir = find_default_profile_directory()
-    if _running_on_hosted_linux():
+    if env_override:
+        pathlib.Path(env_override).mkdir(parents=True, exist_ok=True)
+        print_lg(f"Using BROWSER_PROFILE_DIR from environment: {env_override}")
+        options.add_argument(f"--user-data-dir={env_override}")
+    elif _running_on_hosted_linux():
         pipeline_profile_dir = _profile_dir_for_attempt(isRetry, force_stable)
         pathlib.Path(pipeline_profile_dir).mkdir(parents=True, exist_ok=True)
         print_lg(f"Using isolated pipeline Chrome profile: {pipeline_profile_dir}")
