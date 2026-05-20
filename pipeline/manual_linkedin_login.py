@@ -124,17 +124,15 @@ def _driver_is_alive() -> bool:
 
 def _ensure_linkedin_navigation(browser):
     """Force navigation to LinkedIn login if on blank/wrong page."""
-    url = (browser.current_url or "").lower()
-    # If we are on a social login or blank page, force back to LinkedIn
-    if any(s in url for s in ["login.live.com", "microsoftonline.com", "accounts.google.com", "appleid.apple.com", "chrome://", "new-tab-page", "google.com"]) or "linkedin.com" not in url:
-        print(f"[Flask Helper] Recovering from {url} to LinkedIn login...", flush=True)
-        browser.get("https://www.linkedin.com/login/")
-        # Wait for load
-        for _ in range(10):
-            if "linkedin.com" in browser.current_url:
-                login_telemetry["linkedinLoaded"] = True
-                break
-            time.sleep(0.5)
+    try:
+        url = (browser.current_url or "").lower()
+        if any(s in url for s in ["login.live.com", "microsoftonline.com", "accounts.google.com", "appleid.apple.com", "chrome://", "new-tab-page", "google.com"]) or "linkedin.com" not in url:
+            print(f"[Flask Helper] Recovering from {url} to LinkedIn login...", flush=True)
+            browser.get("https://www.linkedin.com/login/")
+            time.sleep(2)
+            login_telemetry["linkedinLoaded"] = "linkedin.com" in browser.current_url
+    except Exception as e:
+        print(f"[Flask Helper] Navigation recovery failed: {e}")
 
 def ensure_driver():
     global driver, options, actions, wait
@@ -362,25 +360,31 @@ def submit_credentials():
                      "currentUrl": browser.current_url
                  }), 400
 
-            # 2. Typing Phase (Native Selenium is more reliable for triggers)
+            # 2. Typing Phase (Using ActionChains for better stealth and reliability)
             try:
                 u_field = browser.find_element(By.CSS_SELECTOR, u_sel)
                 p_field = browser.find_element(By.CSS_SELECTOR, p_sel)
                 
-                # Scroll & Clear
-                browser.execute_script("arguments[0].scrollIntoView({block:'center'});", u_field)
-                u_field.click()
+                # Scroll
+                browser.execute_script("arguments[0].scrollIntoView({block:'center', behavior: 'instant'});", u_field)
+                time.sleep(0.5)
+
+                # Type Email
+                actions = ActionChains(browser)
+                actions.move_to_element(u_field).click().perform()
                 u_field.clear()
                 u_field.send_keys(email)
                 
-                p_field.click()
+                # Type Password
+                actions = ActionChains(browser)
+                actions.move_to_element(p_field).click().perform()
                 p_field.clear()
                 p_field.send_keys(password)
                 
                 login_telemetry["typedEmail"] = True
                 login_telemetry["typedPassword"] = True
             except Exception as e:
-                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": f"{str(e)} - {traceback.format_exc()}"}), 500
+                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
 
             # 3. Submission Phase
             submit_js = """
