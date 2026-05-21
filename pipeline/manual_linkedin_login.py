@@ -242,6 +242,7 @@ def ensure_driver():
             pass
             
         print(f"[Flask Helper] Browser ready. URL: {driver.current_url}", flush=True)
+        print("Chrome is ready", flush=True)
         return driver
 
 def has_li_at_cookie(browser) -> bool:

@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 let helperProcess: ChildProcess | null = null;
+let helperStartingPromise: Promise<void> | null = null;
 
 const WORKSPACE_ROOT = process.env.PIPELINE_WORKSPACE_ROOT?.trim()
   ? path.resolve(process.env.PIPELINE_WORKSPACE_ROOT)
@@ -37,64 +38,87 @@ async function helperIsHealthy(): Promise<boolean> {
 }
 
 export async function ensureManualLoginHelper(): Promise<void> {
-  // 1. First poll to see if helper (started on boot by start-saas.sh) is healthy or booting
-  const checkStartedAt = Date.now();
-  while (Date.now() - checkStartedAt < 5000) {
-    if (await helperIsHealthy()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500));
+  // 1. Check helper health first
+  if (await helperIsHealthy()) {
+    console.log('[linkedin-login] Helper health OK');
+    console.log('[linkedin-login] Helper ready');
+    return;
   }
 
-  // 2. If already spawned by Node, wait for it or kill it
-  if (helperProcess && helperProcess.exitCode === null) {
-    const startedAt = Date.now();
-    while (Date.now() - startedAt < 5000) {
-      if (await helperIsHealthy()) {
-        return;
+  // 2. If already starting, wait for the existing startup instead of spawning again
+  if (helperStartingPromise) {
+    console.log('[linkedin-login] Helper already starting, waiting');
+    await helperStartingPromise;
+    return;
+  }
+
+  // 3. Spawns helper and polls for health up to 90 seconds
+  helperStartingPromise = (async () => {
+    try {
+      if (helperProcess && helperProcess.exitCode === null) {
+        helperProcess.kill();
+        helperProcess = null;
       }
-      await new Promise((resolve) => setTimeout(resolve, 250));
+
+      console.log('[linkedin-login] Helper spawn requested');
+      console.log('[linkedin-login] Helper not found. Spawning manual login helper in background...');
+
+      helperProcess = spawn(PYTHON_BIN, ['-m', 'pipeline.manual_linkedin_login'], {
+        cwd: WORKSPACE_ROOT,
+        env: {
+          ...process.env,
+          PYTHONUNBUFFERED: '1',
+          PYTHONPATH: WORKSPACE_ROOT,
+          HEADLESS: 'false',
+          PIPELINE_CHROME_HEADLESS: 'false',
+          PIPELINE_DISABLE_HEADLESS: 'true',
+          PIPELINE_USE_XVFB: 'true',
+          BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : '/tmp/chrome-profile'),
+          LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+        shell: os.platform() === 'win32',
+      });
+
+      helperProcess.stdout?.on('data', (chunk: Buffer) => {
+        const text = chunk.toString().trimEnd();
+        console.log(`[linkedin-login-helper] ${text}`);
+        if (text.includes('Chrome is ready') || text.includes('Browser ready')) {
+          console.log('[linkedin-login] Chrome ready');
+        }
+      });
+
+      helperProcess.stderr?.on('data', (chunk: Buffer) => {
+        console.error(`[linkedin-login-helper] ${chunk.toString().trimEnd()}`);
+      });
+
+      helperProcess.on('exit', () => {
+        helperProcess = null;
+      });
+
+      // Poll /health up to 90 seconds (every 1 second)
+      const startedAt = Date.now();
+      let healthy = false;
+      while (Date.now() - startedAt < 90_000) {
+        if (await helperIsHealthy()) {
+          healthy = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+
+      if (!healthy) {
+        throw new Error('LinkedIn manual login helper did not start within 90 seconds.');
+      }
+
+      console.log('[linkedin-login] Helper health OK');
+      console.log('[linkedin-login] Helper ready');
+    } finally {
+      helperStartingPromise = null;
     }
-    helperProcess.kill();
-  }
+  })();
 
-  console.log('[linkedin-login] Helper not found. Spawning manual login helper in background...');
-  helperProcess = spawn(PYTHON_BIN, ['-m', 'pipeline.manual_linkedin_login'], {
-    cwd: WORKSPACE_ROOT,
-    env: {
-      ...process.env,
-      PYTHONUNBUFFERED: '1',
-      PYTHONPATH: WORKSPACE_ROOT,
-      HEADLESS: 'false',
-      PIPELINE_CHROME_HEADLESS: 'false',
-      PIPELINE_DISABLE_HEADLESS: 'true',
-      PIPELINE_USE_XVFB: 'true',
-      BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : '/tmp/chrome-profile'),
-      LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
-    shell: os.platform() === 'win32',
-  });
-
-  helperProcess.stdout?.on('data', (chunk: Buffer) => {
-    console.log(`[linkedin-login-helper] ${chunk.toString().trimEnd()}`);
-  });
-  helperProcess.stderr?.on('data', (chunk: Buffer) => {
-    console.error(`[linkedin-login-helper] ${chunk.toString().trimEnd()}`);
-  });
-  helperProcess.on('exit', () => {
-    helperProcess = null;
-  });
-
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < 15_000) {
-    if (await helperIsHealthy()) {
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-
-  throw new Error('LinkedIn manual login helper did not start.');
+  await helperStartingPromise;
 }
 
 export type SafeProxyResponse = {
@@ -135,6 +159,8 @@ export async function safeProxyRequest(
       helperUrl: url,
     };
   }
+
+  console.log('[linkedin-login] Forwarding request to helper');
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -234,6 +260,7 @@ export async function postManualLoginJson<T = unknown>(
 
 export async function getManualLoginScreenshot(): Promise<{ data: Buffer; contentType: string }> {
   await ensureManualLoginHelper();
+  console.log('[linkedin-login] Forwarding request to helper');
   const url = helperUrl('/screenshot');
   const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) {

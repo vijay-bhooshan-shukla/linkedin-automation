@@ -166,7 +166,7 @@ export default function LinkedInLoginPage() {
 
     async function loadInitialData() {
       try {
-        setInfoMessage('Opening LinkedIn login in server Chrome...');
+        setInfoMessage('Starting LinkedIn browser helper… please wait');
         const resumeRes = await fetch('/api/resume/status');
         const resumeData = await readApiJson<ResumeStatusResponse>(resumeRes, 'Failed to fetch resume status.');
         if (active) {
