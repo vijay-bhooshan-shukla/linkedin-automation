@@ -17,12 +17,7 @@ version:    26.01.20.5.08
 
 # Imports
 import os
-if not os.environ.get("BROWSER_PROFILE_DIR") or os.environ.get("BROWSER_PROFILE_DIR") == "/tmp/chrome-profile":
-    if os.name == 'posix':
-        os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
-    else:
-        import tempfile
-        os.environ["BROWSER_PROFILE_DIR"] = os.path.join(tempfile.gettempdir(), "chrome-profile")
+os.environ.setdefault("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
 import csv
 import re
 import time
@@ -1070,10 +1065,6 @@ def login_LN() -> bool:
         else:
             print_lg("LOGIN_FAILED")
             screenshot(driver, "login", "LOGIN_FAILED")
-
-        if pipeline_mode and not is_pipeline_popup_mode():
-            print_lg("Pipeline mode active and popups disabled. Exiting immediately to release Chrome lock.")
-            return False
 
         # Keep browser open and poll/wait for manual login success
         print_lg("MANUAL_LOGIN_REQUIRED")

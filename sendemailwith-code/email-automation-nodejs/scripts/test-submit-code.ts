@@ -58,7 +58,7 @@ async function runTests() {
 
     const req = new Request('http://localhost/api/linkedin-login/submit-code', {
       method: 'POST',
-      body: JSON.stringify({ code: '123456', runId: 'test-run-success', email: 'simrankaur9jobs@gmail.com', password: 'password123' })
+      body: JSON.stringify({ code: '123456', runId: 'test-run-success' })
     });
 
     const res = await POST(req);
@@ -85,7 +85,7 @@ async function runTests() {
 
     const req = new Request('http://localhost/api/linkedin-login/submit-code', {
       method: 'POST',
-      body: JSON.stringify({ code: '123456', runId: 'test-run-502', email: 'simrankaur9jobs@gmail.com', password: 'password123' })
+      body: JSON.stringify({ code: '123456', runId: 'test-run-502' })
     });
 
     const res = await POST(req);
@@ -110,7 +110,7 @@ async function runTests() {
 
     const req = new Request('http://localhost/api/linkedin-login/submit-code', {
       method: 'POST',
-      body: JSON.stringify({ code: '123456', runId: 'test-run-unavailable', email: 'simrankaur9jobs@gmail.com', password: 'password123' })
+      body: JSON.stringify({ code: '123456', runId: 'test-run-unavailable' })
     });
 
     const res = await POST(req);
@@ -138,7 +138,7 @@ async function runTests() {
 
     const req = new Request('http://localhost/api/linkedin-login/submit-code', {
       method: 'POST',
-      body: JSON.stringify({ code: '123456', runId: 'test-run-timeout', email: 'simrankaur9jobs@gmail.com', password: 'password123' })
+      body: JSON.stringify({ code: '123456', runId: 'test-run-timeout' })
     });
 
     const res = await POST(req);

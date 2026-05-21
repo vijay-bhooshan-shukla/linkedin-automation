@@ -12,19 +12,28 @@ from werkzeug.exceptions import NotFound, BadRequest
 
 # --- CONFIG & ENVIRONMENT ---
 def _get_chrome_profile_dir() -> str:
-    path = os.path.abspath("/app/data/chrome/linkedin-profile")
-    os.makedirs(path, exist_ok=True)
-    return path
+    is_linux = os.name == 'posix'
+    is_render = is_linux and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
+    env_profile = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+    
+    if is_render:
+        render_path = "/app/data/chrome/linkedin-profile"
+        if not env_profile or env_profile.startswith("/tmp") or env_profile == render_path:
+            os.makedirs(render_path, exist_ok=True)
+            return render_path
+
+    if env_profile:
+        os.makedirs(env_profile, exist_ok=True)
+        return env_profile
+
+    default_path = "/app/data/chrome/linkedin-profile" if is_linux else "/tmp/chrome-profile"
+    os.makedirs(default_path, exist_ok=True)
+    return default_path
 
 PERSISTENT_PROFILE = _get_chrome_profile_dir()
 os.environ["BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
 os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
-
-# Force Headless to False for manual login helper
-os.environ["HEADLESS"] = "false"
-os.environ["PIPELINE_DISABLE_HEADLESS"] = "true"
-os.environ["PIPELINE_CHROME_HEADLESS"] = "false"
-
+os.environ.setdefault("HEADLESS", "true")
 IS_RENDER = os.name == 'posix' and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -157,107 +166,6 @@ def _is_blank_or_browser_url(url: str) -> bool:
     lowered = (url or "").lower()
     return (not lowered) or any(marker in lowered for marker in CHROME_BLANK_MARKERS)
 
-def validate_credentials_payload(data):
-    if not data:
-        return False, None, None
-    email = data.get("email") or data.get("linkedinEmail")
-    password = data.get("password") or data.get("linkedinPassword")
-    if not email or not password:
-        return False, None, None
-    return True, str(email).strip(), str(password).strip()
-
-def perform_robust_login(browser, email: str, password: str) -> str:
-    """Fills credentials, validates input values, clicks sign-in, and waits for transition."""
-    global login_telemetry
-    
-    # Ensure correct page
-    _ensure_linkedin_navigation(browser, force=True)
-    time.sleep(2)
-    
-    # Reset telemetry for new click attempt
-    login_telemetry["typedEmail"] = False
-    login_telemetry["typedPassword"] = False
-    login_telemetry["submitButtonFound"] = False
-    login_telemetry["submitClicked"] = False
-    login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
-    login_telemetry["lastError"] = "None"
-    login_telemetry["lastAction"] = "Discovering login fields"
-
-    # Selectors for fields
-    u_selectors = [
-        "#username", 
-        "input[name='session_key']", 
-        "input[type='email']", 
-        "input[id*='username']", 
-        "input[id*='email']",
-        ".login__form_input--floating #username"
-    ]
-    p_selectors = [
-        "#password", 
-        "input[name='session_password']", 
-        "input[type='password']", 
-        "input[id*='password']",
-        ".login__form_input--floating #password"
-    ]
-
-    # Find the fields
-    u_field = None
-    p_field = None
-    for selector in u_selectors:
-        try:
-            el = browser.find_element(By.CSS_SELECTOR, selector)
-            if el.is_displayed():
-                u_field = el
-                break
-        except:
-            continue
-
-    for selector in p_selectors:
-        try:
-            el = browser.find_element(By.CSS_SELECTOR, selector)
-            if el.is_displayed():
-                p_field = el
-                break
-        except:
-            continue
-
-    if not u_field or not p_field:
-        login_telemetry["lastAction"] = "Login fields not found"
-        raise RuntimeError("LinkedIn login fields (username/password) were not found on the page.")
-
-    # Fill email and password
-    login_telemetry["lastAction"] = "Typing credentials"
-    _set_text_field(browser, u_field, email, "email")
-    _set_text_field(browser, p_field, password, "password")
-
-    # Validate that they are filled
-    val_u = u_field.get_attribute("value")
-    val_p = p_field.get_attribute("value")
-    
-    if not val_u or val_u != email:
-        raise RuntimeError(f"Email field validation failed: expected values to match. Field has length {len(val_u or '')}")
-    if not val_p or val_p != password:
-        raise RuntimeError(f"Password field validation failed: expected values to match. Field has length {len(val_p or '')}")
-
-    login_telemetry["typedEmail"] = True
-    login_telemetry["typedPassword"] = True
-
-    # Submit login
-    login_telemetry["lastAction"] = "Submitting login form"
-    _click_login_submit(browser, p_field)
-    
-    # We only set submitClicked to True if submission succeeded without throwing
-    login_telemetry["submitClicked"] = True
-    log_event("Sign-in button clicked successfully. Waiting for redirect...")
-
-    # Wait 7 seconds for redirect / reaction
-    time.sleep(7)
-    
-    status = _detect_status(browser)
-    login_telemetry["finalStatus"] = status
-    login_telemetry["lastAction"] = "Login submitted"
-    return status
-
 def _ensure_linkedin_navigation(browser, force: bool = False):
     """Navigate to LinkedIn login only when the browser is blank or explicitly reset."""
     try:
@@ -292,10 +200,8 @@ def ensure_driver():
         print(f"[DEBUG] Browser launched. Initial URL: {driver.current_url}", flush=True)
         log_event(f"Browser launched. Initial URL: {driver.current_url}")
         
-        print(f"[DEBUG] Navigating to LinkedIn login page on startup...", flush=True)
-        driver.get("https://www.linkedin.com/login/")
-        time.sleep(2)
-        _ensure_linkedin_navigation(driver, force=True)
+        print(f"[DEBUG] Navigating to LinkedIn...", flush=True)
+        _ensure_linkedin_navigation(driver)
         print(f"[DEBUG] Navigation done.", flush=True)
         login_telemetry["finalUrlAfterLaunch"] = driver.current_url
         login_telemetry["driverAlive"] = True
@@ -755,10 +661,6 @@ def health():
 
 @app.route("/start", methods=["POST"])
 def start_login():
-    data = request.get_json(silent=True) or {}
-    ok, email, password = validate_credentials_payload(data)
-    if not ok:
-        return jsonify({"ok": False, "status": "MISSING_CREDENTIALS", "error": "Missing credentials in request payload"}), 400
     with driver_lock:
         browser = ensure_driver()
         _ensure_linkedin_navigation(browser)
@@ -783,9 +685,6 @@ def get_screenshot():
 @app.route("/control", methods=["POST"])
 def control_browser():
     data = request.get_json(silent=True) or {}
-    ok, email, password = validate_credentials_payload(data)
-    if not ok:
-        return jsonify({"ok": False, "status": "MISSING_CREDENTIALS", "error": "Missing credentials in request payload"}), 400
     action = str(data.get("action") or "").strip().lower()
 
     try:
@@ -837,45 +736,130 @@ def control_browser():
 @app.route("/credentials", methods=["POST"])
 def submit_credentials():
     global login_telemetry
+    
+    # 1. Log incoming request details for Render debugging
+    content_type = request.headers.get("Content-Type", "N/A")
+    data_raw = request.get_data(as_text=True)
+    
+    # 2. Accept JSON and force parse
     data = request.get_json(silent=True) or {}
-    ok, email, password = validate_credentials_payload(data)
+    email = data.get("email") or data.get("linkedinEmail")
+    password = data.get("password") or data.get("linkedinPassword")
 
-    if not ok:
+    print(f"FLASK_CREDENTIALS_CONTENT_TYPE={content_type}", flush=True)
+    print(f"FLASK_CREDENTIALS_KEYS={list(data.keys())}", flush=True)
+    print(f"FLASK_CREDENTIALS_EMAIL_PRESENT={bool(email)}", flush=True)
+    print(f"FLASK_CREDENTIALS_PASSWORD_PRESENT={bool(password)}", flush=True)
+
+    if not email or not password:
         return jsonify({
             "ok": False,
             "status": "MISSING_CREDENTIALS_IN_FLASK",
-            "error": "Missing email or password in payload"
+            "receivedKeys": list(data.keys()),
+            "contentType": content_type,
+            "rawPreview": data_raw[:500]
         }), 400
 
     with driver_lock:
         browser = ensure_driver()
         _bind_run_ai_bot()
+        
+        # Ensure correct page
+        _ensure_linkedin_navigation(browser)
+        time.sleep(2)
+        
+        # Reset telemetry for new click attempt
+        login_telemetry["typedEmail"] = False
+        login_telemetry["typedPassword"] = False
+        login_telemetry["submitButtonFound"] = False
+        login_telemetry["submitClicked"] = False
+        login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
+        login_telemetry["lastError"] = "None"
+        login_telemetry["lastAction"] = "Discovering login fields"
+
         try:
-            status = perform_robust_login(browser, email, password)
+            # 1. Discovery phase (JS)
+            discovery_js = """
+                const getField = (selectors) => {
+                    for (const s of selectors) {
+                        const els = document.querySelectorAll(s);
+                        for(const el of els) {
+                             if(el.offsetParent !== null) return s; 
+                        }
+                    }
+                    return null;
+                };
+                return {
+                    uSel: getField(["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"]),
+                    pSel: getField(["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"])
+                };
+            """
+            sels = browser.execute_script(discovery_js) or {}
+            u_sel = sels.get("uSel")
+            p_sel = sels.get("pSel")
+
+            if not u_sel or not p_sel:
+                 login_telemetry["lastAction"] = "Login fields not found"
+                 return jsonify({
+                     "ok": False, 
+                     "status": "LOGIN_FIELDS_NOT_FOUND", 
+                     "details": sels,
+                     "currentUrl": browser.current_url
+                 }), 400
+
+            # 2. Typing Phase. Native typing is preferred, JS fallback keeps Render headless reliable.
+            try:
+                u_field = browser.find_element(By.CSS_SELECTOR, u_sel)
+                p_field = browser.find_element(By.CSS_SELECTOR, p_sel)
+                login_telemetry["lastAction"] = "Typing credentials"
+                _set_text_field(browser, u_field, email, "email")
+                _set_text_field(browser, p_field, password, "password")
+                login_telemetry["typedEmail"] = True
+                login_telemetry["typedPassword"] = True
+            except Exception as e:
+                login_telemetry["lastAction"] = "Typing failed"
+                login_telemetry["lastError"] = traceback.format_exc()
+                return jsonify({"ok": False, "status": "TYPING_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
+
+            # 3. Submission Phase
+            try:
+                login_telemetry["lastAction"] = "Submitting login form"
+                _click_login_submit(browser, p_field)
+                login_telemetry["submitClicked"] = True
+                log_event("Sign-in button clicked successfully.")
+            except Exception as e:
+                login_telemetry["lastAction"] = "Submit failed"
+                login_telemetry["lastError"] = traceback.format_exc()
+                log_event(f"Submit attempt failed: {e}")
+                return jsonify({"ok": False, "status": "SUBMIT_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
+            
+            # Wait for reaction
+            time.sleep(3)
+            status = _detect_status(browser)
+            login_telemetry["finalStatus"] = status
+            login_telemetry["lastAction"] = "Login submitted"
+            
             return jsonify({
                 "ok": True,
-                "status": status,
-                "typedEmail": login_telemetry["typedEmail"],
-                "typedPassword": login_telemetry["typedPassword"],
-                "submitClicked": login_telemetry["submitClicked"],
+                "status": "LOGIN_SUBMITTED",
+                "typedEmail": True,
+                "typedPassword": True,
+                "submitClicked": True,
                 "challengeDetected": status == "LOGIN_CHALLENGE_REQUIRED",
                 "authCookiesDetected": has_li_at_cookie(browser),
                 "lastLoginAction": login_telemetry["lastAction"],
                 "currentUrl": browser.current_url
             })
+
         except Exception as e:
             tb = traceback.format_exc()
-            login_telemetry["lastError"] = f"{str(e)}\n{tb}"
+            login_telemetry["lastError"] = f"{str(e)}\\n{tb}"
             return jsonify({"ok": False, "error": f"Automation Error: {str(e)}", "details": tb}), 500
 
 
 @app.route("/fill-field", methods=["POST"])
 def fill_field():
     data = request.get_json(silent=True) or {}
-    ok, email, password = validate_credentials_payload(data)
-    if not ok:
-        return jsonify({"ok": False, "status": "MISSING_CREDENTIALS", "error": "Missing credentials in request payload"}), 400
-        
     field_type = str(data.get("type") or "").lower()
     value = str(data.get("value") or "")
     
@@ -918,14 +902,13 @@ def fill_field():
 
 @app.route("/click-login", methods=["POST"])
 def click_login():
-    data = request.get_json(silent=True) or {}
-    ok, email, password = validate_credentials_payload(data)
-    if not ok:
-        return jsonify({"ok": False, "status": "MISSING_CREDENTIALS", "error": "Missing credentials in request payload"}), 400
     try:
         with driver_lock:
             browser = ensure_driver()
-            status = perform_robust_login(browser, email, password)
+            login_telemetry["lastAction"] = "Clicking Login/Submit"
+            _click_login_submit(browser)
+            login_telemetry["submitClicked"] = True
+            time.sleep(2)
             return jsonify(current_state())
     except Exception as e:
         return jsonify({"ok": False, "status": "CLICK_FAILED", "error": str(e)}), 500

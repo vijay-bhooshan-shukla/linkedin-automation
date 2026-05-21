@@ -80,14 +80,19 @@ class LinkedInLoginFlowTests(unittest.TestCase):
         self.bot.driver.get = mock.Mock()
 
         with mock.patch.object(self.bot, "buffer"), \
-             mock.patch.object(self.bot, "is_logged_in_LN", side_effect=[False, False, False, True]), \
+             mock.patch.object(self.bot, "is_logged_in_LN", side_effect=[False, False, False]), \
              mock.patch.object(self.bot, "find_first_visible_login_element", side_effect=RuntimeError("missing form")), \
              mock.patch.object(self.bot, "find_by_class", side_effect=RuntimeError("no profile button")), \
-             mock.patch.object(self.bot, "WebDriverWait") as wait_class:
+             mock.patch.object(self.bot, "WebDriverWait") as wait_class, \
+             mock.patch.object(self.bot, "show_alert", return_value="OK") as show_alert, \
+             mock.patch.object(self.bot, "manual_login_retry", return_value=True) as manual_login_retry:
             wait_class.return_value.until.side_effect = TimeoutError("login timeout")
             result = self.bot.login_LN()
 
         self.assertTrue(result)
+        show_alert.assert_called_once()
+        manual_login_retry.assert_called_once()
+        self.assertEqual(manual_login_retry.call_args.args[1], 2)
 
     def test_pipeline_mode_auto_login_failure_waits_for_dashboard_manual_login(self) -> None:
         self.bot.linkedin_auto_login = True

@@ -43,18 +43,6 @@ if ! pgrep Xvfb >/dev/null 2>&1; then
   Xvfb "$DISPLAY" -screen 0 "${XVFB_RESOLUTION:-1920x1080x24}" >/tmp/xvfb.log 2>&1 &
 fi
 
-# Wait for Xvfb display to become available
-echo "Waiting for Xvfb display to become available..."
-DISPLAY_NUM=$(echo "$DISPLAY" | sed 's/://g' | cut -d. -f1)
-for i in 1 2 3 4 5; do
-  if [ -S "/tmp/.X11-unix/X$DISPLAY_NUM" ]; then
-    echo "Xvfb is ready (socket found)."
-    break
-  fi
-  sleep 1
-done
-sleep 1
-
 # Print startup verification logs
 echo "=== Start Verification Logs ==="
 echo "NODE_VERSION: $(node --version 2>/dev/null || echo 'Unknown')"
