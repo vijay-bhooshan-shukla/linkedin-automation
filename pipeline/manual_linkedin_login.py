@@ -991,12 +991,15 @@ if __name__ == "__main__":
         print(f"FLASK_ROUTE: {rule}", flush=True)
     print("--------------------------------", flush=True)
     
-    # Pre-warm Chrome once on server startup
-    try:
-        print("[Flask Helper] Pre-warming Chrome browser session...", flush=True)
-        ensure_driver()
-    except Exception as e:
-        print(f"[Flask Helper] Error pre-warming Chrome session: {e}", flush=True)
+    # Pre-warm Chrome once on server startup in a background thread
+    def pre_warm():
+        try:
+            print("[Flask Helper] Pre-warming Chrome browser session...", flush=True)
+            ensure_driver()
+        except Exception as e:
+            print(f"[Flask Helper] Error pre-warming Chrome session: {e}", flush=True)
+
+    threading.Thread(target=pre_warm, daemon=True).start()
 
     port = int(os.environ.get("MANUAL_LOGIN_HELPER_PORT", 8765))
     app.run(host="0.0.0.0", port=port, threaded=True)
