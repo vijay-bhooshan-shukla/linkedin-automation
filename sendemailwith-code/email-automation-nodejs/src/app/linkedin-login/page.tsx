@@ -5,14 +5,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowDown,
+  ArrowUp,
   Ban,
   Bell,
+  CornerDownLeft,
   KeyRound,
+  Keyboard,
   LoaderCircle,
   Menu,
+  MousePointerClick,
   RefreshCcw,
   Rocket,
   Search,
+  Send,
   Settings,
 } from 'lucide-react';
 import { readApiJson } from '@/lib/api-client';
@@ -45,6 +51,16 @@ type ResumeStatusResponse = {
   error?: string;
 };
 
+type BrowserControlPayload = {
+  action: 'click' | 'type' | 'key' | 'scroll' | 'navigate' | 'back' | 'refresh';
+  x?: number;
+  y?: number;
+  deltaY?: number;
+  text?: string;
+  key?: string;
+  url?: string;
+};
+
 export default function LinkedInLoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -63,6 +79,9 @@ export default function LinkedInLoginPage() {
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState('');
   const [isSubmittingCode, setIsSubmittingCode] = useState(false);
+  const [manualText, setManualText] = useState('');
+  const [manualUrl, setManualUrl] = useState('');
+  const [isControlling, setIsControlling] = useState(false);
 
   // Telemetry state
   const [typedEmail, setTypedEmail] = useState(false);
@@ -220,6 +239,65 @@ export default function LinkedInLoginPage() {
     }
   };
 
+  const sendBrowserControl = async (payload: BrowserControlPayload) => {
+    setIsControlling(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/linkedin-login/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to control server browser.');
+      if (data.ok !== false) {
+        applyLoginState(data);
+        setInfoMessage(null);
+      } else {
+        setError(data.error || 'Server browser control failed.');
+      }
+    } catch (controlErr: unknown) {
+      setError(controlErr instanceof Error ? controlErr.message : 'Failed to control server browser.');
+    } finally {
+      setIsControlling(false);
+      setScreenshotTick(Date.now());
+    }
+  };
+
+  const handleScreenshotClick = async (event: React.MouseEvent<HTMLImageElement>) => {
+    const img = event.currentTarget;
+    if (isLoading || isControlling || !img.naturalWidth || !img.naturalHeight) {
+      return;
+    }
+
+    const rect = img.getBoundingClientRect();
+    const naturalRatio = img.naturalWidth / img.naturalHeight;
+    const rectRatio = rect.width / rect.height;
+    let renderedWidth = rect.width;
+    let renderedHeight = rect.height;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (rectRatio > naturalRatio) {
+      renderedWidth = rect.height * naturalRatio;
+      offsetX = (rect.width - renderedWidth) / 2;
+    } else {
+      renderedHeight = rect.width / naturalRatio;
+      offsetY = (rect.height - renderedHeight) / 2;
+    }
+
+    const clickX = event.clientX - rect.left - offsetX;
+    const clickY = event.clientY - rect.top - offsetY;
+    if (clickX < 0 || clickY < 0 || clickX > renderedWidth || clickY > renderedHeight) {
+      return;
+    }
+
+    await sendBrowserControl({
+      action: 'click',
+      x: Math.round((clickX / renderedWidth) * img.naturalWidth),
+      y: Math.round((clickY / renderedHeight) * img.naturalHeight),
+    });
+  };
+
   // 4. Submit login credentials
   const handleSubmitLogin = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -333,6 +411,7 @@ export default function LinkedInLoginPage() {
       case 'LOGIN_SUCCESS':
         return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
       case 'LOGIN_IN_PROGRESS':
+      case 'SOCIAL_LOGIN_IN_PROGRESS':
         return 'bg-sky-100 text-sky-700 border border-sky-200';
       case 'LOGIN_CHALLENGE_REQUIRED':
         return 'bg-amber-100 text-amber-700 border border-amber-200';
@@ -351,6 +430,7 @@ export default function LinkedInLoginPage() {
   };
 
   const screenshotUrl = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${screenshotTick}`;
+  const lastErrorPreview = lastError.length > 900 ? `${lastError.slice(0, 900)}...` : lastError;
 
   return (
     <div className="workflow-app-shell">
@@ -454,7 +534,7 @@ export default function LinkedInLoginPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 xl:grid-cols-[minmax(380px,0.9fr)_minmax(560px,1.1fr)] gap-8">
             <div className="space-y-8">
               {/* Control Panel Card */}
               <article className="workflow-card p-6 flex flex-col justify-between">
@@ -465,7 +545,7 @@ export default function LinkedInLoginPage() {
                       Session Control
                     </h3>
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full uppercase tracking-wider ${statusBadgeClass(status)}`}>
-                      {status.replace('_', ' ')}
+                      {status.replaceAll('_', ' ')}
                     </span>
                   </div>
 
@@ -629,6 +709,12 @@ export default function LinkedInLoginPage() {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
+                    <span className="text-slate-600">Login Form:</span>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded ${loginFormDetected ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
+                      {loginFormDetected ? 'YES' : 'NO'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-1.5 border-b border-slate-200/60">
                     <span className="text-slate-600">Password Filled:</span>
                     <span className={`px-2 py-0.5 text-xs font-semibold rounded ${typedPassword ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
                       {typedPassword ? 'YES' : 'NO'}
@@ -659,8 +745,8 @@ export default function LinkedInLoginPage() {
                     </span>
                   </div>
                   {lastError && (
-                    <div className="mt-2 p-3 bg-rose-50 border border-rose-100 rounded-lg text-xs text-rose-800 font-mono break-words">
-                      <strong>Error:</strong> {lastError}
+                    <div className="mt-2 max-h-44 overflow-auto rounded-lg border border-rose-100 bg-rose-50 p-3 text-xs text-rose-800 font-mono break-words">
+                      <strong>Error:</strong> {lastErrorPreview}
                     </div>
                   )}
                 </div>
@@ -680,20 +766,92 @@ export default function LinkedInLoginPage() {
                 </span>
               </div>
 
-              <div className="relative flex-1 min-h-[300px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
+              <div className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
                 {isLoading ? (
                   <LoaderCircle className="h-8 w-8 animate-spin text-slate-400" />
                 ) : (
                   <img
                     src={screenshotUrl}
                     alt="LinkedIn browser live view"
-                    className="absolute inset-0 w-full h-full object-contain"
+                    className={`absolute inset-0 h-full w-full object-contain ${isControlling ? 'cursor-wait' : 'cursor-crosshair'}`}
+                    onClick={handleScreenshotClick}
                     onError={(e) => {
                       // Fallback visual when no helper is running/screenshot is failed
                       e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
                     }}
                   />
                 )}
+              </div>
+              <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto]">
+                  <div className="relative">
+                    <Keyboard className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={manualText}
+                      onChange={(e) => setManualText(e.target.value)}
+                      placeholder="Type into active server browser field"
+                      className="form-input w-full pl-9"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isControlling || !manualText}
+                    onClick={() => {
+                      void sendBrowserControl({ action: 'type', text: manualText });
+                      setManualText('');
+                    }}
+                    className="px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Send className="h-4 w-4" />
+                    Send
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'ENTER' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
+                    <CornerDownLeft className="h-4 w-4" />
+                    Enter
+                  </button>
+                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'TAB' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
+                    <Keyboard className="h-4 w-4" />
+                    Tab
+                  </button>
+                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: -520 })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
+                    <ArrowUp className="h-4 w-4" />
+                    Up
+                  </button>
+                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: 520 })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
+                    <ArrowDown className="h-4 w-4" />
+                    Down
+                  </button>
+                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'refresh' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
+                    <RefreshCcw className="h-4 w-4" />
+                    Reload
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto]">
+                  <div className="relative">
+                    <MousePointerClick className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="url"
+                      value={manualUrl}
+                      onChange={(e) => setManualUrl(e.target.value)}
+                      placeholder="https://www.linkedin.com/login/"
+                      className="form-input w-full pl-9"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isControlling || !manualUrl}
+                    onClick={() => void sendBrowserControl({ action: 'navigate', url: manualUrl })}
+                    className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <MousePointerClick className="h-4 w-4" />
+                    Open
+                  </button>
+                </div>
               </div>
             </article>
           </div>

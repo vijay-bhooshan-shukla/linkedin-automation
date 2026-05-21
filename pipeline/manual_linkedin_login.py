@@ -75,6 +75,19 @@ login_telemetry = {
 
 app = Flask(__name__)
 
+SOCIAL_LOGIN_HOST_MARKERS = [
+    "accounts.google.com",
+    "login.live.com",
+    "microsoftonline.com",
+    "appleid.apple.com",
+]
+
+CHROME_BLANK_MARKERS = [
+    "about:blank",
+    "chrome://",
+    "new-tab-page",
+]
+
 # --- JSON ONLY ERROR HANDLERS ---
 @app.errorhandler(NotFound)
 def handle_404(e):
@@ -122,11 +135,20 @@ def _driver_is_alive() -> bool:
     except:
         return False
 
-def _ensure_linkedin_navigation(browser):
-    """Force navigation to LinkedIn login if on blank/wrong page."""
+def _is_social_login_url(url: str) -> bool:
+    lowered = (url or "").lower()
+    return any(marker in lowered for marker in SOCIAL_LOGIN_HOST_MARKERS)
+
+def _is_blank_or_browser_url(url: str) -> bool:
+    lowered = (url or "").lower()
+    return (not lowered) or any(marker in lowered for marker in CHROME_BLANK_MARKERS)
+
+def _ensure_linkedin_navigation(browser, force: bool = False):
+    """Navigate to LinkedIn login only when the browser is blank or explicitly reset."""
     try:
         url = (browser.current_url or "").lower()
-        if any(s in url for s in ["login.live.com", "microsoftonline.com", "accounts.google.com", "appleid.apple.com", "chrome://", "new-tab-page", "google.com"]) or "linkedin.com" not in url:
+        should_recover = _is_blank_or_browser_url(url) or (force and "linkedin.com" not in url)
+        if should_recover:
             print(f"[Flask Helper] Recovering from {url} to LinkedIn login...", flush=True)
             browser.get("https://www.linkedin.com/login/")
             time.sleep(2)
@@ -283,7 +305,129 @@ def _click_login_submit(browser, password_field=None) -> None:
         except Exception as e:
             last_error = e
 
+    try:
+        browser.execute_cdp_cmd("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+        browser.execute_cdp_cmd("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+        return
+    except Exception as e:
+        last_error = e
+
     raise RuntimeError("Unable to click LinkedIn sign-in button") from last_error
+
+def _coordinate(value, default=0) -> int:
+    try:
+        return max(0, int(round(float(value))))
+    except Exception:
+        return default
+
+def _integer(value, default=0) -> int:
+    try:
+        return int(round(float(value)))
+    except Exception:
+        return default
+
+def _dispatch_mouse_click(browser, x: int, y: int) -> None:
+    try:
+        browser.execute_cdp_cmd("Input.dispatchMouseEvent", {
+            "type": "mousePressed",
+            "x": x,
+            "y": y,
+            "button": "left",
+            "clickCount": 1,
+        })
+        browser.execute_cdp_cmd("Input.dispatchMouseEvent", {
+            "type": "mouseReleased",
+            "x": x,
+            "y": y,
+            "button": "left",
+            "clickCount": 1,
+        })
+        return
+    except Exception:
+        pass
+
+    clicked = browser.execute_script(
+        """
+        const x = arguments[0];
+        const y = arguments[1];
+        const el = document.elementFromPoint(x, y);
+        if (!el) return false;
+        el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: x, clientY: y }));
+        el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: x, clientY: y }));
+        el.click();
+        return true;
+        """,
+        x,
+        y,
+    )
+    if not clicked:
+        raise RuntimeError(f"No clickable element at {x},{y}")
+
+def _dispatch_text(browser, text: str) -> None:
+    if not text:
+        return
+    try:
+        browser.execute_cdp_cmd("Input.insertText", {"text": text})
+        return
+    except Exception:
+        pass
+    ActionChains(browser).send_keys(text).perform()
+
+def _dispatch_key(browser, key: str) -> None:
+    normalized = (key or "").strip().upper()
+    selenium_key = {
+        "ENTER": Keys.ENTER,
+        "TAB": Keys.TAB,
+        "ESCAPE": Keys.ESCAPE,
+        "BACKSPACE": Keys.BACKSPACE,
+        "ARROWDOWN": Keys.ARROW_DOWN,
+        "ARROWUP": Keys.ARROW_UP,
+    }.get(normalized)
+    cdp_key = {
+        "ENTER": ("Enter", "Enter", 13),
+        "TAB": ("Tab", "Tab", 9),
+        "ESCAPE": ("Escape", "Escape", 27),
+        "BACKSPACE": ("Backspace", "Backspace", 8),
+        "ARROWDOWN": ("ArrowDown", "ArrowDown", 40),
+        "ARROWUP": ("ArrowUp", "ArrowUp", 38),
+    }.get(normalized)
+
+    if cdp_key:
+        key_name, code, virtual_code = cdp_key
+        try:
+            browser.execute_cdp_cmd("Input.dispatchKeyEvent", {
+                "type": "keyDown",
+                "key": key_name,
+                "code": code,
+                "windowsVirtualKeyCode": virtual_code,
+            })
+            browser.execute_cdp_cmd("Input.dispatchKeyEvent", {
+                "type": "keyUp",
+                "key": key_name,
+                "code": code,
+                "windowsVirtualKeyCode": virtual_code,
+            })
+            return
+        except Exception:
+            pass
+
+    if not selenium_key:
+        raise ValueError(f"Unsupported key: {key}")
+    ActionChains(browser).send_keys(selenium_key).perform()
+
+def _dispatch_scroll(browser, x: int, y: int, delta_y: int) -> None:
+    try:
+        browser.execute_cdp_cmd("Input.dispatchMouseEvent", {
+            "type": "mouseWheel",
+            "x": x,
+            "y": y,
+            "deltaX": 0,
+            "deltaY": delta_y,
+        })
+        return
+    except Exception:
+        pass
+    browser.execute_script("window.scrollBy(0, arguments[0]);", delta_y)
 
 def _detect_status(browser):
     url = (browser.current_url or "").lower()
@@ -291,9 +435,9 @@ def _detect_status(browser):
     title = (browser.title or "").lower()
     
     # 1. Social Login Blocked (Microsoft OAuth, etc.)
-    if any(s in url for s in ["login.live.com", "microsoftonline.com", "accounts.google.com", "appleid.apple.com"]):
+    if _is_social_login_url(url):
         login_telemetry["socialRedirectBlocked"] = True
-        return "SOCIAL_LOGIN_REDIRECT_BLOCKED"
+        return "SOCIAL_LOGIN_IN_PROGRESS"
     
     # 2. Success
     if has_li_at_cookie(browser) or any(m in url for m in ["/feed", "/jobs", "/mynetwork", "/in/"]):
@@ -344,7 +488,7 @@ def current_state():
         
         # Immediate recovery check
         url_lower = login_telemetry["seleniumUrl"].lower()
-        if not any(m in url_lower for m in ["linkedin.com", "about:blank"]):
+        if _is_blank_or_browser_url(url_lower):
              _ensure_linkedin_navigation(browser)
              login_telemetry["seleniumUrl"] = browser.current_url
              login_telemetry["pageTitle"] = browser.title
@@ -419,9 +563,61 @@ def get_screenshot():
     path = debug_dir / "login_live.png"
     with driver_lock:
         browser = ensure_driver()
-        _ensure_linkedin_navigation(browser)
+        if _is_blank_or_browser_url(browser.current_url or ""):
+            _ensure_linkedin_navigation(browser)
         browser.save_screenshot(str(path))
     return send_file(str(path), mimetype='image/png')
+
+@app.route("/control", methods=["POST"])
+def control_browser():
+    data = request.get_json(silent=True) or {}
+    action = str(data.get("action") or "").strip().lower()
+
+    try:
+        with driver_lock:
+            browser = ensure_driver()
+            if action == "click":
+                x = _coordinate(data.get("x"))
+                y = _coordinate(data.get("y"))
+                _dispatch_mouse_click(browser, x, y)
+                login_telemetry["lastAction"] = f"Manual click at {x},{y}"
+            elif action == "type":
+                text = str(data.get("text") or "")[:2000]
+                _dispatch_text(browser, text)
+                login_telemetry["lastAction"] = "Manual text input"
+            elif action == "key":
+                key = str(data.get("key") or "")
+                _dispatch_key(browser, key)
+                login_telemetry["lastAction"] = f"Manual key {key.upper()}"
+            elif action == "scroll":
+                x = _coordinate(data.get("x"), 600)
+                y = _coordinate(data.get("y"), 400)
+                delta_y = _integer(data.get("deltaY"), 500)
+                _dispatch_scroll(browser, x, y, delta_y)
+                login_telemetry["lastAction"] = "Manual scroll"
+            elif action == "navigate":
+                url = str(data.get("url") or "").strip()
+                if not (url.startswith("https://") or url.startswith("http://")):
+                    return jsonify({"ok": False, "status": "INVALID_CONTROL_URL", "error": "URL must start with http:// or https://"}), 400
+                browser.get(url)
+                login_telemetry["lastAction"] = "Manual navigation"
+            elif action == "back":
+                browser.back()
+                login_telemetry["lastAction"] = "Manual back"
+            elif action == "refresh":
+                browser.refresh()
+                login_telemetry["lastAction"] = "Manual refresh"
+            else:
+                return jsonify({"ok": False, "status": "INVALID_CONTROL_ACTION", "error": f"Unsupported control action: {action}"}), 400
+
+            time.sleep(0.4)
+            state = current_state()
+            state["controlStatus"] = "CONTROL_OK"
+            return jsonify(state)
+    except Exception as e:
+        login_telemetry["lastAction"] = "Manual control failed"
+        login_telemetry["lastError"] = traceback.format_exc()
+        return jsonify({"ok": False, "status": "CONTROL_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
 
 @app.route("/credentials", methods=["POST"])
 def submit_credentials():

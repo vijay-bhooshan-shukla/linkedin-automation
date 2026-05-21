@@ -48,6 +48,7 @@ class FakeBrowser:
         self.password = FakeElement("#password")
         self.submit = FakeElement("button[type='submit']")
         self.submitted = False
+        self.cdp_events = []
 
     def get(self, url):
         self.current_url = url
@@ -57,6 +58,10 @@ class FakeBrowser:
 
     def get_cookie(self, name):
         return None
+
+    def execute_cdp_cmd(self, method, params):
+        self.cdp_events.append((method, params))
+        return {}
 
     def find_elements(self, by, selector):
         element = self._element_for_selector(selector)
@@ -140,7 +145,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
     def test_flask_routes_registration(self):
         """Verify that all required standardized routes are registered."""
         routes = [str(rule) for rule in self.helper.app.url_map.iter_rules()]
-        expected = ["/health", "/start", "/status", "/screenshot", "/credentials", "/submit-code", "/validate-session"]
+        expected = ["/health", "/start", "/status", "/screenshot", "/credentials", "/control", "/submit-code", "/validate-session"]
         for route in expected:
             self.assertTrue(any(route in r for r in routes), f"Route {route} not found")
 
@@ -158,6 +163,44 @@ class ManualLinkedInLoginTests(unittest.TestCase):
             response = self.client.post("/start", json={})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(browser.current_url, "https://www.linkedin.com/login/")
+
+    def test_status_keeps_social_login_page_for_manual_control(self):
+        browser = FakeBrowser()
+        browser.current_url = "https://accounts.google.com/signin/v2/identifier"
+        browser.title = "Sign in - Google Accounts"
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
+            response = self.client.get("/status")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertEqual(data["status"], "SOCIAL_LOGIN_IN_PROGRESS")
+        self.assertEqual(browser.current_url, "https://accounts.google.com/signin/v2/identifier")
+
+    def test_control_click_dispatches_cdp_mouse_events(self):
+        browser = FakeBrowser()
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
+            response = self.client.post("/control", json={"action": "click", "x": 101, "y": 202})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["controlStatus"], "CONTROL_OK")
+        self.assertEqual(browser.cdp_events[0], ("Input.dispatchMouseEvent", {
+            "type": "mousePressed",
+            "x": 101,
+            "y": 202,
+            "button": "left",
+            "clickCount": 1,
+        }))
+        self.assertEqual(browser.cdp_events[1], ("Input.dispatchMouseEvent", {
+            "type": "mouseReleased",
+            "x": 101,
+            "y": 202,
+            "button": "left",
+            "clickCount": 1,
+        }))
 
     def test_credentials_submission(self):
         browser = FakeBrowser()
