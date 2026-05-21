@@ -29,6 +29,13 @@ export async function POST(req: Request) {
     );
   }
 
+  if (action !== 'reset_login_page' && (!email || !password)) {
+    return NextResponse.json(
+      { ok: false, status: 'MISSING_CREDENTIALS', error: 'Missing credentials.' },
+      { status: 400 },
+    );
+  }
+
   const result = await safeProxyRequest('/control', 'POST', {
     action,
     x: body.x,

@@ -114,24 +114,13 @@ CHROME_BLANK_MARKERS = [
 ]
 
 EMAIL_SELECTORS = [
-    (By.CSS_SELECTOR, "#username"),
-    (By.CSS_SELECTOR, 'input[name="session_key"]'),
-    (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
-    (By.CSS_SELECTOR, 'input[type="email"]'),
-    (By.CSS_SELECTOR, 'input[type="text"]'),
+    (By.ID, "username"),
+    (By.NAME, "session_key"),
 ]
 
 PASSWORD_SELECTORS = [
-    (By.CSS_SELECTOR, "#password"),
-    (By.CSS_SELECTOR, 'input[name="session_password"]'),
-    (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
-    (By.CSS_SELECTOR, 'input[type="password"]'),
-]
-
-SUBMIT_SELECTORS = [
-    (By.CSS_SELECTOR, 'button[type="submit"]'),
-    (By.CSS_SELECTOR, "button.sign-in-form__submit-btn"),
-    (By.XPATH, '//button[contains(., "Sign in")]'),
+    (By.ID, "password"),
+    (By.NAME, "session_password"),
 ]
 
 # --- LOGGING HELPER ---
@@ -190,6 +179,51 @@ def _is_social_login_url(url: str) -> bool:
     lowered = (url or "").lower()
     return any(marker in lowered for marker in SOCIAL_LOGIN_HOST_MARKERS)
 
+def force_reset_to_linkedin_login(browser):
+    log_event("Force resetting to LinkedIn login...")
+    try:
+        browser.get("https://www.linkedin.com/login")
+    except Exception as e:
+        log_event(f"Error navigating to login: {e}")
+    start_time = time.time()
+    while time.time() - start_time < 10:
+        try:
+            if "linkedin.com/login" in browser.current_url.lower():
+                break
+        except Exception:
+            pass
+        time.sleep(0.5)
+
+def check_and_block_social_login(browser) -> bool:
+    try:
+        url_lower = (browser.current_url or "").lower()
+    except Exception:
+        return False
+
+    # If Microsoft page appears
+    if "login.live.com" in url_lower or "microsoftonline.com" in url_lower:
+        login_telemetry["lastAction"] = "Blocked Microsoft redirect and returned to LinkedIn login"
+        log_event("Microsoft redirect detected. Blocking and returning to LinkedIn login.")
+        try:
+            browser.get("https://www.linkedin.com/login")
+        except Exception as e:
+            log_event(f"Failed to navigate back from Microsoft page: {e}")
+        login_telemetry["lastError"] = "Microsoft login blocked. Use LinkedIn direct login only."
+        return True
+
+    # If other social pages appear
+    if any(marker in url_lower for marker in ["accounts.google.com", "appleid.apple.com"]):
+        login_telemetry["lastAction"] = "Blocked social redirect and returned to LinkedIn login"
+        log_event("Social redirect detected. Blocking and returning to LinkedIn login.")
+        try:
+            browser.get("https://www.linkedin.com/login")
+        except Exception as e:
+            log_event(f"Failed to navigate back from social page: {e}")
+        login_telemetry["lastError"] = "Social login blocked. Use LinkedIn direct login only."
+        return True
+
+    return False
+
 def _is_blank_or_browser_url(url: str) -> bool:
     lowered = (url or "").lower()
     return (not lowered) or any(marker in lowered for marker in CHROME_BLANK_MARKERS)
@@ -212,6 +246,7 @@ def ensure_driver():
     with driver_lock:
         if _driver_is_alive():
             _bind_run_ai_bot()
+            check_and_block_social_login(driver)
             return driver
             
         _force_manual_login_visible_browser()
@@ -243,6 +278,7 @@ def ensure_driver():
             
         print(f"[Flask Helper] Browser ready. URL: {driver.current_url}", flush=True)
         print("Chrome is ready", flush=True)
+        check_and_block_social_login(driver)
         return driver
 
 def has_li_at_cookie(browser) -> bool:
@@ -288,8 +324,7 @@ def _set_text_field(browser, element, value: str, field_name: str) -> None:
     raise RuntimeError(f"Unable to fill {field_name} field") from last_error
 
 def _fill_credentials(browser, email: str, password: str, navigate: bool = False) -> None:
-    if navigate:
-        browser.get("https://www.linkedin.com/login/")
+    force_reset_to_linkedin_login(browser)
 
     email_element, email_selector = _find_visible_element(browser, EMAIL_SELECTORS)
     password_element, password_selector = _find_visible_element(browser, PASSWORD_SELECTORS)
@@ -305,6 +340,11 @@ def _fill_credentials(browser, email: str, password: str, navigate: bool = False
     log_event(f"Password filled using selector: {password_selector[1]}")
 
 def _click_login_submit(browser) -> None:
+    # Verify we are on linkedin.com/login page
+    curr_url = (browser.current_url or "").lower()
+    if "linkedin.com/login" not in curr_url:
+        raise RuntimeError(f"Cannot click submit, browser not on LinkedIn login page (URL: {curr_url})")
+
     # Verify email/password fields are not empty on the page before submit
     email_el, _ = _find_visible_element(browser, EMAIL_SELECTORS)
     pass_el, _ = _find_visible_element(browser, PASSWORD_SELECTORS)
@@ -317,11 +357,28 @@ def _click_login_submit(browser) -> None:
 
     login_telemetry["submitButtonFound"] = False
     login_telemetry["submitButtonText"] = "N/A"
-    button, selector_used = _find_visible_element(browser, SUBMIT_SELECTORS, require_enabled=True)
+
+    # Locate parent/ancestor <form> of the email field
+    if hasattr(email_el, "find_element"):
+        try:
+            form_el = email_el.find_element(By.XPATH, "./ancestor::form")
+            button = form_el.find_element(By.CSS_SELECTOR, "button[type='submit']")
+        except Exception as e:
+            raise RuntimeError(f"Could not find form-scoped submit button: {e}")
+    else:
+        # Fallback for FakeBrowser / test mock objects
+        try:
+            button = browser.find_element(By.CSS_SELECTOR, "button[type='submit']")
+        except Exception as e:
+            raise RuntimeError(f"Could not find submit button: {e}")
+
+    if not button.is_displayed() or not button.is_enabled():
+        raise RuntimeError("Login form submit button is not visible or enabled!")
+
     login_telemetry["submitButtonFound"] = True
-    login_telemetry["submitButtonText"] = (getattr(button, "text", "") or selector_used[1]).strip()
+    login_telemetry["submitButtonText"] = (getattr(button, "text", "") or "button[type='submit']").strip()
     button.click()
-    log_event(f"Sign-in button clicked using selector: {selector_used[1]}")
+    log_event("Sign-in button clicked using form-ancestor scoped selector")
     login_telemetry["submitClicked"] = "YES"
 
 def _coordinate(value, default=0) -> int:
@@ -560,6 +617,7 @@ def _detect_status(browser):
 def current_state():
     with driver_lock:
         browser = ensure_driver()
+        check_and_block_social_login(browser)
         login_telemetry["seleniumUrl"] = browser.current_url
         login_telemetry["pageTitle"] = browser.title
         login_telemetry["driverAlive"] = True
@@ -672,22 +730,22 @@ def get_screenshot():
 @app.route("/control", methods=["POST"])
 def control_browser():
     data = request.get_json(silent=True) or {}
-    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
-    password = str(data.get("password") or data.get("linkedinPassword") or "")
-
-    email_present = str(bool(email)).lower()
-    password_present = str(bool(password)).lower()
-    print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
-
-    if not email or not password:
-        return jsonify({
-            "ok": False,
-            "status": "MISSING_CREDENTIALS",
-            "error": "Missing email/password. Login not attempted.",
-            "receivedKeys": list(data.keys())
-        }), 400
-
     action = str(data.get("action") or "").strip().lower()
+
+    if action != "reset_login_page":
+        email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+        password = str(data.get("password") or data.get("linkedinPassword") or "")
+        email_present = str(bool(email)).lower()
+        password_present = str(bool(password)).lower()
+        print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
+
+        if not email or not password:
+            return jsonify({
+                "ok": False,
+                "status": "MISSING_CREDENTIALS",
+                "error": "Missing email/password. Login not attempted.",
+                "receivedKeys": list(data.keys())
+            }), 400
 
     try:
         with driver_lock:
@@ -723,10 +781,35 @@ def control_browser():
             elif action == "refresh":
                 browser.refresh()
                 login_telemetry["lastAction"] = "Manual refresh"
+            elif action == "reset_login_page":
+                log_event("Performing Reset LinkedIn Login Page action...")
+                try:
+                    browser.get("https://www.linkedin.com/logout")
+                    time.sleep(1)
+                except Exception as e:
+                    log_event(f"Error navigating to logout: {e}")
+                
+                try:
+                    browser.delete_all_cookies()
+                except Exception as e:
+                    log_event(f"Error deleting cookies: {e}")
+                
+                try:
+                    browser.execute_script("window.localStorage.clear(); window.sessionStorage.clear();")
+                except Exception as e:
+                    log_event(f"Error clearing storage: {e}")
+                
+                try:
+                    browser.get("https://www.linkedin.com/login")
+                except Exception as e:
+                    log_event(f"Error navigating to login: {e}")
+                
+                login_telemetry["lastAction"] = "Reset LinkedIn Login Page"
             else:
                 return jsonify({"ok": False, "status": "INVALID_CONTROL_ACTION", "error": f"Unsupported control action: {action}"}), 400
 
             time.sleep(0.4)
+            check_and_block_social_login(browser)
             state = current_state()
             state["controlStatus"] = "CONTROL_OK"
             return jsonify(state)
@@ -784,8 +867,42 @@ def submit_credentials():
             _click_login_submit(browser)
             login_telemetry["submitClicked"] = True
 
-            # Wait for reaction
-            time.sleep(3)
+            # Wait for reaction and poll for Microsoft/social redirect
+            start_wait = time.time()
+            redirect_detected = False
+            microsoft_detected = False
+            while time.time() - start_wait < 3.0:
+                if check_and_block_social_login(browser):
+                    redirect_detected = True
+                    curr_url_lower = (browser.current_url or "").lower()
+                    if "login.live.com" in curr_url_lower or "microsoftonline.com" in curr_url_lower:
+                        microsoft_detected = True
+                    break
+                curr_url_lower = (browser.current_url or "").lower()
+                if "login.live.com" in curr_url_lower or "microsoftonline.com" in curr_url_lower:
+                    microsoft_detected = True
+                    check_and_block_social_login(browser)
+                    redirect_detected = True
+                    break
+                elif any(marker in curr_url_lower for marker in ["accounts.google.com", "appleid.apple.com"]):
+                    check_and_block_social_login(browser)
+                    redirect_detected = True
+                    break
+                time.sleep(0.2)
+
+            if microsoft_detected:
+                return jsonify({
+                    "ok": False,
+                    "status": "MICROSOFT_LOGIN_BLOCKED",
+                    "error": "Microsoft login blocked. Use LinkedIn direct login only."
+                }), 400
+            elif redirect_detected:
+                return jsonify({
+                    "ok": False,
+                    "status": "SOCIAL_LOGIN_BLOCKED",
+                    "error": "Social login blocked. Use LinkedIn direct login only."
+                }), 400
+
             status = _detect_status(browser)
             login_telemetry["finalStatus"] = status
             login_telemetry["lastAction"] = "Login submitted"
@@ -900,7 +1017,43 @@ def click_login():
             _fill_credentials(browser, email, password, navigate=False)
             _click_login_submit(browser)
             login_telemetry["submitClicked"] = True
-            time.sleep(2)
+
+            # Wait for reaction and poll for Microsoft/social redirect
+            start_wait = time.time()
+            redirect_detected = False
+            microsoft_detected = False
+            while time.time() - start_wait < 3.0:
+                if check_and_block_social_login(browser):
+                    redirect_detected = True
+                    curr_url_lower = (browser.current_url or "").lower()
+                    if "login.live.com" in curr_url_lower or "microsoftonline.com" in curr_url_lower:
+                        microsoft_detected = True
+                    break
+                curr_url_lower = (browser.current_url or "").lower()
+                if "login.live.com" in curr_url_lower or "microsoftonline.com" in curr_url_lower:
+                    microsoft_detected = True
+                    check_and_block_social_login(browser)
+                    redirect_detected = True
+                    break
+                elif any(marker in curr_url_lower for marker in ["accounts.google.com", "appleid.apple.com"]):
+                    check_and_block_social_login(browser)
+                    redirect_detected = True
+                    break
+                time.sleep(0.2)
+
+            if microsoft_detected:
+                return jsonify({
+                    "ok": False,
+                    "status": "MICROSOFT_LOGIN_BLOCKED",
+                    "error": "Microsoft login blocked. Use LinkedIn direct login only."
+                }), 400
+            elif redirect_detected:
+                return jsonify({
+                    "ok": False,
+                    "status": "SOCIAL_LOGIN_BLOCKED",
+                    "error": "Social login blocked. Use LinkedIn direct login only."
+                }), 400
+
             return jsonify(current_state())
     except Exception as e:
         return jsonify({"ok": False, "status": "CLICK_FAILED", "error": str(e)}), 500

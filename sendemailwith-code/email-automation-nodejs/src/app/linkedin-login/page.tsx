@@ -61,7 +61,7 @@ type WorkflowConfigResponse = {
 };
 
 type BrowserControlPayload = {
-  action: 'click' | 'type' | 'key' | 'scroll' | 'navigate' | 'back' | 'refresh';
+  action: 'click' | 'type' | 'key' | 'scroll' | 'navigate' | 'back' | 'refresh' | 'reset_login_page';
   x?: number;
   y?: number;
   deltaY?: number;
@@ -290,7 +290,15 @@ export default function LinkedInLoginPage() {
     }
   };
 
+  const handleResetLoginPage = async () => {
+    await sendBrowserControl({ action: 'reset_login_page' });
+  };
+
   const sendBrowserControl = async (payload: BrowserControlPayload) => {
+    if (payload.action !== 'reset_login_page' && (!username.trim() || !password)) {
+      setError('Please enter both email and password before performing browser actions.');
+      return;
+    }
     setIsControlling(true);
     setError(null);
     try {
@@ -811,6 +819,15 @@ export default function LinkedInLoginPage() {
                           Ping
                         </button>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={handleResetLoginPage}
+                      disabled={isLoading || isControlling}
+                      className="w-full px-4 py-2 border border-rose-200 rounded-lg text-rose-700 font-medium text-sm hover:bg-rose-50 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+                    >
+                      Reset LinkedIn Login Page
+                    </button>
                   </div>
                 </div>
 

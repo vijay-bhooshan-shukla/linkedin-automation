@@ -92,6 +92,8 @@ class FakeBrowser:
 
     def _element_for_selector(self, selector):
         if selector in {
+            "username",
+            "session_key",
             "#username",
             'input[name="session_key"]',
             "input[name='session_key']",
@@ -105,6 +107,8 @@ class FakeBrowser:
         }:
             return self.email
         if selector in {
+            "password",
+            "session_password",
             "#password",
             'input[name="session_password"]',
             "input[name='session_password']",
@@ -192,7 +196,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertEqual(browser.current_url, "https://www.linkedin.com/login/")
 
-    def test_status_keeps_social_login_page_for_manual_control(self):
+    def test_status_blocks_social_login_page(self):
         browser = FakeBrowser()
         browser.current_url = "https://accounts.google.com/signin/v2/identifier"
         browser.title = "Sign in - Google Accounts"
@@ -203,8 +207,8 @@ class ManualLinkedInLoginTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
-        self.assertEqual(data["status"], "SOCIAL_LOGIN_IN_PROGRESS")
-        self.assertEqual(browser.current_url, "https://accounts.google.com/signin/v2/identifier")
+        self.assertEqual(data["status"], "LOGIN_REQUIRED")
+        self.assertEqual(browser.current_url, "https://www.linkedin.com/login")
 
     def test_control_click_dispatches_cdp_mouse_events(self):
         browser = FakeBrowser()
