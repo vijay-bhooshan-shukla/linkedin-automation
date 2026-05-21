@@ -59,6 +59,7 @@ class OpenChromeFallbackTests(unittest.TestCase):
             "PIPELINE_RUN_ID": "run-render-proof",
             "PIPELINE_CHROME_BINARY": "/usr/bin/chromium",
             "PIPELINE_CHROMEDRIVER": "/usr/bin/chromedriver",
+            "BROWSER_PROFILE_DIR": "",
         }
 
         with mock.patch.dict(os.environ, env, clear=False), \

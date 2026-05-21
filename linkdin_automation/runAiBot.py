@@ -1068,6 +1068,10 @@ def login_LN() -> bool:
 
         # Keep browser open and poll/wait for manual login success
         print_lg("MANUAL_LOGIN_REQUIRED")
+        if not pipeline_mode:
+            return prompt_manual_linkedin_login(
+                "Automatic LinkedIn login did not complete successfully. Please log in manually."
+            )
         while True:
             try:
                 if is_logged_in_LN():
@@ -1080,6 +1084,8 @@ def login_LN() -> bool:
                 curr_url = driver.current_url or ""
                 print_lg(f"CURRENT_URL={curr_url} | LOGIN_REQUIRED=true | MANUAL_LOGIN_WAITING")
                 screenshot(driver, "login", "MANUAL_LOGIN_WAITING")
+            except StopIteration:
+                return False
             except Exception as poll_err:
                 print_lg(f"Error during manual login polling: {poll_err}")
             

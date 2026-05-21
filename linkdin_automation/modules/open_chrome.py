@@ -225,6 +225,8 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
     else:
         options = Options()
     
+    options.add_argument('--window-size=1365,900')
+    
     if os.name == 'posix':
         chrome_binary = _detect_chrome_binary()
         if chrome_binary:
@@ -245,7 +247,7 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
         options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
         options.add_argument('--remote-debugging-port=0')
-        options.add_argument('--window-size=1365,768')
+        options.add_argument('--window-size=1365,900')
         options.add_argument('--no-first-run')
         options.add_argument('--no-default-browser-check')
         options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
@@ -296,14 +298,9 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
             driver = webdriver.Chrome(service=service, options=options)
         
     try:
-        driver.set_window_size(1365, 768)
+        driver.set_window_size(1365, 900)
     except Exception as error:
         print_lg("Could not set Chrome window size; continuing.", error)
-    if not run_headless:
-        try:
-            driver.maximize_window()
-        except Exception as error:
-            print_lg("Could not maximize Chrome window; continuing.", error)
     wait = WebDriverWait(driver, 5)
     actions = ActionChains(driver)
     print_lg("Chrome is ready")

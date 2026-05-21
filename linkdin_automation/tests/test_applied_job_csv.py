@@ -34,6 +34,7 @@ def load_target_namespace():
         "truncate_for_csv": truncate_for_csv,
         "print_lg": lambda *args, **kwargs: None,
         "show_alert": lambda *args, **kwargs: "OK",
+        "pipeline_mode": False,
         "applied_csv_lock_warned": False,
         "rows_written_to_applied_csv": 0,
         "rows_missing_hr_profile": 0,
