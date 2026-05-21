@@ -97,6 +97,21 @@ export default function LinkedInLoginPage() {
   const [windowSize, setWindowSize] = useState({ width: 1280, height: 720 });
   const [browserFocused, setBrowserFocused] = useState(false);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const usernameRef = React.useRef(username);
+  const passwordRef = React.useRef(password);
+
+  useEffect(() => {
+    usernameRef.current = username;
+  }, [username]);
+
+  useEffect(() => {
+    passwordRef.current = password;
+  }, [password]);
+
+  const controlQueueRef = React.useRef<BrowserControlPayload[]>([]);
+  const isProcessingQueueRef = React.useRef(false);
 
   const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
     setStatus(data.status || 'LOGIN_REQUIRED');
@@ -151,6 +166,22 @@ export default function LinkedInLoginPage() {
     async function loadInitialData() {
       try {
         setInfoMessage('Opening LinkedIn login in server Chrome...');
+        
+        // Fetch secrets first
+        const configRes = await fetch('/api/pipeline/config');
+        const configData = await readApiJson<any>(configRes, 'Failed to fetch pipeline configuration.');
+        const secrets = configData?.editable?.files?.secrets?.values || {};
+        const activeEmail = secrets.username || '';
+        const activePassword = secrets.password || '';
+        
+        if (active) {
+          setUsername(activeEmail);
+          setPassword(activePassword);
+          // Sync refs immediately
+          usernameRef.current = activeEmail;
+          passwordRef.current = activePassword;
+        }
+
         const resumeRes = await fetch('/api/resume/status');
         const resumeData = await readApiJson<ResumeStatusResponse>(resumeRes, 'Failed to fetch resume status.');
         if (active) {
@@ -160,7 +191,7 @@ export default function LinkedInLoginPage() {
         const startRes = await fetch('/api/linkedin-login/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
+          body: JSON.stringify({ email: activeEmail, password: activePassword }),
         });
         const startData = await readApiJson<LinkedInStatusResponse>(startRes, 'Failed to open LinkedIn login.');
         if (active && startData.ok !== false) {
@@ -261,28 +292,46 @@ export default function LinkedInLoginPage() {
     }
   };
 
-  const sendBrowserControl = async (payload: BrowserControlPayload) => {
-    setIsControlling(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/linkedin-login/control', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to control server browser.');
-      if (data.ok !== false) {
-        applyLoginState(data);
-      } else {
-        setError(data.error || 'Server browser control failed.');
-      }
-    } catch (controlErr: unknown) {
-      setError(controlErr instanceof Error ? controlErr.message : 'Failed to control server browser.');
-    } finally {
-      setIsControlling(false);
-      // No forced tick here, the interval will catch it
+  const processControlQueue = useCallback(async () => {
+    if (isProcessingQueueRef.current || controlQueueRef.current.length === 0) {
+      return;
     }
-  };
+    isProcessingQueueRef.current = true;
+    setIsControlling(true);
+
+    while (controlQueueRef.current.length > 0) {
+      const payload = controlQueueRef.current[0];
+      try {
+        setError(null);
+        const res = await fetch('/api/linkedin-login/control', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...payload,
+            email: usernameRef.current,
+            password: passwordRef.current,
+          }),
+        });
+        const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to control server browser.');
+        if (data.ok !== false) {
+          applyLoginState(data);
+        } else {
+          setError(data.error || 'Server browser control failed.');
+        }
+      } catch (controlErr: unknown) {
+        setError(controlErr instanceof Error ? controlErr.message : 'Failed to control server browser.');
+      }
+      controlQueueRef.current.shift();
+    }
+
+    setIsControlling(false);
+    isProcessingQueueRef.current = false;
+  }, [applyLoginState]);
+
+  const sendBrowserControl = useCallback((payload: BrowserControlPayload) => {
+    controlQueueRef.current.push(payload);
+    void processControlQueue();
+  }, [processControlQueue]);
 
   const handleFillField = async (type: 'email' | 'password' | 'code') => {
     let value = '';
@@ -301,7 +350,7 @@ export default function LinkedInLoginPage() {
       const res = await fetch('/api/linkedin-login/fill-field', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, value }),
+        body: JSON.stringify({ type, value, email: username, password }),
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, `Failed to fill ${type}.`);
       if (data.ok !== false) {
@@ -321,7 +370,11 @@ export default function LinkedInLoginPage() {
     setIsControlling(true);
     setError(null);
     try {
-      const res = await fetch('/api/linkedin-login/click-login', { method: 'POST' });
+      const res = await fetch('/api/linkedin-login/click-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: username, password }),
+      });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to click login.');
       if (data.ok !== false) {
         applyLoginState(data);
@@ -375,6 +428,8 @@ export default function LinkedInLoginPage() {
   };
 
   const handleBrowserAction = async (event: React.MouseEvent<HTMLCanvasElement>) => {
+    containerRef.current?.focus();
+
     const canvas = canvasRef.current;
     if (!canvas || isLoading || isControlling) return;
 
@@ -865,6 +920,7 @@ export default function LinkedInLoginPage() {
               </div>
 
               <div 
+                ref={containerRef}
                 className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group outline-none"
                 onWheel={handleWheel}
                 onKeyDown={handleKeyDown}

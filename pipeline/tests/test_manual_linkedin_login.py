@@ -160,7 +160,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
              mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
-            response = self.client.post("/start", json={})
+            response = self.client.post("/start", json={"email": "test@gmail.com", "password": "pwd"})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(browser.current_url, "https://www.linkedin.com/login/")
 
@@ -183,7 +183,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
 
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
              mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
-            response = self.client.post("/control", json={"action": "click", "x": 101, "y": 202})
+            response = self.client.post("/control", json={"action": "click", "x": 101, "y": 202, "email": "test@gmail.com", "password": "pwd"})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["controlStatus"], "CONTROL_OK")
@@ -208,7 +208,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
              mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"):
             response = self.client.post("/credentials", json={"email": "test", "password": "pwd"})
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.get_json()["status"], "LOGIN_SUBMITTED")
+            self.assertEqual(response.get_json()["status"], "LOGIN_SUCCESS")
             self.assertEqual(browser.email.value, "test")
             self.assertEqual(browser.password.value, "pwd")
             self.assertTrue(browser.submit.clicked)

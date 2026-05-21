@@ -85,7 +85,26 @@ export default function LinkedInManualLoginModal({
       setIsStarting(true);
       setError(null);
       try {
-        const result = await postJson('/api/linkedin-login/start', { runId });
+        const configUrl = baseUrl ? `${baseUrl}/api/pipeline/config` : '/api/pipeline/config';
+        const configRes = await fetch(configUrl, {
+          cache: 'no-store',
+          headers: buildBridgeHeaders(baseUrl)
+        });
+        const configData = await readApiJson<any>(configRes, 'Failed to fetch pipeline configuration.');
+        const secrets = configData?.editable?.files?.secrets?.values || {};
+        const activeEmail = secrets.username || '';
+        const activePassword = secrets.password || '';
+
+        if (isActive) {
+          setUsername(activeEmail);
+          setPassword(activePassword);
+        }
+
+        const result = await postJson('/api/linkedin-login/start', {
+          runId,
+          email: activeEmail,
+          password: activePassword
+        });
         if (!isActive) {
           return;
         }
@@ -105,7 +124,7 @@ export default function LinkedInManualLoginModal({
     return () => {
       isActive = false;
     };
-  }, [applyResult, postJson, runId]);
+  }, [applyResult, postJson, runId, baseUrl]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

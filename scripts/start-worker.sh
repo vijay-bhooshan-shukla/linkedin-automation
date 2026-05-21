@@ -27,6 +27,17 @@ if ! pgrep Xvfb >/dev/null 2>&1; then
   Xvfb :99 -screen 0 1920x1080x24 >/tmp/xvfb.log 2>&1 &
 fi
 
+# Wait for Xvfb display to become available
+echo "Waiting for Xvfb display to become available..."
+for i in 1 2 3 4 5; do
+  if [ -S "/tmp/.X11-unix/X99" ]; then
+    echo "Xvfb is ready (socket found)."
+    break
+  fi
+  sleep 1
+done
+sleep 1
+
 export DISPLAY=:99
 export DEFAULT_RESUME_PATH="${DEFAULT_RESUME_PATH:-/app/data/resumes/default/resume.pdf}"
 echo "Launching Python background worker..."
