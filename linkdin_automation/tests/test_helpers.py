@@ -122,18 +122,15 @@ class HelpersRegressionTests(unittest.TestCase):
 
         self.assertEqual(show_alert.call_count, 1)
 
-    def test_manual_login_retry_waits_in_pipeline_mode_until_login_is_detected(self):
+    def test_manual_login_retry_exits_immediately_in_headless_pipeline_mode(self):
         helpers = self._load_helpers("1", "0")
 
-        login_checks = iter([False, False, True])
-        fake_time_values = iter([0, 1, 2, 3, 4, 5])
+        login_checks = mock.Mock(return_value=False)
 
-        with mock.patch.dict(helpers.os.environ, {"PIPELINE_MANUAL_LOGIN_TIMEOUT_SECONDS": "10"}, clear=False), \
-             mock.patch.object(helpers, "sleep"), \
-             mock.patch.object(helpers.time, "time", side_effect=lambda: next(fake_time_values)):
-            result = helpers.manual_login_retry(lambda: next(login_checks))
+        result = helpers.manual_login_retry(login_checks)
 
-        self.assertTrue(result)
+        self.assertFalse(result)
+        login_checks.assert_not_called()
 
 
 if __name__ == "__main__":

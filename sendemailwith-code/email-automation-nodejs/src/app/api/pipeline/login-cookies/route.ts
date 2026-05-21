@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     const helperPath = path.join(workspaceRoot, 'pipeline', 'login_helper.py');
 
     // Save cookies to temp file
-    const profileDir = process.env.BROWSER_PROFILE_DIR || '/tmp/chrome-profile';
+    const profileDir = process.env.BROWSER_PROFILE_DIR || (os.platform() === 'win32' ? path.join(os.tmpdir(), 'chrome-profile') : '/tmp/chrome-profile');
     await fs.mkdir(profileDir, { recursive: true });
     const tempCookiesPath = path.join(profileDir, 'temp_cookies.json');
     await fs.writeFile(tempCookiesPath, cookiesStr, 'utf8');

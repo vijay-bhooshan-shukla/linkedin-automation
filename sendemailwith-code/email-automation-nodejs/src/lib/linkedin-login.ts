@@ -65,7 +65,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
       ...process.env,
       PYTHONUNBUFFERED: '1',
       PYTHONPATH: WORKSPACE_ROOT,
-      BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : '/tmp/chrome-profile'),
+      BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : (os.platform() === 'win32' ? path.join(os.tmpdir(), 'chrome-profile') : '/tmp/chrome-profile')),
       LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
     },
     stdio: ['ignore', 'pipe', 'pipe'],

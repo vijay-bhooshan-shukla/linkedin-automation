@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function GET() {
   try {
-    const profileDir = process.env.BROWSER_PROFILE_DIR || '/tmp/chrome-profile';
+    const profileDir = process.env.BROWSER_PROFILE_DIR || (os.platform() === 'win32' ? path.join(os.tmpdir(), 'chrome-profile') : '/tmp/chrome-profile');
     const screenshotPath = path.join(profileDir, 'login_screenshot.png');
 
     try {

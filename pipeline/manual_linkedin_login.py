@@ -22,6 +22,17 @@ def _get_chrome_profile_dir() -> str:
             os.makedirs(render_path, exist_ok=True)
             return render_path
 
+    # Clean up UNIX-style paths on Windows
+    if not is_linux:
+        import tempfile
+        temp_dir = tempfile.gettempdir()
+        if env_profile and not (env_profile.startswith("/tmp") or env_profile.startswith("/app")):
+            os.makedirs(env_profile, exist_ok=True)
+            return env_profile
+        default_path = os.path.join(temp_dir, "chrome-profile")
+        os.makedirs(default_path, exist_ok=True)
+        return default_path
+
     if env_profile:
         os.makedirs(env_profile, exist_ok=True)
         return env_profile

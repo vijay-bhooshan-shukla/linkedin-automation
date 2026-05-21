@@ -11,8 +11,12 @@ if not os.environ.get("RUN_WORKER_IN_WEB"):
 has_data_dir = os.path.exists("/data")
 if not os.environ.get("PIPELINE_DATA_DIR"):
     os.environ["PIPELINE_DATA_DIR"] = "/data/pipeline" if has_data_dir else "/app/data/pipeline"
-if not os.environ.get("BROWSER_PROFILE_DIR"):
-    os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
+if not os.environ.get("BROWSER_PROFILE_DIR") or os.environ.get("BROWSER_PROFILE_DIR") == "/tmp/chrome-profile":
+    if os.name == 'posix':
+        os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
+    else:
+        import tempfile
+        os.environ["BROWSER_PROFILE_DIR"] = os.path.join(tempfile.gettempdir(), "chrome-profile")
 if not os.environ.get("LOG_DIR"):
     os.environ["LOG_DIR"] = "/data/logs" if has_data_dir else "/app/data/logs"
 if not os.environ.get("SQLITE_DB_PATH"):

@@ -328,19 +328,11 @@ def manual_login_retry(is_logged_in: callable, limit: int = 2) -> bool:
     Function to ask and validate manual login
     '''
     if PIPELINE_MODE and not PIPELINE_ENABLE_POPUPS:
-        timeout_seconds = int(os.environ.get("PIPELINE_MANUAL_LOGIN_TIMEOUT_SECONDS", "180") or "180")
-        deadline = time.time() + max(timeout_seconds, 1)
         print_lg(
-            "Pipeline mode detected. Waiting for manual LinkedIn login in the opened Chrome window. "
-            f"The bot will keep checking for up to {timeout_seconds} seconds."
+            "Pipeline mode detected and popups disabled. "
+            "Cannot perform manual login in headless mode. Exiting immediately to release Chrome lock."
         )
-        while time.time() < deadline:
-            if is_logged_in():
-                print_lg("Manual LinkedIn login detected. Continuing automation.")
-                return True
-            sleep(2)
-        print_lg("Timed out while waiting for manual LinkedIn login confirmation in pipeline mode.")
-        return is_logged_in()
+        return False
 
     count = 0
     while not is_logged_in():

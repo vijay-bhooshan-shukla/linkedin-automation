@@ -2,6 +2,7 @@ import { Pool } from 'pg';
 import sqlite3 from 'sqlite3';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 
 // Fallback environment variable configuration
 if (!process.env.HEADLESS) {
@@ -17,9 +18,13 @@ if (!process.env.PIPELINE_DATA_DIR) {
 }
 if (!process.env.BROWSER_PROFILE_DIR) {
   const hasAppDir = fs.existsSync('/app');
-  process.env.BROWSER_PROFILE_DIR = (hasAppDir || process.env.RENDER === 'true')
-    ? '/app/data/chrome/linkedin-profile'
-    : '/tmp/chrome-profile';
+  if (hasAppDir || process.env.RENDER === 'true') {
+    process.env.BROWSER_PROFILE_DIR = '/app/data/chrome/linkedin-profile';
+  } else if (os.platform() === 'win32') {
+    process.env.BROWSER_PROFILE_DIR = path.join(os.tmpdir(), 'chrome-profile');
+  } else {
+    process.env.BROWSER_PROFILE_DIR = '/tmp/chrome-profile';
+  }
 }
 if (!process.env.LOG_DIR) {
   process.env.LOG_DIR = hasDataDir ? '/data/logs' : '/app/data/logs';
