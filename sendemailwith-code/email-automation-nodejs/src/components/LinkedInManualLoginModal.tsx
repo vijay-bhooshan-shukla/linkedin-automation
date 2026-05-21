@@ -85,7 +85,7 @@ export default function LinkedInManualLoginModal({
       setIsStarting(true);
       setError(null);
       try {
-        const result = await postJson('/api/linkedin-login/start', { runId });
+        const result = await postJson('/api/linkedin-login/start', { runId, action: 'start_login' });
         if (!isActive) {
           return;
         }
@@ -123,7 +123,7 @@ export default function LinkedInManualLoginModal({
       // CLEAR old status to force UI refresh
       setStatus('LOGIN_REQUIRED');
       
-      const payload = { runId, email: username, password }; 
+      const payload = { runId, email: username.trim(), password, action: 'login' }; 
       const result = await postJson('/api/linkedin-login/credentials', payload);
       
       if (result.ok === false || result.error) {

@@ -11,6 +11,7 @@ type CredentialsBody = {
   linkedinEmail?: unknown;
   password?: unknown;
   linkedinPassword?: unknown;
+  action?: unknown;
 };
 
 export async function POST(request: Request) {
@@ -22,19 +23,22 @@ export async function POST(request: Request) {
   }
 
   const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
-  const email = typeof body.email === 'string' ? body.email : typeof body.linkedinEmail === 'string' ? body.linkedinEmail : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : typeof body.linkedinEmail === 'string' ? body.linkedinEmail.trim() : '';
   const password = typeof body.password === 'string' ? body.password : typeof body.linkedinPassword === 'string' ? body.linkedinPassword : '';
+  const action = typeof body.action === 'string' ? body.action : 'login';
 
   // Exact logs requested
   console.log(`NEXT_CREDENTIALS_BODY_KEYS=${Object.keys(body)}`);
   console.log(`NEXT_CREDENTIALS_EMAIL_PRESENT=${!!email}`);
   console.log(`NEXT_CREDENTIALS_PASSWORD_PRESENT=${!!password}`);
+  console.log(`emailPresent=${!!email} passwordPresent=${!!password} action=${action}`);
   console.log(`NEXT_CREDENTIALS_HELPER_URL=http://127.0.0.1:8765/credentials`);
 
   if (!email || !password) {
     return NextResponse.json({
       ok: false,
-      status: "MISSING_CREDENTIALS_IN_NEXT",
+      status: "MISSING_CREDENTIALS",
+      error: "Missing email/password. Login not attempted.",
       receivedKeys: Object.keys(body)
     }, { status: 400 });
   }
@@ -42,7 +46,8 @@ export async function POST(request: Request) {
   // Use safeProxyRequest to ensure helper is running and handle communication
   const result = await safeProxyRequest('/credentials', 'POST', {
     email,
-    password
+    password,
+    action
   }, 120000);
 
   if (result.ok && runId) {
@@ -68,5 +73,8 @@ export async function POST(request: Request) {
       }, { status: 502 });
   }
 
-  return NextResponse.json(result);
+  const statusCode = typeof result.helperStatus === 'number' && result.helperStatus >= 400
+    ? result.helperStatus
+    : 200;
+  return NextResponse.json(result, { status: statusCode });
 }

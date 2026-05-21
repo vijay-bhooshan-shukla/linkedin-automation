@@ -8,11 +8,15 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  const action = typeof body.action === 'string' ? body.action : 'start_login';
 
   console.log(`[Next.js API] /api/linkedin-login/start called. runId=${runId}`);
+  console.log(`[Next.js API] /api/linkedin-login/start emailPresent=${!!email} passwordPresent=${!!password} action=${action}`);
   console.log(`[Next.js API] Proxying to helper: /start`);
 
-  const result = await safeProxyRequest('/start', 'POST', { runId });
+  const result = await safeProxyRequest('/start', 'POST', { runId, email, password, action });
 
   if (result.ok && runId) {
     console.log(`[Next.js API] Start login successful for runId=${runId}. Updating status.`);

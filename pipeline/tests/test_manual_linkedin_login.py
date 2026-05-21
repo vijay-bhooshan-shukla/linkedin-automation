@@ -49,12 +49,16 @@ class FakeBrowser:
         self.submit = FakeElement("button[type='submit']")
         self.submitted = False
         self.cdp_events = []
+        self.window_handles = ["main"]
 
     def get(self, url):
         self.current_url = url
 
     def save_screenshot(self, path):
         pass
+
+    def get_window_size(self):
+        return {"width": 1365, "height": 900}
 
     def get_cookie(self, name):
         return None
@@ -87,11 +91,35 @@ class FakeBrowser:
         return None
 
     def _element_for_selector(self, selector):
-        if selector in {"#username", "input[name='session_key']", "input[type='email']", "input[id*='username']", "input[id*='email']"}:
+        if selector in {
+            "#username",
+            'input[name="session_key"]',
+            "input[name='session_key']",
+            'input[autocomplete="username"]',
+            'input[type="email"]',
+            "input[type='email']",
+            'input[type="text"]',
+            "input[type='text']",
+            "input[id*='username']",
+            "input[id*='email']",
+        }:
             return self.email
-        if selector in {"#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"}:
+        if selector in {
+            "#password",
+            'input[name="session_password"]',
+            "input[name='session_password']",
+            'input[autocomplete="current-password"]',
+            'input[type="password"]',
+            "input[type='password']",
+            "input[id*='password']",
+        }:
             return self.password
-        if selector in {"button[type='submit']", 'button[type="submit"]', "#login-submit", ".login__form_action_container button", 'form[action*="login"] button'}:
+        if selector in {
+            "button[type='submit']",
+            'button[type="submit"]',
+            "button.sign-in-form__submit-btn",
+            '//button[contains(., "Sign in")]',
+        }:
             return self.submit
         return None
 
@@ -206,30 +234,94 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         browser = FakeBrowser()
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
              mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"):
-            response = self.client.post("/credentials", json={"email": "test", "password": "pwd"})
+            response = self.client.post("/credentials", json={"email": "test", "password": "pwd", "action": "login"})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.get_json()["status"], "LOGIN_SUBMITTED")
             self.assertEqual(browser.email.value, "test")
             self.assertEqual(browser.password.value, "pwd")
             self.assertTrue(browser.submit.clicked)
 
-    def test_credentials_submission_uses_js_fallback_when_native_typing_fails(self):
+    def test_credentials_submission_rejects_missing_credentials_without_launching_browser(self):
+        with mock.patch.object(self.helper, "ensure_driver") as ensure_driver:
+            response = self.client.post("/credentials", json={"action": "login"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["error"], "Missing email/password. Login not attempted.")
+        ensure_driver.assert_not_called()
+
+    def test_credentials_submission_uses_webdriver_only_when_native_typing_fails(self):
         browser = FakeBrowser()
         browser.email.raise_on_send_keys = True
         browser.password.raise_on_send_keys = True
 
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
              mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"):
-            response = self.client.post("/credentials", json={"email": "test@example.com", "password": "pwd"})
+            response = self.client.post("/credentials", json={"email": "test@example.com", "password": "pwd", "action": "login"})
+
+        self.assertEqual(response.status_code, 500)
+        self.assertFalse(response.get_json()["ok"])
+        self.assertEqual(browser.email.value, "")
+        self.assertEqual(browser.password.value, "")
+
+    def test_fill_field_accepts_field_payload_alias(self):
+        browser = FakeBrowser()
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
+            response = self.client.post("/fill-field", json={
+                "field": "email",
+                "value": "test@example.com",
+                "email": "test@example.com",
+                "password": "pwd",
+                "action": "fill_email",
+            })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(browser.email.value, "test@example.com")
+        self.assertTrue(response.get_json()["typedEmail"])
+
+    def test_click_login_rejects_missing_credentials_without_clicking(self):
+        browser = FakeBrowser()
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser):
+            response = self.client.post("/click-login", json={"action": "login"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json()["error"], "Missing email/password. Login not attempted.")
+        self.assertFalse(browser.submit.clicked)
+
+    def test_click_login_fills_credentials_before_clicking_submit(self):
+        browser = FakeBrowser()
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
+            response = self.client.post("/click-login", json={
+                "email": "test@example.com",
+                "password": "pwd",
+                "action": "login",
+            })
 
         self.assertEqual(response.status_code, 200)
         payload = response.get_json()
-        self.assertTrue(payload["ok"])
         self.assertTrue(payload["typedEmail"])
         self.assertTrue(payload["typedPassword"])
         self.assertTrue(payload["submitClicked"])
         self.assertEqual(browser.email.value, "test@example.com")
         self.assertEqual(browser.password.value, "pwd")
+        self.assertTrue(browser.submit.clicked)
+
+    def test_ensure_driver_forces_manual_login_visible_chrome(self):
+        browser = FakeBrowser()
+        self.helper.driver = None
+
+        with mock.patch.dict(os.environ, {
+            "HEADLESS": "true",
+            "PIPELINE_CHROME_HEADLESS": "true",
+            "RENDER": "true",
+        }, clear=False), \
+             mock.patch.object(self.helper, "createChromeSession", return_value=(object(), browser, object(), object())) as create_session:
+            result = self.helper.ensure_driver()
+
+        self.assertIs(result, browser)
+        create_session.assert_called_once_with(force_stable=True, force_headless=False)
+        self.assertEqual(os.environ["HEADLESS"], "false")
 
     def test_screenshot_returns_actual_file(self):
         browser = FakeBrowser()

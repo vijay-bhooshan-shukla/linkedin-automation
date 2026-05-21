@@ -33,8 +33,15 @@ def _get_chrome_profile_dir() -> str:
 PERSISTENT_PROFILE = _get_chrome_profile_dir()
 os.environ["BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
 os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
-os.environ.setdefault("HEADLESS", "true")
 IS_RENDER = os.name == 'posix' and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
+
+def _force_manual_login_visible_browser():
+    os.environ["HEADLESS"] = "false"
+    os.environ["PIPELINE_CHROME_HEADLESS"] = "false"
+    os.environ["PIPELINE_DISABLE_HEADLESS"] = "true"
+    os.environ["PIPELINE_USE_XVFB"] = "true"
+
+_force_manual_login_visible_browser()
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 # Remove the directory of this script from sys.path to avoid name conflicts with 'config.py'
@@ -104,6 +111,27 @@ CHROME_BLANK_MARKERS = [
     "about:blank",
     "chrome://",
     "new-tab-page",
+]
+
+EMAIL_SELECTORS = [
+    (By.CSS_SELECTOR, "#username"),
+    (By.CSS_SELECTOR, 'input[name="session_key"]'),
+    (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
+    (By.CSS_SELECTOR, 'input[type="email"]'),
+    (By.CSS_SELECTOR, 'input[type="text"]'),
+]
+
+PASSWORD_SELECTORS = [
+    (By.CSS_SELECTOR, "#password"),
+    (By.CSS_SELECTOR, 'input[name="session_password"]'),
+    (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
+    (By.CSS_SELECTOR, 'input[type="password"]'),
+]
+
+SUBMIT_SELECTORS = [
+    (By.CSS_SELECTOR, 'button[type="submit"]'),
+    (By.CSS_SELECTOR, "button.sign-in-form__submit-btn"),
+    (By.XPATH, '//button[contains(., "Sign in")]'),
 ]
 
 # --- LOGGING HELPER ---
@@ -186,12 +214,13 @@ def ensure_driver():
             _bind_run_ai_bot()
             return driver
             
-        # Use headless only on Render by default, but allow override
-        headless_requested = os.environ.get("HEADLESS", "true").lower() == "true"
-        log_event(f"Starting new Chrome session (Headless={headless_requested})...")
+        _force_manual_login_visible_browser()
+        headless = False
+        print("HEADLESS=false", flush=True)
+        log_event(f"Starting new Chrome session (Headless={headless})...")
         print(f"[DEBUG] Calling createChromeSession...", flush=True)
         
-        o, d, a, w = createChromeSession(force_stable=True)
+        o, d, a, w = createChromeSession(force_stable=True, force_headless=False)
         print(f"[DEBUG] createChromeSession returned.", flush=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()
@@ -221,15 +250,27 @@ def has_li_at_cookie(browser) -> bool:
     except:
         return False
 
-def _set_text_field(browser, element, value: str, field_name: str) -> None:
-    """Type into a LinkedIn field with JS fallback for headless Chrome."""
+def _find_visible_element(browser, selectors, require_enabled: bool = False):
     last_error = None
-    try:
-        browser.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'});", element)
-        time.sleep(0.2)
-    except Exception as e:
-        last_error = e
+    for by, selector in selectors:
+        try:
+            try:
+                elements = browser.find_elements(by, selector)
+            except Exception:
+                elements = [browser.find_element(by, selector)]
 
+            for element in elements:
+                if not element.is_displayed():
+                    continue
+                if require_enabled and not element.is_enabled():
+                    continue
+                return element, (by, selector)
+        except Exception as e:
+            last_error = e
+    raise RuntimeError("No matching visible element found") from last_error
+
+def _set_text_field(browser, element, value: str, field_name: str) -> None:
+    last_error = None
     try:
         element.click()
         element.clear()
@@ -243,115 +284,33 @@ def _set_text_field(browser, element, value: str, field_name: str) -> None:
     except Exception as e:
         last_error = e
 
-    try:
-        browser.execute_script(
-            """
-            const el = arguments[0];
-            const value = arguments[1];
-            const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
-              window.HTMLInputElement.prototype,
-              "value"
-            )?.set;
-            if (nativeInputValueSetter) {
-              nativeInputValueSetter.call(el, value);
-            } else {
-              el.value = value;
-            }
-            el.dispatchEvent(new Event("input", { bubbles: true }));
-            el.dispatchEvent(new Event("change", { bubbles: true }));
-            el.dispatchEvent(new Event("blur", { bubbles: true }));
-            return el.value;
-            """,
-            element,
-            value,
-        )
-    except Exception as e:
-        last_error = e
-
-    try:
-        if element.get_attribute("value") == value:
-            return
-    except Exception as e:
-        last_error = e
-
     raise RuntimeError(f"Unable to fill {field_name} field") from last_error
 
-def _click_login_submit(browser, password_field=None) -> None:
-    submit_selectors = [
-        'button[type="submit"]',
-        "#login-submit",
-        ".login__form_action_container button",
-        'form[action*="login"] button',
-    ]
+def _fill_credentials(browser, email: str, password: str, navigate: bool = False) -> None:
+    if navigate:
+        browser.get("https://www.linkedin.com/login/")
+
+    email_element, email_selector = _find_visible_element(browser, EMAIL_SELECTORS)
+    password_element, password_selector = _find_visible_element(browser, PASSWORD_SELECTORS)
+
+    login_telemetry["lastAction"] = "Typing email"
+    _set_text_field(browser, email_element, email, "email")
+    login_telemetry["typedEmail"] = True
+    log_event(f"Email filled using selector: {email_selector[1]}")
+
+    login_telemetry["lastAction"] = "Typing password"
+    _set_text_field(browser, password_element, password, "password")
+    login_telemetry["typedPassword"] = True
+    log_event(f"Password filled using selector: {password_selector[1]}")
+
+def _click_login_submit(browser) -> None:
     login_telemetry["submitButtonFound"] = False
     login_telemetry["submitButtonText"] = "N/A"
-
-    last_error = None
-    for selector in submit_selectors:
-        try:
-            button = browser.find_element(By.CSS_SELECTOR, selector)
-            if not button.is_displayed() or not button.is_enabled():
-                continue
-            login_telemetry["submitButtonFound"] = True
-            login_telemetry["submitButtonText"] = (getattr(button, "text", "") or selector).strip()
-            try:
-                button.click()
-                return
-            except Exception as e:
-                last_error = e
-                try:
-                    browser.execute_script("arguments[0].click();", button)
-                    return
-                except Exception as js_error:
-                    last_error = js_error
-        except Exception as e:
-            last_error = e
-
-    try:
-        clicked = browser.execute_script(
-            """
-            const buttons = Array.from(document.querySelectorAll(
-              'button[type="submit"], #login-submit, .login__form_action_container button, form[action*="login"] button'
-            ));
-            const button = buttons.find((el) => {
-              const rect = el.getBoundingClientRect();
-              return rect.width > 0 && rect.height > 0 && !el.disabled;
-            }) || buttons[0];
-            if (button) {
-              button.click();
-              return true;
-            }
-            const form = document.querySelector('form[action*="login"], form');
-            if (form) {
-              if (typeof form.requestSubmit === "function") form.requestSubmit();
-              else form.submit();
-              return true;
-            }
-            return false;
-            """
-        )
-        if clicked:
-            login_telemetry["submitButtonFound"] = True
-            login_telemetry["submitButtonText"] = "JS fallback submit"
-            return
-    except Exception as e:
-        last_error = e
-
-    if password_field is not None:
-        try:
-            password_field.send_keys(Keys.RETURN)
-            return
-        except Exception as e:
-            last_error = e
-
-    try:
-        browser.execute_cdp_cmd("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
-        browser.execute_cdp_cmd("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
-        return
-    except Exception as e:
-        last_error = e
-
-    raise RuntimeError("Unable to click LinkedIn sign-in button") from last_error
+    button, selector_used = _find_visible_element(browser, SUBMIT_SELECTORS, require_enabled=True)
+    login_telemetry["submitButtonFound"] = True
+    login_telemetry["submitButtonText"] = (getattr(button, "text", "") or selector_used[1]).strip()
+    button.click()
+    log_event(f"Sign-in button clicked using selector: {selector_used[1]}")
 
 def _coordinate(value, default=0) -> int:
     try:
@@ -743,18 +702,21 @@ def submit_credentials():
     
     # 2. Accept JSON and force parse
     data = request.get_json(silent=True) or {}
-    email = data.get("email") or data.get("linkedinEmail")
-    password = data.get("password") or data.get("linkedinPassword")
+    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+    password = str(data.get("password") or data.get("linkedinPassword") or "")
+    action = str(data.get("action") or "login").strip().lower()
 
     print(f"FLASK_CREDENTIALS_CONTENT_TYPE={content_type}", flush=True)
     print(f"FLASK_CREDENTIALS_KEYS={list(data.keys())}", flush=True)
     print(f"FLASK_CREDENTIALS_EMAIL_PRESENT={bool(email)}", flush=True)
     print(f"FLASK_CREDENTIALS_PASSWORD_PRESENT={bool(password)}", flush=True)
+    print(f"emailPresent={str(bool(email)).lower()} passwordPresent={str(bool(password)).lower()} action={action}", flush=True)
 
     if not email or not password:
         return jsonify({
             "ok": False,
-            "status": "MISSING_CREDENTIALS_IN_FLASK",
+            "status": "MISSING_CREDENTIALS",
+            "error": "Missing email/password. Login not attempted.",
             "receivedKeys": list(data.keys()),
             "contentType": content_type,
             "rawPreview": data_raw[:500]
@@ -774,167 +736,10 @@ def submit_credentials():
         login_telemetry["lastAction"] = "Discovering login fields"
 
         try:
-            # Navigate to login page
-            browser.get("https://www.linkedin.com/login/")
-            
-            # Selectors definition
-            email_selectors = [
-                (By.ID, "username"),
-                (By.NAME, "session_key"),
-                (By.CSS_SELECTOR, 'input[autocomplete="username"]'),
-                (By.CSS_SELECTOR, 'input[type="text"]'),
-                (By.CSS_SELECTOR, 'input[type="email"]')
-            ]
-            
-            password_selectors = [
-                (By.ID, "password"),
-                (By.NAME, "session_password"),
-                (By.CSS_SELECTOR, 'input[autocomplete="current-password"]'),
-                (By.CSS_SELECTOR, 'input[type="password"]')
-            ]
-
-            submit_selectors = [
-                (By.CSS_SELECTOR, 'button[type="submit"]'),
-                (By.XPATH, '//button[contains(., "Sign in")]'),
-                (By.XPATH, '//button[contains(., "Sign In")]')
-            ]
-
-            # Wait up to 30 seconds for the page to fully load and fields to be present
-            start_time = time.time()
-            email_element = None
-            password_element = None
-            email_selector_used = None
-            password_selector_used = None
-            
-            while time.time() - start_time < 30:
-                print(f"Page Title: {browser.title}", flush=True)
-                print(f"Current URL: {browser.current_url}", flush=True)
-                try:
-                    source_len = len(browser.page_source)
-                except Exception:
-                    source_len = 0
-                print(f"Page Source Length: {source_len}", flush=True)
-                
-                # Check for email element
-                for by, selector in email_selectors:
-                    try:
-                        el = browser.find_element(by, selector)
-                        email_element = el
-                        email_selector_used = (by, selector)
-                        break
-                    except Exception:
-                        continue
-                        
-                # Check for password element
-                for by, selector in password_selectors:
-                    try:
-                        el = browser.find_element(by, selector)
-                        password_element = el
-                        password_selector_used = (by, selector)
-                        break
-                    except Exception:
-                        continue
-                        
-                if email_element and password_element:
-                    break
-                    
-                time.sleep(1)
-
-            # If fields are not found, save screenshot & HTML and return failure
-            if not email_element or not password_element:
-                login_telemetry["lastAction"] = "Login fields not found"
-                debug_dir = "/app/data/debug"
-                try:
-                    os.makedirs(debug_dir, exist_ok=True)
-                except Exception:
-                    debug_dir = os.path.join(str(WORKSPACE_ROOT), "data", "debug")
-                    try:
-                        os.makedirs(debug_dir, exist_ok=True)
-                    except Exception:
-                        pass
-                
-                png_path = os.path.join(debug_dir, "linkedin_login_not_found.png")
-                html_path = os.path.join(debug_dir, "linkedin_login_not_found.html")
-                
-                try:
-                    browser.save_screenshot(png_path)
-                    print(f"Saved debug screenshot to {png_path}", flush=True)
-                except Exception as e:
-                    print(f"Failed to save debug screenshot: {e}", flush=True)
-                    
-                try:
-                    with open(html_path, "w", encoding="utf-8") as f:
-                        f.write(browser.page_source or "")
-                    print(f"Saved debug HTML to {html_path}", flush=True)
-                except Exception as e:
-                    print(f"Failed to save debug HTML: {e}", flush=True)
-                    
-                # Return the exact selectors attempted in standard list format
-                email_sels_attempted = [list(sel) for sel in email_selectors]
-                password_sels_attempted = [list(sel) for sel in password_selectors]
-                return jsonify({
-                    "ok": False,
-                    "status": "LOGIN_FIELDS_NOT_FOUND",
-                    "emailSelectorsAttempted": email_sels_attempted,
-                    "passwordSelectorsAttempted": password_sels_attempted,
-                    "currentUrl": browser.current_url
-                }), 400
-
-            # Fill email using Selenium send_keys
-            login_telemetry["lastAction"] = "Typing email"
-            email_element.click()
-            email_element.clear()
-            email_element.send_keys(email)
-            
-            # Fill password using Selenium send_keys
-            login_telemetry["lastAction"] = "Typing password"
-            password_element.click()
-            password_element.clear()
-            password_element.send_keys(password)
-            
-            # Verify values using element.get_attribute("value")
-            email_val = email_element.get_attribute("value")
-            password_val = password_element.get_attribute("value")
-            
-            print(f"Verified Email: {bool(email_val)}, Verified Password: {bool(password_val)}", flush=True)
-            
-            if not email_val or not password_val:
-                login_telemetry["lastAction"] = "Typing verification failed"
-                return jsonify({
-                    "ok": False,
-                    "status": "TYPING_FAILED",
-                    "error": "Verification of input values failed",
-                    "currentUrl": browser.current_url
-                }), 500
-
-            login_telemetry["typedEmail"] = True
-            login_telemetry["typedPassword"] = True
-
-            # Submit form only if both values are verified/present
-            submit_element = None
-            submit_selector_used = None
-            for by, selector in submit_selectors:
-                try:
-                    el = browser.find_element(by, selector)
-                    submit_element = el
-                    submit_selector_used = (by, selector)
-                    break
-                except Exception:
-                    continue
-
-            if not submit_element:
-                login_telemetry["lastAction"] = "Submit button not found"
-                return jsonify({
-                    "ok": False,
-                    "status": "SUBMIT_BUTTON_NOT_FOUND",
-                    "submitSelectorsAttempted": [list(sel) for sel in submit_selectors],
-                    "currentUrl": browser.current_url
-                }), 400
-
+            _fill_credentials(browser, email, password, navigate=True)
             login_telemetry["lastAction"] = "Submitting login form"
-            submit_element.click()
+            _click_login_submit(browser)
             login_telemetry["submitClicked"] = True
-            log_event("Sign-in button clicked successfully.")
 
             # Wait for reaction
             time.sleep(3)
@@ -963,16 +768,21 @@ def submit_credentials():
 @app.route("/fill-field", methods=["POST"])
 def fill_field():
     data = request.get_json(silent=True) or {}
-    field_type = str(data.get("type") or "").lower()
+    field_type = str(data.get("field") or data.get("type") or "").lower()
     value = str(data.get("value") or "")
     
     if not field_type or not value:
         return jsonify({"ok": False, "status": "MISSING_PARAMS", "error": "Missing field type or value"}), 400
 
     selectors_map = {
-        "email": ["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"],
-        "password": ["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"],
-        "code": ["input[name='pin']", "input[name='verification_code']", "input[id*='code']", "input[aria-label*='code']"]
+        "email": EMAIL_SELECTORS,
+        "password": PASSWORD_SELECTORS,
+        "code": [
+            (By.CSS_SELECTOR, "input[name='pin']"),
+            (By.CSS_SELECTOR, "input[name='verification_code']"),
+            (By.CSS_SELECTOR, "input[id*='code']"),
+            (By.CSS_SELECTOR, "input[aria-label*='code']"),
+        ]
     }
 
     selectors = selectors_map.get(field_type)
@@ -983,9 +793,9 @@ def fill_field():
         with driver_lock:
             browser = ensure_driver()
             found = False
-            for s in selectors:
+            for by, selector in selectors:
                 try:
-                    el = browser.find_element(By.CSS_SELECTOR, s)
+                    el = browser.find_element(by, selector)
                     if el.is_displayed():
                         _set_text_field(browser, el, value, field_type)
                         if field_type == "email": login_telemetry["typedEmail"] = True
@@ -1005,10 +815,30 @@ def fill_field():
 
 @app.route("/click-login", methods=["POST"])
 def click_login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+    password = str(data.get("password") or data.get("linkedinPassword") or "")
+    action = str(data.get("action") or "login").strip().lower()
+
+    print(f"CLICK_LOGIN_KEYS={list(data.keys())}", flush=True)
+    print(f"emailPresent={str(bool(email)).lower()} passwordPresent={str(bool(password)).lower()} action={action}", flush=True)
+
+    if not email or not password:
+        return jsonify({
+            "ok": False,
+            "status": "MISSING_CREDENTIALS",
+            "error": "Missing email/password. Login not attempted.",
+            "receivedKeys": list(data.keys()),
+        }), 400
+
     try:
         with driver_lock:
             browser = ensure_driver()
+            login_telemetry["typedEmail"] = False
+            login_telemetry["typedPassword"] = False
+            login_telemetry["submitClicked"] = False
             login_telemetry["lastAction"] = "Clicking Login/Submit"
+            _fill_credentials(browser, email, password, navigate=False)
             _click_login_submit(browser)
             login_telemetry["submitClicked"] = True
             time.sleep(2)

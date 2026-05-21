@@ -104,8 +104,9 @@ export default function LinkedInLoginSetup() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: linkedinEmail,
-          password: linkedinPassword
+          email: linkedinEmail.trim(),
+          password: linkedinPassword,
+          action: 'login',
         }) 
       });
       const data = await res.json();

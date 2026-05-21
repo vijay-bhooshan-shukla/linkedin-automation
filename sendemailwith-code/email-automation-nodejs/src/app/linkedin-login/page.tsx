@@ -52,6 +52,14 @@ type ResumeStatusResponse = {
   error?: string;
 };
 
+type WorkflowConfigResponse = {
+  editable?: {
+    files?: Record<string, {
+      values?: Record<string, unknown>;
+    }>;
+  };
+};
+
 type BrowserControlPayload = {
   action: 'click' | 'type' | 'key' | 'scroll' | 'navigate' | 'back' | 'refresh';
   x?: number;
@@ -61,6 +69,14 @@ type BrowserControlPayload = {
   key?: string;
   url?: string;
 };
+
+function readSavedLinkedInCredentials(config: WorkflowConfigResponse) {
+  const secrets = config.editable?.files?.secrets?.values;
+  return {
+    email: typeof secrets?.username === 'string' ? secrets.username : '',
+    password: typeof secrets?.password === 'string' ? secrets.password : '',
+  };
+}
 
 export default function LinkedInLoginPage() {
   const [username, setUsername] = useState('');
@@ -157,10 +173,23 @@ export default function LinkedInLoginPage() {
           setResumeUploaded(resumeData.uploaded);
         }
 
+        let savedCredentials = { email: '', password: '' };
+        const configRes = await fetch('/api/pipeline/config', { cache: 'no-store' });
+        const configData = await readApiJson<WorkflowConfigResponse>(configRes, 'Failed to fetch saved LinkedIn credentials.');
+        savedCredentials = readSavedLinkedInCredentials(configData);
+        if (active) {
+          setUsername(savedCredentials.email);
+          setPassword(savedCredentials.password);
+        }
+
         const startRes = await fetch('/api/linkedin-login/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
+          body: JSON.stringify({
+            email: savedCredentials.email,
+            password: savedCredentials.password,
+            action: 'start_login',
+          }),
         });
         const startData = await readApiJson<LinkedInStatusResponse>(startRes, 'Failed to open LinkedIn login.');
         if (active && startData.ok !== false) {
@@ -268,7 +297,11 @@ export default function LinkedInLoginPage() {
       const res = await fetch('/api/linkedin-login/control', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          email: username.trim(),
+          password,
+        }),
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to control server browser.');
       if (data.ok !== false) {
@@ -301,7 +334,14 @@ export default function LinkedInLoginPage() {
       const res = await fetch('/api/linkedin-login/fill-field', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, value }),
+        body: JSON.stringify({
+          field: type,
+          type,
+          value,
+          email: username.trim(),
+          password,
+          action: type === 'email' ? 'fill_email' : type === 'password' ? 'fill_password' : 'fill_code',
+        }),
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, `Failed to fill ${type}.`);
       if (data.ok !== false) {
@@ -318,10 +358,29 @@ export default function LinkedInLoginPage() {
   };
 
   const handleClickLogin = async () => {
+    const email = username.trim();
+    if (!email || !password) {
+      setError('Missing email/password. Login not attempted.');
+      return;
+    }
+
     setIsControlling(true);
     setError(null);
+    setInfoMessage('Filling credentials and clicking Sign In...');
+    setTypedEmail(false);
+    setTypedPassword(false);
+    setSubmitClicked(false);
     try {
-      const res = await fetch('/api/linkedin-login/click-login', { method: 'POST' });
+      const res = await fetch('/api/linkedin-login/click-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
+          action: 'login',
+          runId,
+        }),
+      });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to click login.');
       if (data.ok !== false) {
         applyLoginState(data);
@@ -414,17 +473,15 @@ export default function LinkedInLoginPage() {
     setStatus('LOGIN_REQUIRED');
 
     try {
+      const email = username.trim();
       const res = await fetch('/api/linkedin-login/credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: username, password, runId }),
+        body: JSON.stringify({ email, password, runId, action: 'login' }),
       });
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to submit login.');
       if (data.ok) {
-        setStatus(data.status);
-        setCurrentUrl(data.currentUrl);
-        setPageTitle(data.pageTitle);
-        setScreenshotTick(Date.now());
+        applyLoginState(data);
         setInfoMessage('Credentials submitted. Waiting for page response...');
         if (data.status === 'LOGIN_SUCCESS') {
           setPassword('');
@@ -693,7 +750,7 @@ export default function LinkedInLoginPage() {
                         <button
                           type="button"
                           onClick={() => void handleClickLogin()}
-                          disabled={isLoading || isControlling || !resumeUploaded}
+                          disabled={isLoading || isControlling || !resumeUploaded || !username.trim() || !password}
                           className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-lg font-bold text-sm hover:bg-slate-800 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                           Sign In / Submit Form

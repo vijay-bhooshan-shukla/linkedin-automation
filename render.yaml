@@ -13,7 +13,7 @@ services:
       - key: PIPELINE_WORKSPACE_ROOT
         value: /app
       - key: HEADLESS
-        value: "true"
+        value: "false"
       - key: RUN_WORKER_IN_WEB
         value: "true"
       - key: PIPELINE_DATA_DIR

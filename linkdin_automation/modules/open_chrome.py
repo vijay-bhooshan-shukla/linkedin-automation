@@ -49,7 +49,9 @@ def _running_on_hosted_linux() -> bool:
     )
 
 
-def _should_run_headless() -> bool:
+def _should_run_headless(force_headless: bool | None = None) -> bool:
+    if force_headless is not None:
+        return force_headless
     if _env_truthy("PIPELINE_DISABLE_HEADLESS") or _env_truthy("PIPELINE_USE_XVFB"):
         return False
     return bool(run_in_background or os.environ.get("RENDER") or _env_truthy("PIPELINE_CHROME_HEADLESS"))
@@ -211,7 +213,7 @@ def _should_prefer_stable_chrome() -> bool:
     return bool(target_job_link.strip()) and not linkedin_auto_login and not run_in_background
 
 
-def createChromeSession(isRetry: bool = False, force_stable: bool = False):
+def createChromeSession(isRetry: bool = False, force_stable: bool = False, force_headless: bool | None = None):
     print_lg("Browser launch started")
     make_directories([file_name,failed_file_name,screenshot_folder_path,default_resume_path,generated_resume_path+"/temp"])
     use_stealth_mode = stealth_mode and not force_stable and not _running_on_hosted_linux()
@@ -252,7 +254,7 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False):
         options.add_argument('--no-default-browser-check')
         options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
 
-    run_headless = _should_run_headless()
+    run_headless = _should_run_headless(force_headless)
     if run_headless:
         if os.name == 'posix':
             options.add_argument("--headless=new")

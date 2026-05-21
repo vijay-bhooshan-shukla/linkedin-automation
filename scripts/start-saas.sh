@@ -2,7 +2,7 @@
 set -eu
 
 # Fallback environment variables configuration if missing
-export HEADLESS="${HEADLESS:-true}"
+export HEADLESS="${HEADLESS:-false}"
 export RUN_WORKER_IN_WEB="${RUN_WORKER_IN_WEB:-true}"
 
 export PIPELINE_DATA_DIR="/app/data/pipeline"
@@ -59,7 +59,7 @@ echo "Starting Python background queue worker..."
 python3 worker.py &
 
 # Start LinkedIn Manual Login Helper
-python3 -m pipeline.manual_linkedin_login &
+HEADLESS=false PIPELINE_CHROME_HEADLESS=false PIPELINE_DISABLE_HEADLESS=true PIPELINE_USE_XVFB=true python3 -m pipeline.manual_linkedin_login &
 
 # Start Next.js App
 echo "Starting Next.js App on port $PORT..."
