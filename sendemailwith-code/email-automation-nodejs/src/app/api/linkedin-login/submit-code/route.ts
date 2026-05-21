@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   console.log(`[Next.js API] /api/linkedin-login/submit-code called. runId=${runId}, code=${code}`);
   console.log(`[Next.js API] Proxying to helper: /submit-code`);
 
-  const result = await safeProxyRequest('/submit-code', 'POST', { code, runId });
+  const result = await safeProxyRequest('/submit-code', 'POST', { code, runId }, 120000);
 
   if (result.ok && runId) {
     console.log(`[Next.js API] Code submission successful. Result status: ${result.status}`);

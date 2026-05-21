@@ -33,6 +33,7 @@ PERSISTENT_PROFILE = _get_chrome_profile_dir()
 os.environ["BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
 os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
 os.environ.setdefault("HEADLESS", "true")
+IS_RENDER = os.name == 'posix' and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 LINKEDIN_ROOT = WORKSPACE_ROOT / "linkdin_automation"
@@ -70,7 +71,8 @@ login_telemetry = {
     "lastError": "None",
     "startupUrl": "N/A",
     "finalUrlAfterLaunch": "N/A",
-    "linkedinLoaded": False
+    "linkedinLoaded": False,
+    "lastUpdate": 0
 }
 
 app = Flask(__name__)
@@ -164,6 +166,10 @@ def ensure_driver():
             return driver
             
         print("[Flask Helper] Starting new Chrome session...", flush=True)
+        # Use headless only on Render by default, but allow override
+        headless_requested = os.environ.get("HEADLESS", "true").lower() == "true"
+        print(f"[Flask Helper] Launching browser (headless={headless_requested})...", flush=True)
+        
         o, d, a, w = createChromeSession(force_stable=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()
@@ -444,13 +450,18 @@ def _detect_status(browser):
         return "LOGIN_SUCCESS"
     
     # 3. Challenge (Only if patterns exist)
-    challenge_urls = ["/checkpoint", "/challenge", "/captcha"]
-    challenge_markers = ["security verification", "verification code", "enter code", "pin", "checkpoint"]
+    challenge_urls = ["/checkpoint", "/challenge", "/captcha", "/verify", "/security/check"]
+    challenge_markers = [
+        "security verification", "verification code", "enter code", 
+        "pin", "checkpoint", "verify your identity",
+        "please solve this puzzle"
+    ]
     
     is_challenge_url = any(m in url for m in challenge_urls)
     is_challenge_content = any(m in title or m in page_source for m in challenge_markers)
     
     if is_challenge_url or is_challenge_content:
+        print(f"[Flask Helper] Challenge detected! URL={url} ContentMatch={is_challenge_content}", flush=True)
         # Final safety: don't call normal login a challenge
         if "linkedin.com/login" in url and not is_challenge_content:
             return "LOGIN_REQUIRED"
@@ -458,6 +469,7 @@ def _detect_status(browser):
     
     # 4. Failed
     if any(m in page_source for m in ["invalid credentials", "incorrect password", "couldn\u2019t sign you in", "error-for-password"]):
+        print(f"[Flask Helper] Login failed detected at {url}", flush=True)
         return "LOGIN_FAILED"
     
     # 5. Default
@@ -476,6 +488,8 @@ def _detect_status(browser):
             return "LOGIN_FIELDS_NOT_FOUND"
         except:
             return "LOGIN_FIELDS_NOT_FOUND"
+    
+    print(f"[Flask Helper] Unknown status. URL={url} Title={title}", flush=True)
     return "LOGIN_IN_PROGRESS"
 
 def current_state():
@@ -485,10 +499,12 @@ def current_state():
         login_telemetry["pageTitle"] = browser.title
         login_telemetry["driverAlive"] = True
         login_telemetry["authCookiesExist"] = has_li_at_cookie(browser)
+        login_telemetry["lastUpdate"] = time.time()
         
         # Immediate recovery check
         url_lower = login_telemetry["seleniumUrl"].lower()
         if _is_blank_or_browser_url(url_lower):
+             print(f"[Flask Helper] Page is blank or internal ({url_lower}). Navigating to LinkedIn...", flush=True)
              _ensure_linkedin_navigation(browser)
              login_telemetry["seleniumUrl"] = browser.current_url
              login_telemetry["pageTitle"] = browser.title
@@ -496,6 +512,9 @@ def current_state():
         status = _detect_status(browser)
         login_telemetry["finalStatus"] = status
         login_telemetry["challengeDetected"] = (status == "LOGIN_CHALLENGE_REQUIRED")
+        
+        if status == "LOGIN_SUCCESS":
+            print(f"[Flask Helper] SUCCESS! LinkedIn Session established at {login_telemetry['seleniumUrl']}", flush=True)
 
         return {
             "ok": True,

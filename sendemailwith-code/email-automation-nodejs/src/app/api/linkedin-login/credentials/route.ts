@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const result = await safeProxyRequest('/credentials', 'POST', {
     email,
     password
-  }, 45000);
+  }, 120000);
 
   if (result.ok && runId) {
     try {

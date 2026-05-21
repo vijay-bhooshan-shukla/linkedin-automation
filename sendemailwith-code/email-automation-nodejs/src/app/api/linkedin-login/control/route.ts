@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     text: typeof body.text === 'string' ? body.text : undefined,
     key: typeof body.key === 'string' ? body.key : undefined,
     url: typeof body.url === 'string' ? body.url : undefined,
-  }, 20000);
+  }, 120000);
 
   if (result.status === 'HELPER_PROXY_FAILED') {
     return NextResponse.json(result, { status: 502 });

@@ -107,7 +107,7 @@ export async function safeProxyRequest(
   pathname: string,
   method: 'GET' | 'POST',
   body?: Record<string, unknown>,
-  timeoutMs = 30000
+  timeoutMs = 60000
 ): Promise<SafeProxyResponse> {
   const url = helperUrl(pathname);
   
@@ -222,7 +222,7 @@ export async function safeProxyRequest(
 export async function postManualLoginJson<T = unknown>(
   pathname: string,
   body?: Record<string, unknown>,
-  timeoutMs = 30000
+  timeoutMs = 60000
 ): Promise<T> {
   const result = await safeProxyRequest(pathname, 'POST', body, timeoutMs);
   return result as T;

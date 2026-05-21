@@ -634,6 +634,12 @@ export default function LinkedInLoginPage() {
                           disabled={isLoading || isSubmittingCode}
                           value={verificationCode}
                           onChange={(e) => setVerificationCode(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              void handleSubmitCode(new Event('submit') as unknown as React.FormEvent);
+                            }
+                          }}
                           placeholder="e.g. 123456"
                           className="form-input w-full border-amber-200 focus:border-amber-500 focus:ring-amber-500"
                         />
@@ -766,20 +772,33 @@ export default function LinkedInLoginPage() {
                 </span>
               </div>
 
-              <div className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center">
+              <div className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group">
                 {isLoading ? (
-                  <LoaderCircle className="h-8 w-8 animate-spin text-slate-400" />
+                  <div className="text-center space-y-3">
+                    <LoaderCircle className="mx-auto h-8 w-8 animate-spin text-slate-400" />
+                    <p className="text-sm text-slate-500">Connecting to server browser...</p>
+                  </div>
                 ) : (
-                  <img
-                    src={screenshotUrl}
-                    alt="LinkedIn browser live view"
-                    className={`absolute inset-0 h-full w-full object-contain ${isControlling ? 'cursor-wait' : 'cursor-crosshair'}`}
-                    onClick={handleScreenshotClick}
-                    onError={(e) => {
-                      // Fallback visual when no helper is running/screenshot is failed
-                      e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
-                    }}
-                  />
+                  <>
+                    <img
+                      src={screenshotUrl}
+                      alt="LinkedIn browser live view"
+                      key={screenshotTick}
+                      className={`absolute inset-0 h-full w-full object-contain ${isControlling ? 'cursor-wait' : 'cursor-crosshair'}`}
+                      onClick={handleScreenshotClick}
+                      onLoad={() => setError(null)}
+                      onError={(e) => {
+                        console.warn("Screenshot load failed, showing placeholder.");
+                        e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
+                      }}
+                    />
+                    {isControlling && (
+                       <div className="absolute top-4 right-4 bg-white/90 backdrop-blur shadow-sm border border-slate-200 px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-bold text-slate-600 animate-pulse">
+                         <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
+                         SENDING COMMAND...
+                       </div>
+                    )}
+                  </>
                 )}
               </div>
               <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
@@ -790,8 +809,17 @@ export default function LinkedInLoginPage() {
                       type="text"
                       value={manualText}
                       onChange={(e) => setManualText(e.target.value)}
-                      placeholder="Type into active server browser field"
-                      className="form-input w-full pl-9"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          if (manualText) {
+                             void sendBrowserControl({ action: 'type', text: manualText });
+                             setManualText('');
+                          }
+                        }
+                      }}
+                      placeholder="Type into active server browser field..."
+                      className="form-input w-full pl-9 focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all"
                     />
                   </div>
                   <button
@@ -801,7 +829,7 @@ export default function LinkedInLoginPage() {
                       void sendBrowserControl({ action: 'type', text: manualText });
                       setManualText('');
                     }}
-                    className="px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                    className="px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-all flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Send className="h-4 w-4" />
                     Send
@@ -809,24 +837,24 @@ export default function LinkedInLoginPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
-                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'ENTER' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
-                    <CornerDownLeft className="h-4 w-4" />
+                  <button type="button" title="Press Enter key" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'ENTER' })} className="control-btn group">
+                    <CornerDownLeft className="h-4 w-4 text-slate-500 group-hover:text-slate-900 transition-colors" />
                     Enter
                   </button>
-                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'TAB' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
-                    <Keyboard className="h-4 w-4" />
+                  <button type="button" title="Press Tab key" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'key', key: 'TAB' })} className="control-btn group">
+                    <Keyboard className="h-4 w-4 text-slate-500 group-hover:text-slate-900 transition-colors" />
                     Tab
                   </button>
-                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: -520 })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
-                    <ArrowUp className="h-4 w-4" />
+                  <button type="button" title="Scroll Up" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: -520 })} className="control-btn group">
+                    <ArrowUp className="h-4 w-4 text-slate-500 group-hover:text-slate-900 transition-colors" />
                     Up
                   </button>
-                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: 520 })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
-                    <ArrowDown className="h-4 w-4" />
+                  <button type="button" title="Scroll Down" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'scroll', x: 680, y: 380, deltaY: 520 })} className="control-btn group">
+                    <ArrowDown className="h-4 w-4 text-slate-500 group-hover:text-slate-900 transition-colors" />
                     Down
                   </button>
-                  <button type="button" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'refresh' })} className="px-3 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2">
-                    <RefreshCcw className="h-4 w-4" />
+                  <button type="button" title="Reload Page" disabled={isControlling} onClick={() => void sendBrowserControl({ action: 'refresh' })} className="control-btn group">
+                    <RefreshCcw className="h-4 w-4 text-slate-500 group-hover:text-slate-900 transition-colors" />
                     Reload
                   </button>
                 </div>
@@ -838,20 +866,54 @@ export default function LinkedInLoginPage() {
                       type="url"
                       value={manualUrl}
                       onChange={(e) => setManualUrl(e.target.value)}
-                      placeholder="https://www.linkedin.com/login/"
-                      className="form-input w-full pl-9"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          if (manualUrl) void sendBrowserControl({ action: 'navigate', url: manualUrl });
+                        }
+                      }}
+                      placeholder="Open URL (e.g. https://www.linkedin.com/login/)"
+                      className="form-input w-full pl-9 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                     />
                   </div>
                   <button
                     type="button"
                     disabled={isControlling || !manualUrl}
                     onClick={() => void sendBrowserControl({ action: 'navigate', url: manualUrl })}
-                    className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                    className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 disabled:opacity-55 transition-all flex items-center justify-center gap-2 active:scale-95"
                   >
                     <MousePointerClick className="h-4 w-4" />
                     Open
                   </button>
                 </div>
+
+                <style jsx>{`
+                  .control-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 0.5rem;
+                    padding: 0.5rem 0.75rem;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 0.5rem;
+                    color: #334155;
+                    font-weight: 500;
+                    font-size: 0.875rem;
+                    transition: all 0.2s;
+                  }
+                  .control-btn:hover:not(:disabled) {
+                    background-color: #f8fafc;
+                    border-color: #cbd5e1;
+                    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                  }
+                  .control-btn:active:not(:disabled) {
+                    transform: scale(0.96);
+                  }
+                  .control-btn:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                  }
+                `}</style>
               </div>
             </article>
           </div>
