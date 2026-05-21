@@ -7,11 +7,18 @@ import ast
 from dataclasses import dataclass
 from pathlib import Path
 
-from .constants import (
-    DEFAULT_PROVIDER_RATE_LIMIT_PER_MINUTE,
-    DEFAULT_WORKFLOW_MAX_RERUNS,
-    MAX_PROVIDER_RATE_LIMIT_PER_MINUTE,
-)
+try:
+    from .constants import (
+        DEFAULT_PROVIDER_RATE_LIMIT_PER_MINUTE,
+        DEFAULT_WORKFLOW_MAX_RERUNS,
+        MAX_PROVIDER_RATE_LIMIT_PER_MINUTE,
+    )
+except ImportError:
+    from pipeline.constants import (
+        DEFAULT_PROVIDER_RATE_LIMIT_PER_MINUTE,
+        DEFAULT_WORKFLOW_MAX_RERUNS,
+        MAX_PROVIDER_RATE_LIMIT_PER_MINUTE,
+    )
 
 
 TRUTHY_VALUES = {"1", "true", "yes", "on"}

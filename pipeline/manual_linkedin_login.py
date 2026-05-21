@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 import time
+import datetime
 import traceback
 import json
 from pathlib import Path
@@ -36,6 +37,14 @@ os.environ.setdefault("HEADLESS", "true")
 IS_RENDER = os.name == 'posix' and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
+# Remove the directory of this script from sys.path to avoid name conflicts with 'config.py'
+script_dir = str(Path(__file__).resolve().parent)
+if script_dir in sys.path:
+    sys.path.remove(script_dir)
+
+if str(WORKSPACE_ROOT) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_ROOT))
+
 LINKEDIN_ROOT = WORKSPACE_ROOT / "linkdin_automation"
 if str(LINKEDIN_ROOT) not in sys.path:
     sys.path.append(str(LINKEDIN_ROOT))
@@ -44,7 +53,13 @@ if str(LINKEDIN_ROOT) not in sys.path:
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
-from modules.open_chrome import createChromeSession
+
+# Use absolute imports for modules in sys.path
+try:
+    from linkdin_automation.modules.open_chrome import createChromeSession
+except ImportError:
+    from modules.open_chrome import createChromeSession
+
 import runAiBot
 
 # --- STATE & LOCKS ---
@@ -90,6 +105,11 @@ CHROME_BLANK_MARKERS = [
     "chrome://",
     "new-tab-page",
 ]
+
+# --- LOGGING HELPER ---
+def log_event(msg: str):
+    timestamp = datetime.datetime.now().strftime("%H:%M:%S.%f")[:-3]
+    print(f"[{timestamp}] [HELPER] {msg}", flush=True)
 
 # --- JSON ONLY ERROR HANDLERS ---
 @app.errorhandler(NotFound)
@@ -166,17 +186,23 @@ def ensure_driver():
             _bind_run_ai_bot()
             return driver
             
-        print("[Flask Helper] Starting new Chrome session...", flush=True)
         # Use headless only on Render by default, but allow override
         headless_requested = os.environ.get("HEADLESS", "true").lower() == "true"
-        print(f"[Flask Helper] Launching browser (headless={headless_requested})...", flush=True)
+        log_event(f"Starting new Chrome session (Headless={headless_requested})...")
+        print(f"[DEBUG] Calling createChromeSession...", flush=True)
         
         o, d, a, w = createChromeSession(force_stable=True)
+        print(f"[DEBUG] createChromeSession returned.", flush=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()
         
         login_telemetry["startupUrl"] = driver.current_url
+        print(f"[DEBUG] Browser launched. Initial URL: {driver.current_url}", flush=True)
+        log_event(f"Browser launched. Initial URL: {driver.current_url}")
+        
+        print(f"[DEBUG] Navigating to LinkedIn...", flush=True)
         _ensure_linkedin_navigation(driver)
+        print(f"[DEBUG] Navigation done.", flush=True)
         login_telemetry["finalUrlAfterLaunch"] = driver.current_url
         login_telemetry["driverAlive"] = True
         
@@ -340,6 +366,7 @@ def _integer(value, default=0) -> int:
         return default
 
 def _dispatch_mouse_click(browser, x: int, y: int) -> None:
+    log_event(f"Dispatching CDP click at ({x}, {y})")
     try:
         browser.execute_cdp_cmd("Input.dispatchMouseEvent", {
             "type": "mousePressed",
@@ -355,10 +382,21 @@ def _dispatch_mouse_click(browser, x: int, y: int) -> None:
             "button": "left",
             "clickCount": 1,
         })
+        
+        # Check what element is at this point for debugging
+        el_info = browser.execute_script(
+            "const el = document.elementFromPoint(arguments[0], arguments[1]); return el ? {tag: el.tagName, id: el.id, class: el.className} : null;",
+            x, y
+        )
+        if el_info:
+            log_event(f"Clicked element: <{el_info['tag']} id='{el_info['id']}' class='{el_info['class']}'>")
+        else:
+            log_event("No element found at click point via elementFromPoint.")
         return
-    except Exception:
-        pass
+    except Exception as e:
+        log_event(f"CDP Click failed: {e}")
 
+    log_event("Falling back to JS click...")
     clicked = browser.execute_script(
         """
         const x = arguments[0];
@@ -368,26 +406,36 @@ def _dispatch_mouse_click(browser, x: int, y: int) -> None:
         el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: x, clientY: y }));
         el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX: x, clientY: y }));
         el.click();
+        if(typeof el.focus === 'function') el.focus();
         return true;
         """,
         x,
         y,
     )
     if not clicked:
+        log_event(f"JS Click fallback failed: No element at {x},{y}")
         raise RuntimeError(f"No clickable element at {x},{y}")
 
 def _dispatch_text(browser, text: str) -> None:
     if not text:
         return
+    log_event(f"Dispatching text input: '{text}'")
     try:
-        browser.execute_cdp_cmd("Input.insertText", {"text": text})
+        # We simulate individual characters to be more realistic and trigger event listeners
+        for char in text:
+            browser.execute_cdp_cmd("Input.insertText", {"text": char})
+            time.sleep(0.01)
         return
-    except Exception:
-        pass
+    except Exception as e:
+        log_event(f"CDP insertText failed: {e}")
+    
+    log_event("Falling back to Selenium send_keys...")
     ActionChains(browser).send_keys(text).perform()
 
 def _dispatch_key(browser, key: str) -> None:
     normalized = (key or "").strip().upper()
+    log_event(f"Dispatching key: {normalized}")
+    
     selenium_key = {
         "ENTER": Keys.ENTER,
         "TAB": Keys.TAB,
@@ -395,38 +443,60 @@ def _dispatch_key(browser, key: str) -> None:
         "BACKSPACE": Keys.BACKSPACE,
         "ARROWDOWN": Keys.ARROW_DOWN,
         "ARROWUP": Keys.ARROW_UP,
-    }.get(normalized)
-    cdp_key = {
-        "ENTER": ("Enter", "Enter", 13),
-        "TAB": ("Tab", "Tab", 9),
-        "ESCAPE": ("Escape", "Escape", 27),
-        "BACKSPACE": ("Backspace", "Backspace", 8),
-        "ARROWDOWN": ("ArrowDown", "ArrowDown", 40),
-        "ARROWUP": ("ArrowUp", "ArrowUp", 38),
+        "ARROWLEFT": Keys.ARROW_LEFT,
+        "ARROWRIGHT": Keys.ARROW_RIGHT,
+        "SPACE": Keys.SPACE,
+        "DELETE": Keys.DELETE,
     }.get(normalized)
 
-    if cdp_key:
-        key_name, code, virtual_code = cdp_key
+    # CDP keys with correct virtual codes
+    cdp_keys = {
+        "ENTER": {"key": "Enter", "code": "Enter", "native": 13, "windows": 13},
+        "TAB": {"key": "Tab", "code": "Tab", "native": 9, "windows": 9},
+        "ESCAPE": {"key": "Escape", "code": "Escape", "native": 27, "windows": 27},
+        "BACKSPACE": {"key": "Backspace", "code": "Backspace", "native": 8, "windows": 8},
+        "ARROWDOWN": {"key": "ArrowDown", "code": "ArrowDown", "native": 40, "windows": 40},
+        "ARROWUP": {"key": "ArrowUp", "code": "ArrowUp", "native": 38, "windows": 38},
+        "ARROWLEFT": {"key": "ArrowLeft", "code": "ArrowLeft", "native": 37, "windows": 37},
+        "ARROWRIGHT": {"key": "ArrowRight", "code": "ArrowRight", "native": 39, "windows": 39},
+        "SPACE": {"key": " ", "code": "Space", "native": 32, "windows": 32},
+        "DELETE": {"key": "Delete", "code": "Delete", "native": 46, "windows": 46},
+    }
+
+    cdp_info = cdp_keys.get(normalized)
+
+    if cdp_info:
         try:
+            # Full key cycle: keyDown -> char (if applicable) -> keyUp
             browser.execute_cdp_cmd("Input.dispatchKeyEvent", {
                 "type": "keyDown",
-                "key": key_name,
-                "code": code,
-                "windowsVirtualKeyCode": virtual_code,
+                "key": cdp_info["key"],
+                "code": cdp_info["code"],
+                "windowsVirtualKeyCode": cdp_info["windows"],
+                "nativeVirtualKeyCode": cdp_info["native"],
             })
+            if normalized in ["ENTER", "SPACE"]:
+                 browser.execute_cdp_cmd("Input.dispatchKeyEvent", {
+                    "type": "char",
+                    "text": cdp_info["key"],
+                })
             browser.execute_cdp_cmd("Input.dispatchKeyEvent", {
                 "type": "keyUp",
-                "key": key_name,
-                "code": code,
-                "windowsVirtualKeyCode": virtual_code,
+                "key": cdp_info["key"],
+                "code": cdp_info["code"],
+                "windowsVirtualKeyCode": cdp_info["windows"],
+                "nativeVirtualKeyCode": cdp_info["native"],
             })
             return
-        except Exception:
-            pass
+        except Exception as e:
+            log_event(f"CDP key dispatch failed for {normalized}: {e}")
 
-    if not selenium_key:
+    if selenium_key:
+        log_event(f"Falling back to Selenium send_keys for {normalized}")
+        ActionChains(browser).send_keys(selenium_key).perform()
+    else:
+        log_event(f"Unsupported key request: {key}")
         raise ValueError(f"Unsupported key: {key}")
-    ActionChains(browser).send_keys(selenium_key).perform()
 
 def _dispatch_scroll(browser, x: int, y: int, delta_y: int) -> None:
     try:
@@ -485,17 +555,32 @@ def _detect_status(browser):
     if "linkedin.com/login" in url:
         # Check if email field exists (robust check)
         try:
-            selectors = ["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']", "input[id*='email']"]
+            selectors = [
+                "#username", 
+                "input[name='session_key']", 
+                "input[type='email']", 
+                "input[id*='username']", 
+                "input[id*='email']",
+                ".login__form_input--floating #username",
+                "form.login__form input[type='text']"
+            ]
             found = False
             for s in selectors:
                 els = browser.find_elements(By.CSS_SELECTOR, s)
                 if any(el.is_displayed() for el in els):
+                    log_event(f"Login field found with selector: {s}")
                     found = True
                     break
             if found:
                 return "LOGIN_REQUIRED"
+            
+            log_event("Login URL detected but no visible login fields found. Checking for loading state...")
+            if any(m in title or m in page_source for m in ["loading", "wait", "authentic", "process"]):
+                return "LOGIN_IN_PROGRESS"
+                
             return "LOGIN_FIELDS_NOT_FOUND"
-        except:
+        except Exception as e:
+            log_event(f"Error checking login fields: {e}")
             return "LOGIN_FIELDS_NOT_FOUND"
     
     print(f"[Flask Helper] Unknown status. URL={url} Title={title}", flush=True)
@@ -741,9 +826,11 @@ def submit_credentials():
                 login_telemetry["lastAction"] = "Submitting login form"
                 _click_login_submit(browser, p_field)
                 login_telemetry["submitClicked"] = True
+                log_event("Sign-in button clicked successfully.")
             except Exception as e:
                 login_telemetry["lastAction"] = "Submit failed"
                 login_telemetry["lastError"] = traceback.format_exc()
+                log_event(f"Submit attempt failed: {e}")
                 return jsonify({"ok": False, "status": "SUBMIT_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
             
             # Wait for reaction

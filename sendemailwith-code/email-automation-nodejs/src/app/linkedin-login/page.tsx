@@ -43,6 +43,7 @@ type LinkedInStatusResponse = {
   driverAlive?: boolean;
   lastError?: string;
   lastLoginAction?: string;
+  windowSize?: { width: number; height: number };
 };
 
 type ResumeStatusResponse = {
@@ -93,6 +94,9 @@ export default function LinkedInLoginPage() {
   const [driverAlive, setDriverAlive] = useState(true);
   const [lastError, setLastError] = useState('');
   const [lastLoginAction, setLastLoginAction] = useState('None');
+  const [windowSize, setWindowSize] = useState({ width: 1280, height: 720 });
+  const [browserFocused, setBrowserFocused] = useState(false);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
     setStatus(data.status || 'LOGIN_REQUIRED');
@@ -112,6 +116,9 @@ export default function LinkedInLoginPage() {
     setDriverAlive(data.driverAlive !== false);
     setLastError(data.lastError || '');
     setLastLoginAction(data.lastLoginAction || 'None');
+    if (data.windowSize) {
+      setWindowSize(data.windowSize);
+    }
 
     // Auto-stop spinners on final states
     const finalStatuses = ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGIN_TIMEOUT', 'LOGIN_CHALLENGE_REQUIRED'];
@@ -120,6 +127,22 @@ export default function LinkedInLoginPage() {
       setIsSubmittingCode(false);
     }
   }, []);
+
+  // Update canvas when tick changes or image loads
+  useEffect(() => {
+    const img = new Image();
+    img.src = screenshotUrl;
+    img.onload = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      
+      // Clear and draw
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+  }, [screenshotTick]);
 
   // 1. Fetch Resume Status and Open Server Chrome Login
   useEffect(() => {
@@ -314,51 +337,60 @@ export default function LinkedInLoginPage() {
   };
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    // Only scroll if we are not already controlling to avoid spamming
     if (isControlling) return;
-    
-    // Check if mouse is over the image (we use relative positioning)
+    event.preventDefault();
     const deltaY = Math.round(event.deltaY);
-    if (Math.abs(deltaY) < 10) return;
+    if (Math.abs(deltaY) < 5) return;
 
     void sendBrowserControl({
       action: 'scroll',
-      deltaY: deltaY * 2, // Multiply for faster scrolling experience
+      deltaY: deltaY,
     });
   };
 
-  const handleScreenshotClick = async (event: React.MouseEvent<HTMLImageElement>) => {
-    const img = event.currentTarget;
-    if (isLoading || isControlling || !img.naturalWidth || !img.naturalHeight) {
-      return;
-    }
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!browserFocused || isControlling) return;
 
-    const rect = img.getBoundingClientRect();
-    const naturalRatio = img.naturalWidth / img.naturalHeight;
-    const rectRatio = rect.width / rect.height;
-    let renderedWidth = rect.width;
-    let renderedHeight = rect.height;
-    let offsetX = 0;
-    let offsetY = 0;
+    const specialKeys: Record<string, string> = {
+      'Enter': 'ENTER',
+      'Tab': 'TAB',
+      'Backspace': 'BACKSPACE',
+      'ArrowUp': 'ARROWUP',
+      'ArrowDown': 'ARROWDOWN',
+      'ArrowLeft': 'ARROWLEFT',
+      'ArrowRight': 'ARROWRIGHT',
+      'Escape': 'ESCAPE',
+      ' ': 'SPACE',
+      'Delete': 'DELETE',
+    };
 
-    if (rectRatio > naturalRatio) {
-      renderedWidth = rect.height * naturalRatio;
-      offsetX = (rect.width - renderedWidth) / 2;
-    } else {
-      renderedHeight = rect.width / naturalRatio;
-      offsetY = (rect.height - renderedHeight) / 2;
+    if (specialKeys[event.key]) {
+      event.preventDefault();
+      void sendBrowserControl({ action: 'key', key: specialKeys[event.key] });
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      // Normal character
+      event.preventDefault();
+      void sendBrowserControl({ action: 'type', text: event.key });
     }
+  };
 
-    const clickX = event.clientX - rect.left - offsetX;
-    const clickY = event.clientY - rect.top - offsetY;
-    if (clickX < 0 || clickY < 0 || clickX > renderedWidth || clickY > renderedHeight) {
-      return;
-    }
+  const handleBrowserAction = async (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas || isLoading || isControlling) return;
+
+    const rect = canvas.getBoundingClientRect();
+    
+    // Canvas coordinates are 1:1 with windowSize if we set them that way
+    const scaleX = windowSize.width / rect.width;
+    const scaleY = windowSize.height / rect.height;
+
+    const x = Math.round((event.clientX - rect.left) * scaleX);
+    const y = Math.round((event.clientY - rect.top) * scaleY);
 
     await sendBrowserControl({
       action: 'click',
-      x: Math.round((clickX / renderedWidth) * img.naturalWidth),
-      y: Math.round((clickY / renderedHeight) * img.naturalHeight),
+      x,
+      y,
     });
   };
 
@@ -833,8 +865,12 @@ export default function LinkedInLoginPage() {
               </div>
 
               <div 
-                className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group"
+                className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group outline-none"
                 onWheel={handleWheel}
+                onKeyDown={handleKeyDown}
+                onFocus={() => setBrowserFocused(true)}
+                onBlur={() => setBrowserFocused(false)}
+                tabIndex={0}
               >
                 {isLoading ? (
                   <div className="text-center space-y-3">
@@ -843,21 +879,23 @@ export default function LinkedInLoginPage() {
                   </div>
                 ) : (
                   <>
-                    <img
-                      src={screenshotUrl}
-                      alt="LinkedIn browser live view"
+                    <canvas
+                      ref={canvasRef}
+                      width={windowSize.width}
+                      height={windowSize.height}
+                      onClick={handleBrowserAction}
                       className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${isControlling ? 'cursor-wait opacity-80' : 'cursor-crosshair'}`}
-                      onClick={handleScreenshotClick}
-                      onLoad={() => {
-                        setError(null);
-                        // Prevent flicker by only showing image once loaded
-                      }}
-                      loading="eager"
-                      onError={(e) => {
-                        console.warn("Screenshot load failed, showing placeholder.");
-                        e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
-                      }}
                     />
+                    
+                    {!browserFocused && !isControlling && (
+                       <div className="absolute inset-0 flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px] pointer-events-none group-hover:opacity-100 opacity-0 transition-opacity">
+                         <div className="bg-white/90 px-4 py-2 rounded-lg shadow-xl border border-slate-200 text-sm font-semibold text-slate-700 flex items-center gap-2">
+                           <MousePointerClick className="h-4 w-4" />
+                           Click to Control Browser
+                         </div>
+                       </div>
+                    )}
+
                     {isControlling && (
                        <div className="absolute top-4 right-4 bg-white/90 backdrop-blur shadow-sm border border-slate-200 px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-bold text-slate-600 animate-pulse transition-all">
                          <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
