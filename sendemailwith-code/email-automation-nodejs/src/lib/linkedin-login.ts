@@ -30,7 +30,7 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs =
 
 async function helperIsHealthy(): Promise<boolean> {
   try {
-    const response = await fetchWithTimeout(helperUrl('/health'), { cache: 'no-store' }, 500);
+    const response = await fetchWithTimeout(helperUrl('/health'), { cache: 'no-store' }, 2000);
     return response.ok;
   } catch {
     return false;
@@ -38,11 +38,21 @@ async function helperIsHealthy(): Promise<boolean> {
 }
 
 export async function ensureManualLoginHelper(): Promise<void> {
-  // 1. Check helper health first
-  if (await helperIsHealthy()) {
-    console.log('[linkedin-login] Helper health OK');
-    console.log('[linkedin-login] Helper ready');
-    return;
+  // 1. Pre-spawn polling: Poll /health for up to 10 seconds to see if helper is already booting/running
+  const prePollStart = Date.now();
+  while (Date.now() - prePollStart < 10_000) {
+    if (await helperIsHealthy()) {
+      console.log('[linkedin-login] Helper health OK');
+      console.log('[linkedin-login] Helper ready');
+      return;
+    }
+    // Check if helper started spawning in another request during our pre-poll loop
+    if (helperStartingPromise) {
+      console.log('[linkedin-login] Helper already starting, waiting');
+      await helperStartingPromise;
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 
   // 2. If already starting, wait for the existing startup instead of spawning again
