@@ -167,10 +167,9 @@ export default function LinkedInLoginPage() {
     };
   }, [applyLoginState]);
 
-  // 2. Poll Status and Screenshot Every 2 Seconds
   useEffect(() => {
     const interval = setInterval(async () => {
-      if (isLoading || isSubmitting || isChecking || isSubmittingCode) {
+      if (isLoading || isSubmitting || isChecking || isSubmittingCode || isControlling) {
         return;
       }
 
@@ -181,12 +180,12 @@ export default function LinkedInLoginPage() {
           applyLoginState(data);
         }
       } catch {
-        // Silently ignore polling errors to keep UI smooth
+        // Silently ignore polling errors
       }
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [applyLoginState, isChecking, isLoading, isSubmitting, isSubmittingCode]);
+  }, [applyLoginState, isChecking, isLoading, isSubmitting, isSubmittingCode, isControlling]);
 
   // 3. Handle Auto-start Job Apply when LOGIN_SUCCESS is detected
   useEffect(() => {
@@ -251,7 +250,6 @@ export default function LinkedInLoginPage() {
       const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to control server browser.');
       if (data.ok !== false) {
         applyLoginState(data);
-        setInfoMessage(null);
       } else {
         setError(data.error || 'Server browser control failed.');
       }
@@ -259,8 +257,74 @@ export default function LinkedInLoginPage() {
       setError(controlErr instanceof Error ? controlErr.message : 'Failed to control server browser.');
     } finally {
       setIsControlling(false);
-      setScreenshotTick(Date.now());
+      // No forced tick here, the interval will catch it
     }
+  };
+
+  const handleFillField = async (type: 'email' | 'password' | 'code') => {
+    let value = '';
+    if (type === 'email') value = username;
+    else if (type === 'password') value = password;
+    else if (type === 'code') value = verificationCode;
+
+    if (!value) {
+      setError(`Please enter ${type} first.`);
+      return;
+    }
+
+    setIsControlling(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/linkedin-login/fill-field', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, value }),
+      });
+      const data = await readApiJson<LinkedInStatusResponse>(res, `Failed to fill ${type}.`);
+      if (data.ok !== false) {
+        applyLoginState(data);
+        setInfoMessage(`${type.charAt(0).toUpperCase() + type.slice(1)} filled successfully.`);
+      } else {
+        setError(data.error || `Failed to fill ${type}.`);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : `Failed to fill ${type}.`);
+    } finally {
+      setIsControlling(false);
+    }
+  };
+
+  const handleClickLogin = async () => {
+    setIsControlling(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/linkedin-login/click-login', { method: 'POST' });
+      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to click login.');
+      if (data.ok !== false) {
+        applyLoginState(data);
+        setInfoMessage('Login button clicked.');
+      } else {
+        setError(data.error || 'Failed to click login.');
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to click login.');
+    } finally {
+      setIsControlling(false);
+    }
+  };
+
+  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    // Only scroll if we are not already controlling to avoid spamming
+    if (isControlling) return;
+    
+    // Check if mouse is over the image (we use relative positioning)
+    const deltaY = Math.round(event.deltaY);
+    if (Math.abs(deltaY) < 10) return;
+
+    void sendBrowserControl({
+      action: 'scroll',
+      deltaY: deltaY * 2, // Multiply for faster scrolling experience
+    });
   };
 
   const handleScreenshotClick = async (event: React.MouseEvent<HTMLImageElement>) => {
@@ -549,120 +613,116 @@ export default function LinkedInLoginPage() {
                     </span>
                   </div>
 
-                  <form onSubmit={handleSubmitLogin} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        LinkedIn Email
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        disabled={isLoading || isSubmitting || !resumeUploaded}
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="email@example.com"
-                        className="form-input w-full"
-                      />
-                    </div>
+                  <div className="space-y-6">
+                    {/* Granular Credentials Section */}
+                    <div className="p-4 border border-slate-200 rounded-xl bg-slate-50/30 space-y-4">
+                      <h4 className="text-sm font-bold text-slate-700 uppercase tracking-tight">Step 1: Credentials</h4>
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-[1fr_auto] gap-2">
+                          <input
+                            type="email"
+                            required
+                            disabled={isLoading || isControlling || !resumeUploaded}
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            placeholder="LinkedIn Email"
+                            className="form-input w-full"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleFillField('email')}
+                            disabled={isLoading || isControlling || !username}
+                            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            Fill Email
+                          </button>
+                        </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        LinkedIn Password
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        disabled={isLoading || isSubmitting || !resumeUploaded}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="form-input w-full"
-                      />
-                    </div>
+                        <div className="grid grid-cols-[1fr_auto] gap-2">
+                          <input
+                            type="password"
+                            required
+                            disabled={isLoading || isControlling || !resumeUploaded}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder="LinkedIn Password"
+                            className="form-input w-full"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleFillField('password')}
+                            disabled={isLoading || isControlling || !password}
+                            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            Fill Pass
+                          </button>
+                        </div>
 
-                    <div className="pt-2 flex gap-3">
-                      <button
-                        type="submit"
-                        disabled={isLoading || isSubmitting || !resumeUploaded}
-                        className="flex-1 px-4 py-2 bg-slate-950 text-white rounded-lg font-medium text-sm hover:bg-slate-800 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Logging in...
-                          </>
-                        ) : (
-                          'Attempt Credentials Login'
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleCheckStatus}
-                        disabled={isLoading || isChecking || isSubmitting}
-                        className="px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
-                      >
-                        {isChecking ? (
-                          <>
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Checking...
-                          </>
-                        ) : (
-                          'Check Status'
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleDebugPing}
-                        className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
-                      >
-                        Debug Ping Helper
-                      </button>
-                    </div>
-                  </form>
-
-                  {(status === 'LOGIN_CHALLENGE_REQUIRED' || status.startsWith('CODE_')) && (
-                    <form onSubmit={handleSubmitCode} className="mt-6 pt-6 border-t border-slate-100 space-y-4">
-                      <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-amber-600 mb-1.5">
-                          Enter Verification Code
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          disabled={isLoading || isSubmittingCode}
-                          value={verificationCode}
-                          onChange={(e) => setVerificationCode(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              void handleSubmitCode(new Event('submit') as unknown as React.FormEvent);
-                            }
-                          }}
-                          placeholder="e.g. 123456"
-                          className="form-input w-full border-amber-200 focus:border-amber-500 focus:ring-amber-500"
-                        />
-                      </div>
-
-                      <div className="pt-2">
                         <button
-                          type="submit"
-                          disabled={isLoading || isSubmittingCode}
-                          className="w-full px-4 py-2 bg-amber-600 text-white rounded-lg font-medium text-sm hover:bg-amber-700 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                          type="button"
+                          onClick={() => void handleClickLogin()}
+                          disabled={isLoading || isControlling || !resumeUploaded}
+                          className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-lg font-bold text-sm hover:bg-slate-800 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                          {isSubmittingCode ? (
-                            <>
-                              <LoaderCircle className="h-4 w-4 animate-spin" />
-                              Submitting Verification Code...
-                            </>
-                          ) : (
-                            'Submit Verification Code'
-                          )}
+                          Sign In / Submit Form
                         </button>
                       </div>
-                    </form>
-                  )}
+                    </div>
+
+                    {/* Verification Section */}
+                    <div className="p-4 border border-amber-200 rounded-xl bg-amber-50/30 space-y-4">
+                      <h4 className="text-sm font-bold text-amber-700 uppercase tracking-tight">Step 2: Verification</h4>
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-[1fr_auto] gap-2">
+                          <input
+                            type="text"
+                            required
+                            disabled={isLoading || isControlling}
+                            value={verificationCode}
+                            onChange={(e) => setVerificationCode(e.target.value)}
+                            placeholder="6-digit Code"
+                            className="form-input w-full border-amber-200"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleFillField('code')}
+                            disabled={isLoading || isControlling || !verificationCode}
+                            className="px-3 py-2 bg-white border border-amber-200 rounded-lg text-xs font-semibold hover:bg-amber-50 disabled:opacity-50"
+                          >
+                            Fill Code
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => void handleSubmitCode(e as unknown as React.FormEvent)}
+                          disabled={isLoading || isControlling || !verificationCode}
+                          className="w-full px-4 py-2.5 bg-amber-600 text-white rounded-lg font-bold text-sm hover:bg-amber-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                        >
+                          Submit Verification Code
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                       <button
+                          type="button"
+                          onClick={handleCheckStatus}
+                          disabled={isLoading || isChecking || isControlling}
+                          className="flex-1 px-4 py-2 border border-slate-200 rounded-lg text-slate-700 font-medium text-sm hover:bg-slate-50 disabled:opacity-55 transition-colors flex items-center justify-center gap-2"
+                        >
+                          <RefreshCcw className={`h-4 w-4 ${isChecking ? 'animate-spin' : ''}`} />
+                          Check Login Status
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDebugPing}
+                          className="px-4 py-2 border border-blue-200 rounded-lg text-blue-700 font-medium text-sm hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                        >
+                          Ping
+                        </button>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
@@ -772,7 +832,10 @@ export default function LinkedInLoginPage() {
                 </span>
               </div>
 
-              <div className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group">
+              <div 
+                className="relative flex-1 min-h-[500px] border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex items-center justify-center group"
+                onWheel={handleWheel}
+              >
                 {isLoading ? (
                   <div className="text-center space-y-3">
                     <LoaderCircle className="mx-auto h-8 w-8 animate-spin text-slate-400" />
@@ -783,19 +846,22 @@ export default function LinkedInLoginPage() {
                     <img
                       src={screenshotUrl}
                       alt="LinkedIn browser live view"
-                      key={screenshotTick}
-                      className={`absolute inset-0 h-full w-full object-contain ${isControlling ? 'cursor-wait' : 'cursor-crosshair'}`}
+                      className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${isControlling ? 'cursor-wait opacity-80' : 'cursor-crosshair'}`}
                       onClick={handleScreenshotClick}
-                      onLoad={() => setError(null)}
+                      onLoad={() => {
+                        setError(null);
+                        // Prevent flicker by only showing image once loaded
+                      }}
+                      loading="eager"
                       onError={(e) => {
                         console.warn("Screenshot load failed, showing placeholder.");
                         e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>';
                       }}
                     />
                     {isControlling && (
-                       <div className="absolute top-4 right-4 bg-white/90 backdrop-blur shadow-sm border border-slate-200 px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-bold text-slate-600 animate-pulse">
+                       <div className="absolute top-4 right-4 bg-white/90 backdrop-blur shadow-sm border border-slate-200 px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-bold text-slate-600 animate-pulse transition-all">
                          <div className="h-1.5 w-1.5 rounded-full bg-blue-500"></div>
-                         SENDING COMMAND...
+                         SENDING...
                        </div>
                     )}
                   </>

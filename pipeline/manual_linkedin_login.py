@@ -59,6 +59,7 @@ login_telemetry = {
     "pageTitle": "N/A",
     "driverAlive": False,
     "lastAction": "Initializing",
+    "windowSize": {"width": 1280, "height": 720},
     "typedEmail": False,
     "typedPassword": False,
     "submitButtonFound": False,
@@ -179,6 +180,12 @@ def ensure_driver():
         login_telemetry["finalUrlAfterLaunch"] = driver.current_url
         login_telemetry["driverAlive"] = True
         
+        try:
+            size = driver.get_window_size()
+            login_telemetry["windowSize"] = size
+        except:
+            pass
+            
         print(f"[Flask Helper] Browser ready. URL: {driver.current_url}", flush=True)
         return driver
 
@@ -423,6 +430,8 @@ def _dispatch_key(browser, key: str) -> None:
 
 def _dispatch_scroll(browser, x: int, y: int, delta_y: int) -> None:
     try:
+        # Normalize delta_y for CDP (some versions expect different scales)
+        # Typically 100-500 is a good range.
         browser.execute_cdp_cmd("Input.dispatchMouseEvent", {
             "type": "mouseWheel",
             "x": x,
@@ -431,8 +440,8 @@ def _dispatch_scroll(browser, x: int, y: int, delta_y: int) -> None:
             "deltaY": delta_y,
         })
         return
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[Flask Helper] CDP Scroll failed: {e}")
     browser.execute_script("window.scrollBy(0, arguments[0]);", delta_y)
 
 def _detect_status(browser):
@@ -531,6 +540,7 @@ def current_state():
             "authCookiesDetected": login_telemetry["authCookiesExist"],
             "lastError": login_telemetry["lastError"] if login_telemetry["lastError"] != "None" else "",
             "lastLoginAction": login_telemetry["lastAction"],
+            "windowSize": login_telemetry.get("windowSize", {"width": 1280, "height": 720}),
             "telemetry": login_telemetry
         }
 
@@ -758,6 +768,63 @@ def submit_credentials():
             tb = traceback.format_exc()
             login_telemetry["lastError"] = f"{str(e)}\\n{tb}"
             return jsonify({"ok": False, "error": f"Automation Error: {str(e)}", "details": tb}), 500
+
+
+@app.route("/fill-field", methods=["POST"])
+def fill_field():
+    data = request.get_json(silent=True) or {}
+    field_type = str(data.get("type") or "").lower()
+    value = str(data.get("value") or "")
+    
+    if not field_type or not value:
+        return jsonify({"ok": False, "status": "MISSING_PARAMS", "error": "Missing field type or value"}), 400
+
+    selectors_map = {
+        "email": ["#username", "input[name='session_key']", "input[type='email']", "input[id*='username']"],
+        "password": ["#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"],
+        "code": ["input[name='pin']", "input[name='verification_code']", "input[id*='code']", "input[aria-label*='code']"]
+    }
+
+    selectors = selectors_map.get(field_type)
+    if not selectors:
+        return jsonify({"ok": False, "status": "INVALID_TYPE", "error": f"Invalid field type: {field_type}"}), 400
+
+    try:
+        with driver_lock:
+            browser = ensure_driver()
+            found = False
+            for s in selectors:
+                try:
+                    el = browser.find_element(By.CSS_SELECTOR, s)
+                    if el.is_displayed():
+                        _set_text_field(browser, el, value, field_type)
+                        if field_type == "email": login_telemetry["typedEmail"] = True
+                        if field_type == "password": login_telemetry["typedPassword"] = True
+                        login_telemetry["lastAction"] = f"Filled {field_type}"
+                        found = True
+                        break
+                except:
+                    continue
+            
+            if not found:
+                 return jsonify({"ok": False, "status": "FIELD_NOT_FOUND", "error": f"Could not find {field_type} field"}), 404
+            
+            return jsonify(current_state())
+    except Exception as e:
+        return jsonify({"ok": False, "status": "FILL_FAILED", "error": str(e)}), 500
+
+@app.route("/click-login", methods=["POST"])
+def click_login():
+    try:
+        with driver_lock:
+            browser = ensure_driver()
+            login_telemetry["lastAction"] = "Clicking Login/Submit"
+            _click_login_submit(browser)
+            login_telemetry["submitClicked"] = True
+            time.sleep(2)
+            return jsonify(current_state())
+    except Exception as e:
+        return jsonify({"ok": False, "status": "CLICK_FAILED", "error": str(e)}), 500
 
 
 @app.route("/submit-code", methods=["POST"])
