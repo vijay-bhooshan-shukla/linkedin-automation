@@ -313,6 +313,10 @@ def is_logged_in_LN() -> bool:
     Function to check if user is logged-in in LinkedIn
     * Returns: `True` if user is logged-in or `False` if not
     '''
+    try:
+        if driver.get_cookie("li_at"): return True
+    except:
+        pass
     current_url = (driver.current_url or "").lower()
     if "linkedin.com/feed" in current_url: return True
     if any(marker in current_url for marker in ("/login", "/uas/login", "/checkpoint", "/challenge")): return False
@@ -3227,8 +3231,11 @@ def main() -> dict[str, str | int | bool]:
         options, driver, actions, wait = initializeChromeSession()
         screenshot(driver, "01_browser_started", "browser_started")
         tabs_count = len(driver.window_handles)
-        driver.get("https://www.linkedin.com/login")
-        print_lg("LinkedIn opened")
+        
+        # Check active session first by navigating to /feed/
+        print_lg("Checking active session... Navigating to LinkedIn Feed.")
+        driver.get("https://www.linkedin.com/feed/")
+        buffer(2)
         
         # Validation Logs for Dashboard
         print_lg(f"CURRENT_URL={driver.current_url}")
@@ -3239,7 +3246,17 @@ def main() -> dict[str, str | int | bool]:
         print_lg(f"LOGIN_REQUIRED={str(not is_logged_in).lower()}")
         
         if not is_logged_in:
-            print_lg("LinkedIn login session missing. Attempting login...")
+            print_lg("LinkedIn login session missing. Redirecting to login page...")
+            driver.get("https://www.linkedin.com/login")
+            buffer(2)
+            print_lg("LinkedIn opened")
+            
+            # Validation Logs for Login Page
+            print_lg(f"CURRENT_URL={driver.current_url}")
+            print_lg(f"PAGE_TITLE={driver.title}")
+            screenshot(driver, "02_linkedin_loaded", "linkedin_loaded")
+            
+            print_lg("Attempting login...")
             if not login_LN():
                 pipeline_failed = True
                 session_end_reason = "LinkedIn session invalid or expired. Please login/upload cookies."

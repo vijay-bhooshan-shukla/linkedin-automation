@@ -304,6 +304,16 @@ def _fill_credentials(browser, email: str, password: str, navigate: bool = False
     log_event(f"Password filled using selector: {password_selector[1]}")
 
 def _click_login_submit(browser) -> None:
+    # Verify email/password fields are not empty on the page before submit
+    email_el, _ = _find_visible_element(browser, EMAIL_SELECTORS)
+    pass_el, _ = _find_visible_element(browser, PASSWORD_SELECTORS)
+    email_val = (email_el.get_attribute("value") or "").strip()
+    pass_val = (pass_el.get_attribute("value") or "").strip()
+    if not email_val:
+        raise RuntimeError("Email field on page is empty before click!")
+    if not pass_val:
+        raise RuntimeError("Password field on page is empty before click!")
+
     login_telemetry["submitButtonFound"] = False
     login_telemetry["submitButtonText"] = "N/A"
     button, selector_used = _find_visible_element(browser, SUBMIT_SELECTORS, require_enabled=True)
@@ -311,6 +321,7 @@ def _click_login_submit(browser) -> None:
     login_telemetry["submitButtonText"] = (getattr(button, "text", "") or selector_used[1]).strip()
     button.click()
     log_event(f"Sign-in button clicked using selector: {selector_used[1]}")
+    login_telemetry["submitClicked"] = "YES"
 
 def _coordinate(value, default=0) -> int:
     try:
@@ -620,6 +631,22 @@ def health():
 
 @app.route("/start", methods=["POST"])
 def start_login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+    password = str(data.get("password") or data.get("linkedinPassword") or "")
+
+    email_present = str(bool(email)).lower()
+    password_present = str(bool(password)).lower()
+    print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
+
+    if not email or not password:
+        return jsonify({
+            "ok": False,
+            "status": "MISSING_CREDENTIALS",
+            "error": "Missing email/password. Login not attempted.",
+            "receivedKeys": list(data.keys())
+        }), 400
+
     with driver_lock:
         browser = ensure_driver()
         _ensure_linkedin_navigation(browser)
@@ -644,6 +671,21 @@ def get_screenshot():
 @app.route("/control", methods=["POST"])
 def control_browser():
     data = request.get_json(silent=True) or {}
+    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+    password = str(data.get("password") or data.get("linkedinPassword") or "")
+
+    email_present = str(bool(email)).lower()
+    password_present = str(bool(password)).lower()
+    print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
+
+    if not email or not password:
+        return jsonify({
+            "ok": False,
+            "status": "MISSING_CREDENTIALS",
+            "error": "Missing email/password. Login not attempted.",
+            "receivedKeys": list(data.keys())
+        }), 400
+
     action = str(data.get("action") or "").strip().lower()
 
     try:
@@ -768,6 +810,21 @@ def submit_credentials():
 @app.route("/fill-field", methods=["POST"])
 def fill_field():
     data = request.get_json(silent=True) or {}
+    email = str(data.get("email") or data.get("linkedinEmail") or "").strip()
+    password = str(data.get("password") or data.get("linkedinPassword") or "")
+
+    email_present = str(bool(email)).lower()
+    password_present = str(bool(password)).lower()
+    print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
+
+    if not email or not password:
+        return jsonify({
+            "ok": False,
+            "status": "MISSING_CREDENTIALS",
+            "error": "Missing email/password. Login not attempted.",
+            "receivedKeys": list(data.keys())
+        }), 400
+
     field_type = str(data.get("field") or data.get("type") or "").lower()
     value = str(data.get("value") or "")
     
@@ -820,8 +877,9 @@ def click_login():
     password = str(data.get("password") or data.get("linkedinPassword") or "")
     action = str(data.get("action") or "login").strip().lower()
 
-    print(f"CLICK_LOGIN_KEYS={list(data.keys())}", flush=True)
-    print(f"emailPresent={str(bool(email)).lower()} passwordPresent={str(bool(password)).lower()} action={action}", flush=True)
+    email_present = str(bool(email)).lower()
+    password_present = str(bool(password)).lower()
+    print(f"emailPresent={email_present} passwordPresent={password_present}", flush=True)
 
     if not email or not password:
         return jsonify({
@@ -854,22 +912,57 @@ def submit_code():
     try:
         with driver_lock:
             browser = ensure_driver()
-            code_js = """
-                const v = arguments[0];
-                const i = document.querySelector('input[name="pin"], input[name="verification_code"], input[id*="code"], input[aria-label*="code"]');
-                if (!i) return false;
-                i.value = v; i.dispatchEvent(new Event('input',{bubbles:true}));
-                const b = Array.from(document.querySelectorAll("button, input[type='submit']")).find(el => {
-                    const t = (el.innerText || el.value || "").toLowerCase();
-                    return t.includes("submit") || t.includes("verify") || t.includes("continue");
-                });
-                if (b) { b.click(); return true; }
-                return false;
-            """
-            if browser.execute_script(code_js, code):
-                time.sleep(2)
-                return jsonify(current_state())
-            return jsonify({"ok": False, "status": "CODE_FIELD_NOT_FOUND"}), 400
+            # Try to find the code input element using pure Selenium
+            code_selectors = [
+                (By.CSS_SELECTOR, "input[name='pin']"),
+                (By.CSS_SELECTOR, "input[name='verification_code']"),
+                (By.CSS_SELECTOR, "input[id*='code']"),
+                (By.CSS_SELECTOR, "input[aria-label*='code']"),
+                (By.CSS_SELECTOR, "input[type='text'][maxlength='6']"),
+            ]
+            
+            code_el = None
+            for by, sel in code_selectors:
+                try:
+                    el = browser.find_element(by, sel)
+                    if el.is_displayed():
+                        code_el = el
+                        break
+                except:
+                    continue
+            
+            if not code_el:
+                return jsonify({"ok": False, "status": "CODE_FIELD_NOT_FOUND"}), 400
+            
+            # Fill OTP code
+            code_el.click()
+            code_el.clear()
+            code_el.send_keys(code)
+            
+            # Try to find submit button
+            submit_selectors = [
+                (By.CSS_SELECTOR, "button[type='submit']"),
+                (By.CSS_SELECTOR, "#email-pin-submit-button"),
+                (By.XPATH, '//button[contains(., "Submit") or contains(., "Verify") or contains(., "Continue")]'),
+                (By.CSS_SELECTOR, "input[type='submit']"),
+            ]
+            
+            submit_el = None
+            for by, sel in submit_selectors:
+                try:
+                    el = browser.find_element(by, sel)
+                    if el.is_displayed():
+                        submit_el = el
+                        break
+                except:
+                    continue
+            
+            if not submit_el:
+                return jsonify({"ok": False, "status": "SUBMIT_BUTTON_NOT_FOUND"}), 400
+                
+            submit_el.click()
+            time.sleep(3)
+            return jsonify(current_state())
     except Exception as e: return jsonify({"ok": False, "error": str(e)}), 500
 
 @app.route("/validate-session", methods=["GET"])
@@ -898,5 +991,12 @@ if __name__ == "__main__":
         print(f"FLASK_ROUTE: {rule}", flush=True)
     print("--------------------------------", flush=True)
     
+    # Pre-warm Chrome once on server startup
+    try:
+        print("[Flask Helper] Pre-warming Chrome browser session...", flush=True)
+        ensure_driver()
+    except Exception as e:
+        print(f"[Flask Helper] Error pre-warming Chrome session: {e}", flush=True)
+
     port = int(os.environ.get("MANUAL_LOGIN_HELPER_PORT", 8765))
     app.run(host="0.0.0.0", port=port, threaded=True)

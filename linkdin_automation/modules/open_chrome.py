@@ -52,6 +52,10 @@ def _running_on_hosted_linux() -> bool:
 def _should_run_headless(force_headless: bool | None = None) -> bool:
     if force_headless is not None:
         return force_headless
+    # If HEADLESS is explicitly set to false, do not run headless
+    headless_env = os.environ.get("HEADLESS", "").strip().lower()
+    if headless_env in {"0", "false", "no", "off"}:
+        return False
     if _env_truthy("PIPELINE_DISABLE_HEADLESS") or _env_truthy("PIPELINE_USE_XVFB"):
         return False
     return bool(run_in_background or os.environ.get("RENDER") or _env_truthy("PIPELINE_CHROME_HEADLESS"))
@@ -217,7 +221,47 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
     print_lg("Browser launch started")
     make_directories([file_name,failed_file_name,screenshot_folder_path,default_resume_path,generated_resume_path+"/temp"])
     use_stealth_mode = stealth_mode and not force_stable and not _running_on_hosted_linux()
-    # Set up WebDriver with Chrome Profile
+    
+    # 1. Try to attach to an existing Chrome debugger port 9222 if active
+    import socket
+    debugger_active = False
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(0.5)
+            s.connect(("127.0.0.1", 9222))
+            debugger_active = True
+    except Exception:
+        pass
+
+    if debugger_active:
+        print_lg("Chrome remote debugger detected on port 9222. Attaching to existing session...")
+        if use_stealth_mode:
+            try:
+                import undetected_chromedriver as uc
+                options = uc.ChromeOptions()
+            except Exception as error:
+                raise RuntimeError("undetected_chromedriver is unavailable for this Python environment.") from error
+        else:
+            options = Options()
+        
+        options.debugger_address = "127.0.0.1:9222"
+        try:
+            if use_stealth_mode:
+                driver = _create_undetected_chrome(options)
+            else:
+                service = _build_chrome_service()
+                if service is None:
+                    driver = webdriver.Chrome(options=options)
+                else:
+                    driver = webdriver.Chrome(service=service, options=options)
+            wait = WebDriverWait(driver, 5)
+            actions = ActionChains(driver)
+            print_lg("Successfully attached to existing Chrome session on port 9222")
+            return options, driver, actions, wait
+        except Exception as attach_err:
+            print_lg(f"Failed to attach to existing Chrome debugging session: {attach_err}. Proceeding to launch a new Chrome process.")
+
+    # Set up WebDriver with Chrome Profile for a new session
     if use_stealth_mode:
         try:
             import undetected_chromedriver as uc
@@ -228,6 +272,7 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options = Options()
     
     options.add_argument('--window-size=1365,900')
+    options.add_argument('--remote-debugging-port=9222')
     
     if os.name == 'posix':
         chrome_binary = _detect_chrome_binary()
@@ -248,7 +293,6 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument('--password-store=basic')
         options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
-        options.add_argument('--remote-debugging-port=0')
         options.add_argument('--window-size=1365,900')
         options.add_argument('--no-first-run')
         options.add_argument('--no-default-browser-check')
@@ -268,25 +312,34 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
 
     print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
     
-    env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
-    profile_dir = find_default_profile_directory()
-    if env_override:
-        pathlib.Path(env_override).mkdir(parents=True, exist_ok=True)
-        print_lg(f"Using BROWSER_PROFILE_DIR from environment: {env_override}")
-        options.add_argument(f"--user-data-dir={env_override}")
-    elif _running_on_hosted_linux():
-        pipeline_profile_dir = _profile_dir_for_attempt(isRetry, force_stable)
-        pathlib.Path(pipeline_profile_dir).mkdir(parents=True, exist_ok=True)
-        print_lg(f"Using isolated pipeline Chrome profile: {pipeline_profile_dir}")
-        options.add_argument(f"--user-data-dir={pipeline_profile_dir}")
-    elif isRetry:
-        print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
-        options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
-    elif profile_dir and not safe_mode:
-        options.add_argument(f"--user-data-dir={profile_dir}")
+    # Force persistent directory on Render
+    render_profile = "/app/data/chrome/linkedin-profile"
+    is_render = (os.name == 'posix' and (os.path.exists("/app") or os.getenv("RENDER") == "true"))
+    
+    if is_render:
+        os.makedirs(render_profile, exist_ok=True)
+        print_lg(f"Render detected. Forcing persistent Chrome profile: {render_profile}")
+        options.add_argument(f"--user-data-dir={render_profile}")
     else:
-        print_lg("Logging in with a guest profile, Web history will not be saved!")
-        options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+        env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
+        profile_dir = find_default_profile_directory()
+        if env_override:
+            pathlib.Path(env_override).mkdir(parents=True, exist_ok=True)
+            print_lg(f"Using BROWSER_PROFILE_DIR from environment: {env_override}")
+            options.add_argument(f"--user-data-dir={env_override}")
+        elif _running_on_hosted_linux():
+            pipeline_profile_dir = _profile_dir_for_attempt(isRetry, force_stable)
+            pathlib.Path(pipeline_profile_dir).mkdir(parents=True, exist_ok=True)
+            print_lg(f"Using isolated pipeline Chrome profile: {pipeline_profile_dir}")
+            options.add_argument(f"--user-data-dir={pipeline_profile_dir}")
+        elif isRetry:
+            print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
+            options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+        elif profile_dir and not safe_mode:
+            options.add_argument(f"--user-data-dir={profile_dir}")
+        else:
+            print_lg("Logging in with a guest profile, Web history will not be saved!")
+            options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
         
     if use_stealth_mode:
         print_lg("Creating undetected Chrome driver...")
