@@ -116,11 +116,23 @@ CHROME_BLANK_MARKERS = [
 EMAIL_SELECTORS = [
     (By.ID, "username"),
     (By.NAME, "session_key"),
+    (By.CSS_SELECTOR, "input[type='email']"),
+    (By.CSS_SELECTOR, "input[id*='username']"),
+    (By.CSS_SELECTOR, "input[id*='email']"),
+    (By.CSS_SELECTOR, "input[name='session_key']"),
+    (By.CSS_SELECTOR, "input[autocomplete='username']"),
+    (By.CSS_SELECTOR, ".login__form_input--floating #username"),
+    (By.CSS_SELECTOR, "form.login__form input[type='text']"),
 ]
 
 PASSWORD_SELECTORS = [
     (By.ID, "password"),
     (By.NAME, "session_password"),
+    (By.CSS_SELECTOR, "input[type='password']"),
+    (By.CSS_SELECTOR, "input[id*='password']"),
+    (By.CSS_SELECTOR, "input[name='session_password']"),
+    (By.CSS_SELECTOR, "input[autocomplete='current-password']"),
+    (By.CSS_SELECTOR, ".login__form_input--floating #password"),
 ]
 
 # --- LOGGING HELPER ---
@@ -327,23 +339,28 @@ def has_li_at_cookie(browser) -> bool:
     except:
         return False
 
-def _find_visible_element(browser, selectors, require_enabled: bool = False):
+def _find_visible_element(browser, selectors, require_enabled: bool = False, timeout: float = 5.0):
+    start_time = time.time()
     last_error = None
-    for by, selector in selectors:
-        try:
+    while True:
+        for by, selector in selectors:
             try:
-                elements = browser.find_elements(by, selector)
-            except Exception:
-                elements = [browser.find_element(by, selector)]
+                try:
+                    elements = browser.find_elements(by, selector)
+                except Exception:
+                    elements = [browser.find_element(by, selector)]
 
-            for element in elements:
-                if not element.is_displayed():
-                    continue
-                if require_enabled and not element.is_enabled():
-                    continue
-                return element, (by, selector)
-        except Exception as e:
-            last_error = e
+                for element in elements:
+                    if not element.is_displayed():
+                        continue
+                    if require_enabled and not element.is_enabled():
+                        continue
+                    return element, (by, selector)
+            except Exception as e:
+                last_error = e
+        if time.time() - start_time >= timeout:
+            break
+        time.sleep(0.2)
     raise RuntimeError("No matching visible element found") from last_error
 
 def _set_text_field(browser, element, value: str, field_name: str) -> None:
