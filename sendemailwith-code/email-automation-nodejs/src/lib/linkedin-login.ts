@@ -4,8 +4,6 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 
-type ManualLoginPayload = Record<string, unknown>;
-
 let helperProcess: ChildProcess | null = null;
 
 const WORKSPACE_ROOT = process.env.PIPELINE_WORKSPACE_ROOT?.trim()
@@ -102,7 +100,7 @@ export type SafeProxyResponse = {
   helperUrl?: string;
   helperStatus?: number;
   helperBodyPreview?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 };
 
 export async function safeProxyRequest(
@@ -160,12 +158,12 @@ export async function safeProxyRequest(
     const responseText = await response.text();
     const bodyPreview = responseText.substring(0, 500);
 
-    if (response.status >= 400 || !contentType.toLowerCase().includes('application/json')) {
+    if (!contentType.toLowerCase().includes('application/json')) {
       console.error(`[Next.js API Proxy] Error: Helper returned non-JSON or error status. Preview: ${bodyPreview}`);
       return {
         ok: false,
         status: 'HELPER_PROXY_FAILED',
-        error: `Helper returned status ${response.status} with non-JSON or error content`,
+        error: `Helper returned status ${response.status} with non-JSON content`,
         helperUrl: url,
         helperStatus: response.status,
         helperBodyPreview: bodyPreview,
@@ -173,11 +171,17 @@ export async function safeProxyRequest(
     }
 
     try {
-      const resultJson = JSON.parse(responseText);
+      const resultJson = JSON.parse(responseText) as Record<string, unknown>;
       console.log(`[Next.js API Proxy] Successfully parsed JSON response from helper`);
+      const helperPayloadOk = typeof resultJson.ok === 'boolean' ? resultJson.ok : true;
+      const status = typeof resultJson.status === 'string'
+        ? resultJson.status
+        : response.ok ? 'HELPER_OK' : 'HELPER_ERROR';
       return {
-        ok: response.ok,
         ...resultJson,
+        ok: response.ok && helperPayloadOk,
+        status,
+        helperStatus: response.status,
       };
     } catch (parseErr: unknown) {
       console.error(`[Next.js API Proxy] JSON parse error: ${parseErr}`);
@@ -215,7 +219,7 @@ export async function safeProxyRequest(
   }
 }
 
-export async function postManualLoginJson<T = any>(
+export async function postManualLoginJson<T = unknown>(
   pathname: string,
   body?: Record<string, unknown>,
   timeoutMs = 30000
@@ -236,4 +240,3 @@ export async function getManualLoginScreenshot(): Promise<{ data: Buffer; conten
   const data = Buffer.from(await response.arrayBuffer());
   return { data, contentType };
 }
-

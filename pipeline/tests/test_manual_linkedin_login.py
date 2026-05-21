@@ -44,14 +44,85 @@ class FakeBrowser:
         self.current_url = "https://www.linkedin.com/login/"
         self.title = "LinkedIn Login"
         self.page_source = "<html>linkedin source</html>"
+        self.email = FakeElement("#username")
+        self.password = FakeElement("#password")
+        self.submit = FakeElement("button[type='submit']")
+        self.submitted = False
+
     def get(self, url):
         self.current_url = url
+
     def save_screenshot(self, path):
         pass
+
     def get_cookie(self, name):
         return None
+
+    def find_elements(self, by, selector):
+        element = self._element_for_selector(selector)
+        return [element] if element else []
+
+    def find_element(self, by, selector):
+        element = self._element_for_selector(selector)
+        if not element:
+            raise Exception(f"Element not found: {selector}")
+        return element
+
     def execute_script(self, script, *args):
-        return {"ok": True}
+        if "uSel" in script and "pSel" in script:
+            return {"uSel": "#username", "pSel": "#password"}
+        if "button[type=\"submit\"]" in script or "button[type='submit']" in script:
+            return "button[type='submit']"
+        if args and len(args) >= 2 and "dispatchEvent" in script:
+            args[0].value = args[1]
+            return True
+        if args and "click" in script:
+            args[0].click()
+            return True
+        return None
+
+    def _element_for_selector(self, selector):
+        if selector in {"#username", "input[name='session_key']", "input[type='email']", "input[id*='username']", "input[id*='email']"}:
+            return self.email
+        if selector in {"#password", "input[name='session_password']", "input[type='password']", "input[id*='password']"}:
+            return self.password
+        if selector in {"button[type='submit']", 'button[type="submit"]', "#login-submit", ".login__form_action_container button", 'form[action*="login"] button'}:
+            return self.submit
+        return None
+
+
+class FakeElement:
+    def __init__(self, selector):
+        self.selector = selector
+        self.value = ""
+        self.clicked = False
+        self.raise_on_send_keys = False
+
+    def is_displayed(self):
+        return True
+
+    def is_enabled(self):
+        return True
+
+    def clear(self):
+        self.value = ""
+
+    def send_keys(self, value):
+        if self.raise_on_send_keys:
+            raise Exception("native typing failed")
+        self.value += str(value)
+
+    def click(self):
+        self.clicked = True
+
+    @property
+    def text(self):
+        return "Sign in" if self.selector.startswith("button") else ""
+
+    def get_attribute(self, name):
+        if name == "value":
+            return self.value
+        return None
 
 class ManualLinkedInLoginTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -95,6 +166,27 @@ class ManualLinkedInLoginTests(unittest.TestCase):
             response = self.client.post("/credentials", json={"email": "test", "password": "pwd"})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.get_json()["status"], "LOGIN_SUBMITTED")
+            self.assertEqual(browser.email.value, "test")
+            self.assertEqual(browser.password.value, "pwd")
+            self.assertTrue(browser.submit.clicked)
+
+    def test_credentials_submission_uses_js_fallback_when_native_typing_fails(self):
+        browser = FakeBrowser()
+        browser.email.raise_on_send_keys = True
+        browser.password.raise_on_send_keys = True
+
+        with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"):
+            response = self.client.post("/credentials", json={"email": "test@example.com", "password": "pwd"})
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["typedEmail"])
+        self.assertTrue(payload["typedPassword"])
+        self.assertTrue(payload["submitClicked"])
+        self.assertEqual(browser.email.value, "test@example.com")
+        self.assertEqual(browser.password.value, "pwd")
 
     def test_screenshot_returns_actual_file(self):
         browser = FakeBrowser()

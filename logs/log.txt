@@ -647,3 +647,382 @@ Verification code field located.
 Verification code typed successfully.
 Verification code field located.
 Verification code typed successfully.
+LinkedIn auto login is disabled in secrets.py. Please log in manually before the bot continues.
+LinkedIn login form was not ready at https://www.linkedin.com/login. Trying fallback if available.
+missing form
+LinkedIn login form was not ready at https://www.linkedin.com/uas/login. Trying fallback if available.
+missing form
+Couldn't Login!
+AUTO_LOGIN_STARTED
+AUTO_LOGIN_FAILED
+Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.
+User did not configure username and password in secrets.py, hence automatic login is unavailable. Please log in manually.
+LinkedIn login form was not ready at https://www.linkedin.com/login. Trying fallback if available.
+missing form
+LinkedIn login form was not ready at https://www.linkedin.com/uas/login. Trying fallback if available.
+missing form
+Couldn't Login!
+AUTO_LOGIN_STARTED
+AUTO_LOGIN_FAILED
+Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.
+Please login manually.
+Trying target job "Backend Engineer | Acme". Job ID: 123456789
+HR info was not given for "Backend Engineer" with Job ID: 123456789!
+APPLY_ATTEMPT_STARTED
+Easy Apply clicked for Backend Engineer. Starting application flow...
+Application submitted successfully for Backend Engineer | Acme
+Successfully saved target job "Backend Engineer | Acme". Job ID: 123456789
+The CSV file 'all excels/all_applied_applications_history.csv' does not exist.
+Trying target job "Backend Engineer | Acme". Job ID: 123456789
+HR info was not given for "Backend Engineer" with Job ID: 123456789!
+Target job "Backend Engineer | Acme" does not expose an Easy Apply button on the page. Skipping without crash.
+
+########################################################################################################################
+
+Date and Time: 2026-05-21 09:14:41.899483
+Cycle number: 1
+Running single target job flow for: https://www.linkedin.com/jobs/view/123456789
+########################################################################################################################
+
+LinkedIn auto login is disabled in secrets.py. Please log in manually before the bot continues.
+LinkedIn login form was not ready at https://www.linkedin.com/login. Trying fallback if available.
+missing form
+LinkedIn login form was not ready at https://www.linkedin.com/uas/login. Trying fallback if available.
+missing form
+Couldn't Login!
+AUTO_LOGIN_STARTED
+AUTO_LOGIN_FAILED
+Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.
+LOGIN_FAILED
+SCREENSHOT_PATH=D:\tempoer-automation-project\Automation- Project 1\0001_login_failed_login.png
+MANUAL_LOGIN_REQUIRED
+CURRENT_URL=<Mock name='mock.current_url' id='1317956930928'> | LOGIN_REQUIRED=true | MANUAL_LOGIN_WAITING
+SCREENSHOT_PATH=D:\tempoer-automation-project\Automation- Project 1\0001_manual_login_waiting_login.png
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 
+Error during manual login polling: 

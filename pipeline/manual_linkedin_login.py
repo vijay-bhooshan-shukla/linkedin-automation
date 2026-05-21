@@ -160,6 +160,131 @@ def has_li_at_cookie(browser) -> bool:
     except:
         return False
 
+def _set_text_field(browser, element, value: str, field_name: str) -> None:
+    """Type into a LinkedIn field with JS fallback for headless Chrome."""
+    last_error = None
+    try:
+        browser.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'instant'});", element)
+        time.sleep(0.2)
+    except Exception as e:
+        last_error = e
+
+    try:
+        element.click()
+        element.clear()
+        element.send_keys(value)
+    except Exception as e:
+        last_error = e
+
+    try:
+        if element.get_attribute("value") == value:
+            return
+    except Exception as e:
+        last_error = e
+
+    try:
+        browser.execute_script(
+            """
+            const el = arguments[0];
+            const value = arguments[1];
+            const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+              window.HTMLInputElement.prototype,
+              "value"
+            )?.set;
+            if (nativeInputValueSetter) {
+              nativeInputValueSetter.call(el, value);
+            } else {
+              el.value = value;
+            }
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            el.dispatchEvent(new Event("blur", { bubbles: true }));
+            return el.value;
+            """,
+            element,
+            value,
+        )
+    except Exception as e:
+        last_error = e
+
+    try:
+        if element.get_attribute("value") == value:
+            return
+    except Exception as e:
+        last_error = e
+
+    raise RuntimeError(f"Unable to fill {field_name} field") from last_error
+
+def _click_login_submit(browser, password_field=None) -> None:
+    submit_selectors = [
+        'button[type="submit"]',
+        "#login-submit",
+        ".login__form_action_container button",
+        'form[action*="login"] button',
+    ]
+    login_telemetry["submitButtonFound"] = False
+    login_telemetry["submitButtonText"] = "N/A"
+
+    last_error = None
+    for selector in submit_selectors:
+        try:
+            button = browser.find_element(By.CSS_SELECTOR, selector)
+            if not button.is_displayed() or not button.is_enabled():
+                continue
+            login_telemetry["submitButtonFound"] = True
+            login_telemetry["submitButtonText"] = (getattr(button, "text", "") or selector).strip()
+            try:
+                button.click()
+                return
+            except Exception as e:
+                last_error = e
+                try:
+                    browser.execute_script("arguments[0].click();", button)
+                    return
+                except Exception as js_error:
+                    last_error = js_error
+        except Exception as e:
+            last_error = e
+
+    try:
+        clicked = browser.execute_script(
+            """
+            const buttons = Array.from(document.querySelectorAll(
+              'button[type="submit"], #login-submit, .login__form_action_container button, form[action*="login"] button'
+            ));
+            const button = buttons.find((el) => {
+              const rect = el.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0 && !el.disabled;
+            }) || buttons[0];
+            if (button) {
+              button.click();
+              return true;
+            }
+            const form = document.querySelector('form[action*="login"], form');
+            if (form) {
+              if (typeof form.requestSubmit === "function") form.requestSubmit();
+              else form.submit();
+              return true;
+            }
+            return false;
+            """
+        )
+        if clicked:
+            login_telemetry["submitButtonFound"] = True
+            login_telemetry["submitButtonText"] = "JS fallback submit"
+            return
+    except Exception as e:
+        last_error = e
+
+    if password_field is not None:
+        try:
+            password_field.send_keys(Keys.RETURN)
+            return
+        except Exception as e:
+            last_error = e
+
+    raise RuntimeError("Unable to click LinkedIn sign-in button") from last_error
+
 def _detect_status(browser):
     url = (browser.current_url or "").lower()
     page_source = (browser.page_source or "").lower()
@@ -235,6 +360,14 @@ def current_state():
             "pageTitle": login_telemetry["pageTitle"],
             "driverAlive": login_telemetry["driverAlive"],
             "hasLinkedInCookie": login_telemetry["authCookiesExist"],
+            "typedEmail": login_telemetry["typedEmail"],
+            "typedPassword": login_telemetry["typedPassword"],
+            "loginFormDetected": login_telemetry["submitButtonFound"],
+            "submitClicked": login_telemetry["submitClicked"],
+            "challengeDetected": login_telemetry["challengeDetected"],
+            "authCookiesDetected": login_telemetry["authCookiesExist"],
+            "lastError": login_telemetry["lastError"] if login_telemetry["lastError"] != "None" else "",
+            "lastLoginAction": login_telemetry["lastAction"],
             "telemetry": login_telemetry
         }
 
@@ -328,8 +461,11 @@ def submit_credentials():
         # Reset telemetry for new click attempt
         login_telemetry["typedEmail"] = False
         login_telemetry["typedPassword"] = False
+        login_telemetry["submitButtonFound"] = False
         login_telemetry["submitClicked"] = False
         login_telemetry["finalStatus"] = "LOGIN_IN_PROGRESS"
+        login_telemetry["lastError"] = "None"
+        login_telemetry["lastAction"] = "Discovering login fields"
 
         try:
             # 1. Discovery phase (JS)
@@ -353,6 +489,7 @@ def submit_credentials():
             p_sel = sels.get("pSel")
 
             if not u_sel or not p_sel:
+                 login_telemetry["lastAction"] = "Login fields not found"
                  return jsonify({
                      "ok": False, 
                      "status": "LOGIN_FIELDS_NOT_FOUND", 
@@ -360,55 +497,35 @@ def submit_credentials():
                      "currentUrl": browser.current_url
                  }), 400
 
-            # 2. Typing Phase (Using ActionChains for better stealth and reliability)
+            # 2. Typing Phase. Native typing is preferred, JS fallback keeps Render headless reliable.
             try:
                 u_field = browser.find_element(By.CSS_SELECTOR, u_sel)
                 p_field = browser.find_element(By.CSS_SELECTOR, p_sel)
-                
-                # Scroll
-                browser.execute_script("arguments[0].scrollIntoView({block:'center', behavior: 'instant'});", u_field)
-                time.sleep(0.5)
-
-                # Type Email
-                actions = ActionChains(browser)
-                actions.move_to_element(u_field).click().perform()
-                u_field.clear()
-                u_field.send_keys(email)
-                
-                # Type Password
-                actions = ActionChains(browser)
-                actions.move_to_element(p_field).click().perform()
-                p_field.clear()
-                p_field.send_keys(password)
-                
+                login_telemetry["lastAction"] = "Typing credentials"
+                _set_text_field(browser, u_field, email, "email")
+                _set_text_field(browser, p_field, password, "password")
                 login_telemetry["typedEmail"] = True
                 login_telemetry["typedPassword"] = True
             except Exception as e:
+                login_telemetry["lastAction"] = "Typing failed"
+                login_telemetry["lastError"] = traceback.format_exc()
                 return jsonify({"ok": False, "status": "TYPING_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
 
             # 3. Submission Phase
-            submit_js = """
-                const selectors = ['button[type="submit"]', '#login-submit', '.login__form_action_container button', 'form[action*="login"] button'];
-                for (const s of selectors) {
-                    const el = document.querySelector(s);
-                    if (el && (el.innerText || "").toLowerCase().includes("sign in")) return s;
-                }
-                return 'button[type="submit"]';
-            """
-            s_sel = browser.execute_script(submit_js)
             try:
-                submit_btn = browser.find_element(By.CSS_SELECTOR, s_sel)
-                submit_btn.click()
+                login_telemetry["lastAction"] = "Submitting login form"
+                _click_login_submit(browser, p_field)
                 login_telemetry["submitClicked"] = True
-            except:
-                # Fallback: Enter key
-                p_field.send_keys(Keys.RETURN)
-                login_telemetry["submitClicked"] = True
+            except Exception as e:
+                login_telemetry["lastAction"] = "Submit failed"
+                login_telemetry["lastError"] = traceback.format_exc()
+                return jsonify({"ok": False, "status": "SUBMIT_FAILED", "error": str(e), "traceback": traceback.format_exc()}), 500
             
             # Wait for reaction
             time.sleep(3)
             status = _detect_status(browser)
             login_telemetry["finalStatus"] = status
+            login_telemetry["lastAction"] = "Login submitted"
             
             return jsonify({
                 "ok": True,
@@ -416,6 +533,9 @@ def submit_credentials():
                 "typedEmail": True,
                 "typedPassword": True,
                 "submitClicked": True,
+                "challengeDetected": status == "LOGIN_CHALLENGE_REQUIRED",
+                "authCookiesDetected": has_li_at_cookie(browser),
+                "lastLoginAction": login_telemetry["lastAction"],
                 "currentUrl": browser.current_url
             })
 

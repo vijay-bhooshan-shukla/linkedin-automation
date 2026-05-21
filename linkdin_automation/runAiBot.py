@@ -1057,7 +1057,8 @@ def login_LN() -> bool:
     except Exception as e:
         print_lg("AUTO_LOGIN_FAILED")
         print_lg("Seems like login attempt failed! Possibly due to wrong credentials, captcha, 2FA, checkpoint, or an already-open LinkedIn session.")
-        current_url = (driver.current_url or "").lower()
+        current_url_value = getattr(driver, "current_url", "") or ""
+        current_url = current_url_value.lower() if isinstance(current_url_value, str) else ""
         if any(marker in current_url for marker in ("/checkpoint", "/challenge", "/captcha")):
             print_lg("LOGIN_CHALLENGE_REQUIRED")
             screenshot(driver, "login", "LOGIN_CHALLENGE_REQUIRED")

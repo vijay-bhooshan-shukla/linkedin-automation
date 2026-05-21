@@ -5,17 +5,25 @@ import { safeProxyRequest } from '@/lib/linkedin-login';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+type CredentialsBody = {
+  runId?: unknown;
+  email?: unknown;
+  linkedinEmail?: unknown;
+  password?: unknown;
+  linkedinPassword?: unknown;
+};
+
 export async function POST(request: Request) {
-  let body: any = {};
+  let body: CredentialsBody = {};
   try {
     body = await request.json();
-  } catch (e) {
+  } catch {
     console.error("[Next.js API] Failed to parse JSON body");
   }
 
   const runId = typeof body.runId === 'string' ? body.runId.trim() : '';
-  const email = body.email || body.linkedinEmail;
-  const password = body.password || body.linkedinPassword;
+  const email = typeof body.email === 'string' ? body.email : typeof body.linkedinEmail === 'string' ? body.linkedinEmail : '';
+  const password = typeof body.password === 'string' ? body.password : typeof body.linkedinPassword === 'string' ? body.linkedinPassword : '';
 
   // Exact logs requested
   console.log(`NEXT_CREDENTIALS_BODY_KEYS=${Object.keys(body)}`);
@@ -38,7 +46,14 @@ export async function POST(request: Request) {
   }, 45000);
 
   if (result.ok && runId) {
-    await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
+    try {
+      await appendPipelineLog(runId, 'info', 'LOGIN_SUBMIT_CLICKED');
+    } catch (logError) {
+      console.warn(
+        `[Next.js API] Login succeeded but failed to append pipeline log for runId=${runId}:`,
+        logError,
+      );
+    }
   }
 
   // Handle non-JSON or other errors from safeProxyRequest
@@ -46,11 +61,12 @@ export async function POST(request: Request) {
       return NextResponse.json({
           ok: false,
           status: "HELPER_NON_JSON",
+          error: result.error || "LinkedIn helper proxy failed",
           helperStatus: result.helperStatus,
           helperUrl: result.helperUrl,
           helperBodyPreview: result.helperBodyPreview || result.error
-      }, { status: 500 });
+      }, { status: 502 });
   }
 
-  return NextResponse.json(result, { status: result.helperStatus || 200 });
+  return NextResponse.json(result);
 }
