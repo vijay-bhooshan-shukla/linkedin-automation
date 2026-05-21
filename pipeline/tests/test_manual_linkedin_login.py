@@ -301,6 +301,7 @@ class ManualLinkedInLoginTests(unittest.TestCase):
     def test_click_login_fills_credentials_before_clicking_submit(self):
         browser = FakeBrowser()
         with mock.patch.object(self.helper, "ensure_driver", return_value=browser), \
+             mock.patch.object(self.helper, "_detect_status", return_value="LOGIN_SUCCESS"), \
              mock.patch.object(self.helper, "has_li_at_cookie", return_value=False):
             response = self.client.post("/click-login", json={
                 "email": "test@example.com",
