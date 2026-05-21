@@ -20,15 +20,15 @@ def _get_chrome_profile_dir() -> str:
         render_path = "/app/data/chrome/linkedin-profile"
         if not env_profile or env_profile.startswith("/tmp") or env_profile == render_path:
             os.makedirs(render_path, exist_ok=True)
-            return render_path
+            return os.path.abspath(os.path.normpath(render_path))
 
     if env_profile:
         os.makedirs(env_profile, exist_ok=True)
-        return env_profile
+        return os.path.abspath(os.path.normpath(env_profile))
 
     default_path = "/app/data/chrome/linkedin-profile" if is_linux else "/tmp/chrome-profile"
     os.makedirs(default_path, exist_ok=True)
-    return default_path
+    return os.path.abspath(os.path.normpath(default_path))
 
 PERSISTENT_PROFILE = _get_chrome_profile_dir()
 os.environ["BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
@@ -188,13 +188,69 @@ def kill_stale_chrome():
             log_event("Killed stale Chrome/Chromedriver processes")
         except Exception as e:
             log_event(f"Error killing processes: {e}")
+    elif os.name == 'nt':
+        import subprocess
+        # 1. Kill chromedriver.exe
+        try:
+            subprocess.run("taskkill /F /IM chromedriver.exe /T", shell=True, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            log_event("Attempted taskkill on chromedriver.exe")
+        except Exception as e:
+            log_event(f"Error running taskkill for chromedriver: {e}")
+
+        # 2. Kill only chrome.exe processes matching our profile folder
+        profile_norm = os.path.normpath(PERSISTENT_PROFILE).lower()
+        log_event(f"Looking for chrome.exe processes with command line containing profile: {profile_norm}")
+        pids_to_kill = []
+        
+        # Try wmic first
+        try:
+            output = subprocess.check_output('wmic process where "name=\'chrome.exe\'" get processid,commandline', shell=True)
+            lines = output.decode('utf-8', errors='ignore').splitlines()
+            for line in lines:
+                line = line.strip()
+                if not line:
+                    continue
+                if "chrome-profile" in line.lower() or profile_norm in line.lower():
+                    parts = line.split()
+                    if parts:
+                        pid_str = parts[-1]
+                        if pid_str.isdigit():
+                            pids_to_kill.append(int(pid_str))
+        except Exception as e:
+            log_event(f"wmic query failed: {e}. Trying PowerShell...")
+            # Fallback to PowerShell
+            try:
+                ps_cmd = 'Get-CimInstance Win32_Process -Filter "Name = \'chrome.exe\'" | Select-Object ProcessId, CommandLine | ConvertTo-Json'
+                output = subprocess.check_output(['powershell', '-Command', ps_cmd], text=True)
+                if output.strip():
+                    data = json.loads(output)
+                    if isinstance(data, dict):
+                        data = [data]
+                    for proc in data:
+                        cmdline = proc.get("CommandLine") or ""
+                        pid = proc.get("ProcessId")
+                        if pid and ("chrome-profile" in cmdline.lower() or profile_norm in cmdline.lower()):
+                            pids_to_kill.append(int(pid))
+            except Exception as pe:
+                log_event(f"PowerShell query failed: {pe}")
+
+        if pids_to_kill:
+            log_event(f"Found stale automated chrome processes: {pids_to_kill}. Killing...")
+            for pid in pids_to_kill:
+                try:
+                    subprocess.run(f"taskkill /F /PID {pid} /T", shell=True, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    log_event(f"Killed process PID {pid}")
+                except Exception as e:
+                    log_event(f"Failed to kill process PID {pid}: {e}")
+        else:
+            log_event("No stale automated chrome processes found to kill.")
 
 def remove_lock_files():
     log_event("Removing Chrome lock files if present...")
     lock_files = [
-        "/app/data/chrome/linkedin-profile/SingletonLock",
-        "/app/data/chrome/linkedin-profile/SingletonSocket",
-        "/app/data/chrome/linkedin-profile/SingletonCookie"
+        os.path.join(PERSISTENT_PROFILE, "SingletonLock"),
+        os.path.join(PERSISTENT_PROFILE, "SingletonSocket"),
+        os.path.join(PERSISTENT_PROFILE, "SingletonCookie")
     ]
     for lf in lock_files:
         if os.path.exists(lf):
