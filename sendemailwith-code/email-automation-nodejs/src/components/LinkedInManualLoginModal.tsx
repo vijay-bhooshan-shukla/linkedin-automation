@@ -110,13 +110,7 @@ export default function LinkedInManualLoginModal({
     };
   }, [applyResult, postJson, runId]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setScreenshotTick(Date.now());
-    }, 2000);
-
-    return () => window.clearInterval(timer);
-  }, []);
+  // Periodic polling removed to optimize memory. Refresh occurs automatically on actions or via manual button.
 
   const handleFillEmail = async () => {
     setIsFillingEmail(true);
@@ -272,6 +266,18 @@ export default function LinkedInManualLoginModal({
               alt="LinkedIn server browser screenshot"
               className="aspect-video w-full rounded-xl bg-slate-900 object-contain"
             />
+            <div className="flex justify-between items-center mt-2 px-1 pb-1">
+              <span className="text-[10px] font-medium text-slate-400">Headless Browser Active</span>
+              <button
+                type="button"
+                onClick={() => setScreenshotTick(Date.now())}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-950/50 hover:bg-sky-950 border border-sky-800 text-sky-400 hover:text-sky-300 transition-all shadow-sm cursor-pointer"
+                disabled={busy}
+              >
+                <RefreshCcw className="h-3 w-3" />
+                Refresh Preview
+              </button>
+            </div>
           </div>
 
           <form onSubmit={handleSubmitLogin} className="space-y-4">

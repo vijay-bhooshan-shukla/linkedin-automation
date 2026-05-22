@@ -3,12 +3,14 @@ const http = require('http');
 const url = require('url');
 const fs = require('fs');
 const path = require('path');
+const { exec } = require('child_process');
 
 // --- CONFIG & ENVIRONMENT ---
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);
 const BROWSER_PROFILE_DIR = process.env.PLAYWRIGHT_USER_DATA_DIR || process.env.BROWSER_PROFILE_DIR || '/opt/render/project/src/browser-profile';
 const COOKIES_BACKUP_PATH = process.env.COOKIES_BACKUP_PATH || '/app/data/chrome/linkedin_cookies.json';
 
+let browser = null;
 let browserContext = null;
 let page = null;
 let lastAction = 'Initializing';
@@ -16,6 +18,16 @@ let lastError = 'None';
 let typedEmail = false;
 let typedPassword = false;
 let submitClicked = false;
+
+// Browser relaunch loop prevention variables
+let consecutiveLaunchFailures = 0;
+const MAX_CONSECUTIVE_LAUNCH_FAILURES = 3;
+let lastLaunchFailureTime = 0;
+const COOLDOWN_PERIOD_MS = 30000; // 30 seconds cooldown
+
+// Inactivity timer variables
+let inactivityTimer = null;
+const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 
 const SOCIAL_LOGIN_HOST_MARKERS = [
   'accounts.google.com',
@@ -86,11 +98,12 @@ async function saveCookiesFallback(context) {
       if (!fs.existsSync(backupDir)) {
         fs.mkdirSync(backupDir, { recursive: true });
       }
-      fs.writeFileSync(COOKIES_BACKUP_PATH, JSON.stringify(cookies, null, 2), 'utf8');
-      logEvent(`Successfully backed up cookies to ${COOKIES_BACKUP_PATH}`);
+      const state = await context.storageState();
+      fs.writeFileSync(COOKIES_BACKUP_PATH, JSON.stringify(state, null, 2), 'utf8');
+      logEvent(`Successfully backed up storage state (cookies & localStorage) to ${COOKIES_BACKUP_PATH}`);
     }
   } catch (err) {
-    logEvent(`Failed to backup cookies: ${err.message}`);
+    logEvent(`Failed to backup cookies/storage state: ${err.message}`);
   }
 }
 
@@ -102,9 +115,15 @@ async function loadCookiesFallback(context) {
       const hasLiAt = currentCookies.some(c => c.name === 'li_at');
       if (!hasLiAt) {
         logEvent('Context has no li_at cookie. Restoring backup cookies...');
-        const cookies = JSON.parse(fs.readFileSync(COOKIES_BACKUP_PATH, 'utf8'));
-        await context.addCookies(cookies);
-        logEvent('Restored cookies backup.');
+        const fileContent = fs.readFileSync(COOKIES_BACKUP_PATH, 'utf8');
+        const parsed = JSON.parse(fileContent);
+        if (Array.isArray(parsed)) {
+          await context.addCookies(parsed);
+          logEvent('Restored cookies backup from old array format.');
+        } else if (parsed && Array.isArray(parsed.cookies)) {
+          await context.addCookies(parsed.cookies);
+          logEvent('Restored cookies backup from storageState format.');
+        }
       }
     }
   } catch (err) {
@@ -112,74 +131,206 @@ async function loadCookiesFallback(context) {
   }
 }
 
+// Inactivity and running process checks
+function isPythonWorkerRunning() {
+  return new Promise((resolve) => {
+    const isWin = process.platform === 'win32';
+    const cmd = isWin ? 'powershell -Command "Get-Process -ErrorAction SilentlyContinue | Select-Object CommandLine"' : 'ps aux';
+    
+    exec(cmd, (err, stdout, stderr) => {
+      let output = '';
+      if (err) {
+        const fallbackCmd = isWin ? 'wmic process get commandline' : 'ps -ef';
+        exec(fallbackCmd, (err2, stdout2) => {
+          if (err2) {
+            if (isWin) {
+              exec('tasklist', (err3, stdout3) => {
+                resolve(err3 ? false : stdout3.toLowerCase().includes('python'));
+              });
+            } else {
+              resolve(false);
+            }
+            return;
+          }
+          output = stdout2.toLowerCase();
+          const isRunning = output.includes('worker.py') || output.includes('runaibot.py') || output.includes('run_once.py');
+          resolve(isRunning);
+        });
+        return;
+      }
+      output = stdout.toLowerCase();
+      const isRunning = output.includes('worker.py') || output.includes('runaibot.py') || output.includes('run_once.py');
+      resolve(isRunning);
+    });
+  });
+}
+
+async function cleanupBrowser() {
+  logEvent('Cleaning up browser resources...');
+  if (inactivityTimer) {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = null;
+  }
+  try {
+    if (page && !page.isClosed()) {
+      await page.close().catch(() => {});
+    }
+  } catch {}
+  page = null;
+  try {
+    if (browserContext) {
+      await browserContext.close().catch(() => {});
+    }
+  } catch {}
+  browserContext = null;
+  try {
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+  } catch {}
+  browser = null;
+}
+
+function resetInactivityTimer() {
+  if (inactivityTimer) {
+    clearTimeout(inactivityTimer);
+  }
+  inactivityTimer = setTimeout(async () => {
+    logEvent('Inactivity timeout reached. Checking if a Python worker is active...');
+    const workerRunning = await isPythonWorkerRunning();
+    if (workerRunning) {
+      logEvent('Python worker is currently running. Postponing browser cleanup...');
+      resetInactivityTimer();
+    } else {
+      logEvent('No active Python worker detected. Closing browser to save memory...');
+      await cleanupBrowser();
+    }
+  }, INACTIVITY_TIMEOUT_MS);
+}
+
 async function ensureBrowser() {
-  if (browserContext && page && !page.isClosed()) {
+  if (browser && browserContext && page && !page.isClosed()) {
     try {
-      // Basic check
       await page.url();
+      resetInactivityTimer();
       return page;
     } catch (err) {
       logEvent(`Existing browser check failed: ${err.message}. Re-initializing...`);
-      browserContext = null;
-      page = null;
+      await cleanupBrowser();
+    }
+  }
+
+  // Prevent relaunch loops
+  if (consecutiveLaunchFailures >= MAX_CONSECUTIVE_LAUNCH_FAILURES) {
+    const timeSinceLastFailure = Date.now() - lastLaunchFailureTime;
+    if (timeSinceLastFailure < COOLDOWN_PERIOD_MS) {
+      const waitSeconds = Math.ceil((COOLDOWN_PERIOD_MS - timeSinceLastFailure) / 1000);
+      throw new Error(`Browser launch is in cooldown due to repeated failures. Please wait ${waitSeconds} seconds.`);
+    } else {
+      logEvent('Cooldown expired. Resetting browser launch failures counter.');
+      consecutiveLaunchFailures = 0;
     }
   }
 
   cleanupLockFiles();
 
-  const headless = process.env.HEADLESS !== 'false';
-  logEvent(`Launching persistent browser context at ${BROWSER_PROFILE_DIR} (headless=${headless})...`);
+  logEvent('Launching browser with minimal memory args (headless=true)...');
 
-  // Ensure user data directory exists
-  if (!fs.existsSync(BROWSER_PROFILE_DIR)) {
-    fs.mkdirSync(BROWSER_PROFILE_DIR, { recursive: true });
-  }
+  try {
+    browser = await chromium.launch({
+      headless: true,
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-sync',
+        '--mute-audio',
+        '--no-first-run',
+        '--remote-debugging-port=9222'
+      ],
+      devtools: false
+    });
 
-  browserContext = await chromium.launchPersistentContext(BROWSER_PROFILE_DIR, {
-    headless,
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      '--remote-debugging-port=9222'
-    ],
-    viewport: { width: 1365, height: 900 }
-  });
-
-  const pages = browserContext.pages();
-  page = pages.length > 0 ? pages[0] : await browserContext.newPage();
-
-  // Install navigation handler to block social logins
-  page.on('framenavigated', async (frame) => {
-    if (frame === page.mainFrame()) {
-      const currentUrl = page.url();
-      if (isSocialLoginUrl(currentUrl)) {
-        logEvent(`Blocking social redirect: ${currentUrl}`);
-        lastAction = 'Blocked social redirect and returned to LinkedIn login';
-        try {
-          await page.goto('https://www.linkedin.com/login');
-        } catch (err) {
-          logEvent(`Navigation failed after blocking: ${err.message}`);
+    let storageState = undefined;
+    if (fs.existsSync(COOKIES_BACKUP_PATH)) {
+      try {
+        const fileContent = fs.readFileSync(COOKIES_BACKUP_PATH, 'utf8');
+        const parsed = JSON.parse(fileContent);
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.cookies)) {
+          storageState = parsed;
+          logEvent('Using saved storageState for new context.');
         }
+      } catch (err) {
+        logEvent(`Failed to load storageState file: ${err.message}`);
       }
     }
-  });
 
-  // Try to load backup cookies
-  await loadCookiesFallback(browserContext);
-
-  // Navigate to LinkedIn login if blank/empty
-  const currentUrl = page.url();
-  if (currentUrl === 'about:blank' || currentUrl.startsWith('chrome://')) {
-    logEvent('Browser is blank. Navigating to LinkedIn login page...');
-    await page.goto('https://www.linkedin.com/login').catch(err => {
-      logEvent(`Initial navigation failed: ${err.message}`);
+    browserContext = await browser.newContext({
+      viewport: { width: 1365, height: 900 },
+      storageState: storageState,
+      recordVideo: undefined,
+      recordHar: undefined
     });
-  }
 
-  logEvent('Browser is ready.');
-  return page;
+    if (!storageState && fs.existsSync(COOKIES_BACKUP_PATH)) {
+      await loadCookiesFallback(browserContext);
+    }
+
+    const pages = browserContext.pages();
+    page = pages.length > 0 ? pages[0] : await browserContext.newPage();
+
+    // Close any other pages just in case
+    for (const p of browserContext.pages()) {
+      if (p !== page) {
+        await p.close().catch(() => {});
+      }
+    }
+
+    // Limit to only one page. Close new pages/tabs immediately.
+    browserContext.on('page', async (newPage) => {
+      logEvent('Closing unexpected new page/tab to keep only one page active...');
+      await newPage.close().catch(() => {});
+    });
+
+    // Install navigation handler to block social logins
+    page.on('framenavigated', async (frame) => {
+      if (frame === page.mainFrame()) {
+        const currentUrl = page.url();
+        if (isSocialLoginUrl(currentUrl)) {
+          logEvent(`Blocking social redirect: ${currentUrl}`);
+          lastAction = 'Blocked social redirect and returned to LinkedIn login';
+          try {
+            await page.goto('https://www.linkedin.com/login');
+          } catch (err) {
+            logEvent(`Navigation failed after blocking: ${err.message}`);
+          }
+        }
+      }
+    });
+
+    // Navigate to LinkedIn login if blank/empty
+    const currentUrl = page.url();
+    if (currentUrl === 'about:blank' || currentUrl.startsWith('chrome://')) {
+      logEvent('Browser is blank. Navigating to LinkedIn login page...');
+      await page.goto('https://www.linkedin.com/login').catch(err => {
+        logEvent(`Initial navigation failed: ${err.message}`);
+      });
+    }
+
+    consecutiveLaunchFailures = 0;
+    logEvent('Browser is ready.');
+    resetInactivityTimer();
+    return page;
+  } catch (err) {
+    consecutiveLaunchFailures++;
+    lastLaunchFailureTime = Date.now();
+    logEvent(`Error during browser launch (failure #${consecutiveLaunchFailures}): ${err.message}`);
+    await cleanupBrowser();
+    throw err;
+  }
 }
 
 async function detectStatus(p) {
@@ -407,6 +558,7 @@ const server = http.createServer(async (req, res) => {
   const method = req.method;
 
   logEvent(`Incoming request: ${method} ${pathname}`);
+  resetInactivityTimer();
 
   try {
     if (pathname === '/health' && method === 'GET') {

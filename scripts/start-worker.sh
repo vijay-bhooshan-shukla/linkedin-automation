@@ -21,13 +21,7 @@ mkdir -p "${LOG_DIR:-/data/logs}"
 mkdir -p "$(dirname ${SQLITE_DB_PATH:-/data/app.db})"
 mkdir -p "$(dirname ${DEFAULT_RESUME_PATH:-/app/data/resumes/default/resume.pdf})"
 
-# Start Xvfb
-if ! pgrep Xvfb >/dev/null 2>&1; then
-  echo "Starting Xvfb on display :99..."
-  Xvfb :99 -screen 0 1920x1080x24 >/tmp/xvfb.log 2>&1 &
-fi
-
-export DISPLAY=:99
+# Xvfb startup disabled for ultra-low-memory headless mode
 export DEFAULT_RESUME_PATH="${DEFAULT_RESUME_PATH:-/app/data/resumes/default/resume.pdf}"
 echo "Launching Python background worker..."
 exec python3 worker.py

@@ -2,7 +2,8 @@
 set -eu
 
 # Fallback environment variables configuration if missing
-export HEADLESS="${HEADLESS:-false}"
+export HEADLESS="${HEADLESS:-true}"
+export NODE_OPTIONS="${NODE_OPTIONS:- --max-old-space-size=320}"
 export RUN_WORKER_IN_WEB="${RUN_WORKER_IN_WEB:-true}"
 
 export PIPELINE_DATA_DIR="/app/data/pipeline"
@@ -37,11 +38,7 @@ mkdir -p "$LOG_DIR"
 mkdir -p "$(dirname "$SQLITE_DB_PATH")"
 mkdir -p "$(dirname "$DEFAULT_RESUME_PATH")"
 
-# Start Xvfb
-if ! pgrep Xvfb >/dev/null 2>&1; then
-  echo "Starting Xvfb on display $DISPLAY..."
-  Xvfb "$DISPLAY" -screen 0 "${XVFB_RESOLUTION:-1920x1080x24}" >/tmp/xvfb.log 2>&1 &
-fi
+# Xvfb startup disabled for ultra-low-memory headless mode
 
 # Print startup verification logs
 echo "=== Start Verification Logs ==="
@@ -61,7 +58,7 @@ python3 worker.py &
 # Start LinkedIn Manual Login Helper
 echo "Starting Playwright Manual Login Helper..."
 mkdir -p "/opt/render/project/src/browser-profile"
-PLAYWRIGHT_USER_DATA_DIR="/opt/render/project/src/browser-profile" HEADLESS=false node pipeline/manual_linkedin_login.js &
+PLAYWRIGHT_USER_DATA_DIR="/opt/render/project/src/browser-profile" HEADLESS=true node pipeline/manual_linkedin_login.js &
 
 # Start Next.js App
 echo "Starting Next.js App on port $PORT..."

@@ -7,7 +7,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     PIPELINE_PYTHON=python3 \
     PIPELINE_CHROME_BINARY=/usr/bin/chromium \
     PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
-    HEADLESS=false \
+    HEADLESS=true \
+    NODE_OPTIONS="--max-old-space-size=320" \
     PIPELINE_CHROME_HEADLESS=true \
     DEFAULT_RESUME_PATH=/app/data/resumes/default/resume.pdf \
     BROWSER_PROFILE_DIR=/app/data/chrome/linkedin-profile \
