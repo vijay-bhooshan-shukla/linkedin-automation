@@ -409,9 +409,11 @@ async function detectStatus(p) {
     // Check if fields are visible
     for (const selector of EMAIL_SELECTORS) {
       try {
-        const el = await p.$(selector);
-        if (el && await el.isVisible()) {
-          return 'LOGIN_REQUIRED';
+        const elements = await p.$$(selector);
+        for (const el of elements) {
+          if (await el.isVisible()) {
+            return 'LOGIN_REQUIRED';
+          }
         }
       } catch {}
     }
@@ -498,17 +500,20 @@ async function fillField(p, fieldType, value) {
   let found = false;
   for (const selector of selectors) {
     try {
-      const el = await p.$(selector);
-      if (el && await el.isVisible()) {
-        await el.click();
-        await el.fill('');
-        await el.fill(value);
-        if (fieldType === 'email') typedEmail = true;
-        if (fieldType === 'password') typedPassword = true;
-        lastAction = `Filled ${fieldType}`;
-        found = true;
-        break;
+      const elements = await p.$$(selector);
+      for (const el of elements) {
+        if (await el.isVisible()) {
+          await el.click();
+          await el.fill('');
+          await el.fill(value);
+          if (fieldType === 'email') typedEmail = true;
+          if (fieldType === 'password') typedPassword = true;
+          lastAction = `Filled ${fieldType}`;
+          found = true;
+          break;
+        }
       }
+      if (found) break;
     } catch {}
   }
 
@@ -519,12 +524,18 @@ async function fillField(p, fieldType, value) {
 
 async function clickSubmitButton(p) {
   const submitSelector = 'button[type="submit"], input[type="submit"]';
-  const el = await p.$(submitSelector);
-  if (el && await el.isVisible()) {
-    await el.click();
-    submitClicked = true;
-    lastAction = 'Submitting login form';
-  } else {
+  const elements = await p.$$(submitSelector);
+  let clicked = false;
+  for (const el of elements) {
+    if (await el.isVisible()) {
+      await el.click();
+      submitClicked = true;
+      lastAction = 'Submitting login form';
+      clicked = true;
+      break;
+    }
+  }
+  if (!clicked) {
     throw new Error('Submit button not found or not visible.');
   }
 }
@@ -543,11 +554,14 @@ async function submitCode(p, code) {
   let submitEl = null;
   for (const selector of submitSelectors) {
     try {
-      const el = await p.$(selector);
-      if (el && await el.isVisible()) {
-        submitEl = el;
-        break;
+      const elements = await p.$$(selector);
+      for (const el of elements) {
+        if (await el.isVisible()) {
+          submitEl = el;
+          break;
+        }
       }
+      if (submitEl) break;
     } catch {}
   }
   if (!submitEl) {
