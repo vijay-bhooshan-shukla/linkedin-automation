@@ -13,7 +13,7 @@ sys.path.append(str(WORKSPACE_ROOT / "linkdin_automation"))
 if not os.environ.get("HEADLESS"):
     os.environ["HEADLESS"] = "true"
 if not os.environ.get("BROWSER_PROFILE_DIR"):
-    os.environ["BROWSER_PROFILE_DIR"] = "/tmp/chrome-profile"
+    os.environ["BROWSER_PROFILE_DIR"] = os.environ.get("PLAYWRIGHT_USER_DATA_DIR", "/app/browser-profile")
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -21,7 +21,7 @@ from modules.open_chrome import createChromeSession
 from runAiBot import is_logged_in_LN, find_first_visible_login_element, fill_login_input, submit_linkedin_login_form
 
 def get_screenshot_path():
-    profile_dir = os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
+    profile_dir = os.environ.get("BROWSER_PROFILE_DIR", "/app/browser-profile")
     os.makedirs(profile_dir, exist_ok=True)
     return os.path.join(profile_dir, "login_screenshot.png")
 
@@ -144,7 +144,7 @@ def action_login():
 def action_cookies(cookies_json=None):
     print("ACTION_COOKIES_STARTED", flush=True)
     if not cookies_json:
-        profile_dir = os.environ.get("BROWSER_PROFILE_DIR", "/tmp/chrome-profile")
+        profile_dir = os.environ.get("BROWSER_PROFILE_DIR", "/app/browser-profile")
         temp_path = os.path.join(profile_dir, "temp_cookies.json")
         if os.path.exists(temp_path):
             try:

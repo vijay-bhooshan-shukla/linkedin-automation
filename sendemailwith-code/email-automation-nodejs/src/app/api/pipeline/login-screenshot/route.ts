@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   try {
-    const profileDir = process.env.BROWSER_PROFILE_DIR || '/tmp/chrome-profile';
+    const profileDir = process.env.BROWSER_PROFILE_DIR || process.env.PLAYWRIGHT_USER_DATA_DIR || '/app/browser-profile';
     const screenshotPath = path.join(profileDir, 'login_screenshot.png');
 
     try {

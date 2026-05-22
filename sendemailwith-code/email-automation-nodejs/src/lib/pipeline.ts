@@ -87,17 +87,18 @@ const SHARED_DATA_DIR = '/app/data/pipeline';
 const WORKSPACE_ROOT = process.env.PIPELINE_WORKSPACE_ROOT?.trim()
   ? path.resolve(process.env.PIPELINE_WORKSPACE_ROOT)
   : DEFAULT_WORKSPACE_ROOT;
+const IS_CONTAINER_RUNTIME = WORKSPACE_ROOT === '/app' || Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID);
 
 export function getPipelineRoot(): string {
   return PIPELINE_ROOT;
 }
 
-// Prioritize shared data dir for Render/Production
+// Prioritize shared data dir for hosted Docker/Railway.
 const PIPELINE_ROOT = process.env.PIPELINE_DATA_DIR?.trim()
   ? path.resolve(process.env.PIPELINE_DATA_DIR)
   : process.env.PIPELINE_ROOT?.trim()
     ? path.resolve(process.env.PIPELINE_ROOT)
-    : process.env.RENDER
+    : IS_CONTAINER_RUNTIME
       ? SHARED_DATA_DIR
       : path.join(WORKSPACE_ROOT, 'pipeline');
 
@@ -1093,9 +1094,9 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
   await fs.mkdir(path.dirname(logFile), { recursive: true });
 
   console.log(`[Pipeline] Launching attached process with live stdout/stderr for ${runId}...`);
-  const bin = process.env.RENDER ? 'python3' : PYTHON_BIN;
-  const cwd = process.env.RENDER ? '/app' : WORKSPACE_ROOT;
-  const dataDir = process.env.RENDER ? SHARED_DATA_DIR : PIPELINE_ROOT;
+  const bin = IS_CONTAINER_RUNTIME ? 'python3' : PYTHON_BIN;
+  const cwd = IS_CONTAINER_RUNTIME ? '/app' : WORKSPACE_ROOT;
+  const dataDir = IS_CONTAINER_RUNTIME ? SHARED_DATA_DIR : PIPELINE_ROOT;
   
   console.log(`[Pipeline] Command: ${bin} -u ${args.join(' ')}`);
   console.log(`[Pipeline] PIPELINE_DATA_DIR: ${dataDir}`);
@@ -1111,7 +1112,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       env: {
         ...process.env,
         PYTHONUNBUFFERED: '1',
-        PYTHONPATH: process.env.RENDER ? '/app' : process.cwd(),
+        PYTHONPATH: IS_CONTAINER_RUNTIME ? '/app' : process.cwd(),
         PIPELINE_DATA_DIR: dataDir,
         PIPELINE_ROOT: dataDir,
       },

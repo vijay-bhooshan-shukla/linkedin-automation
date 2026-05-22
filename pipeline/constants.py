@@ -76,8 +76,8 @@ def resolve_pipeline_root(explicit_root: str | Path | None = None) -> Path:
     if env_root:
         return Path(env_root).expanduser().resolve()
 
-    # Fallback for Render/Production if no environment variable is set
-    if os.environ.get("RENDER") or os.path.exists("/app/data/pipeline"):
+    # Fallback for hosted Docker/Railway if no environment variable is set.
+    if os.path.exists("/app/data/pipeline"):
         return Path("/app/data/pipeline")
 
     return DEFAULT_PIPELINE_ROOT

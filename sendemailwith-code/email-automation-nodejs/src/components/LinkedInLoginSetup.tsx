@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- This live browser screenshot must bypass Next image optimization/caching. */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Shield, Key, FileText, CheckCircle2, AlertTriangle, RefreshCw, Upload, Eye, Image as ImageIcon } from 'lucide-react';
 
 export default function LinkedInLoginSetup() {
@@ -18,10 +18,7 @@ export default function LinkedInLoginSetup() {
   const [linkedinEmail, setLinkedinEmail] = useState<string>('');
   const [linkedinPassword, setLinkedinPassword] = useState<string>('');
 
-  // Screenshot polling
   const [screenshotTime, setScreenshotTime] = useState<number>(Date.now());
-  const [liveStream, setLiveStream] = useState<boolean>(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Resume Upload
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -51,26 +48,6 @@ export default function LinkedInLoginSetup() {
     handleCheckStatus();
     checkResumeStatus();
   }, []);
-
-  // Poll screenshot every 3 seconds if livestream is active or any action is loading
-  useEffect(() => {
-    const shouldPoll = liveStream || isStatusLoading || isLoginLoading || isCookiesLoading;
-    if (shouldPoll) {
-      timerRef.current = setInterval(() => {
-        setScreenshotTime(Date.now());
-      }, 3000);
-    } else {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    }
-
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
-  }, [liveStream, isStatusLoading, isLoginLoading, isCookiesLoading]);
 
   const handleCheckStatus = async () => {
     setIsStatusLoading(true);
@@ -246,7 +223,7 @@ export default function LinkedInLoginSetup() {
           <p className="eyebrow">LinkedIn Setup</p>
           <h2 className="text-4xl font-semibold tracking-tight text-slate-950">Login & Resume Setup</h2>
           <p className="mt-2 max-w-3xl text-base text-slate-600">
-            Configure your LinkedIn authentication session and upload your default resume. These settings are stored securely on the Render server.
+            Configure your LinkedIn authentication session and upload your default resume. These settings are stored securely on the Railway server.
           </p>
         </div>
       </div>
@@ -437,7 +414,7 @@ export default function LinkedInLoginSetup() {
           <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
             <div><strong>Active Resume Path:</strong></div>
             <div className="font-mono text-[10px] break-all bg-slate-50 p-2 rounded-lg border border-slate-100">
-              /app/data/resumes/default/resume.pdf
+              {resumePath}
             </div>
           </div>
         </div>
@@ -452,26 +429,17 @@ export default function LinkedInLoginSetup() {
             </div>
             <div>
               <h3 className="text-lg font-semibold text-slate-900 font-sans">Live Viewport</h3>
-              <p className="text-xs text-slate-500">Real-time browser screenshot from the server</p>
+              <p className="text-xs text-slate-500">Browser screenshot from the server</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={liveStream}
-                onChange={(e) => setLiveStream(e.target.checked)}
-                className="rounded text-indigo-600 focus:ring-indigo-500"
-              />
-              Enable Live Screenshot (3s)
-            </label>
             <button
               type="button"
               onClick={() => setScreenshotTime(Date.now())}
               className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 transition"
             >
               <Eye className="h-3 w-3" />
-              Capture Now
+              Refresh Preview
             </button>
           </div>
         </div>

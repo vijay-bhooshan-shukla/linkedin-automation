@@ -50,6 +50,8 @@ export default function LinkedInManualLoginModal({
   const [isCancelling, setIsCancelling] = useState(false);
   const [isFillingEmail, setIsFillingEmail] = useState(false);
   const [isFillingPassword, setIsFillingPassword] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isSubmittingCode, setIsSubmittingCode] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
 
   const baseUrl = useMemo(() => normalizeBridgeUrl(bridgeUrl), [bridgeUrl]);
@@ -198,6 +200,29 @@ export default function LinkedInManualLoginModal({
     }
   };
 
+  const handleSubmitVerificationCode = async () => {
+    setIsSubmittingCode(true);
+    setError(null);
+    try {
+      const result = await postJson('/api/linkedin-login/submit-code', {
+        runId,
+        code: verificationCode.trim(),
+      });
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to submit verification code.');
+      } else {
+        applyResult(result);
+        if (result.status === 'LOGIN_SUCCESS') {
+          setVerificationCode('');
+        }
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to submit verification code.');
+    } finally {
+      setIsSubmittingCode(false);
+    }
+  };
+
   const handleSubmitLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!username.trim() || !password.trim() || busy) return;
@@ -239,7 +264,7 @@ export default function LinkedInManualLoginModal({
     }
   };
 
-  const busy = isStarting || isSubmitting || isChecking || isCancelling || isFillingEmail || isFillingPassword || isResetting;
+  const busy = isStarting || isSubmitting || isChecking || isCancelling || isFillingEmail || isFillingPassword || isSubmittingCode || isResetting;
 
   return (
     <div className="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="linkedin-manual-login-title">
@@ -342,6 +367,27 @@ export default function LinkedInManualLoginModal({
                 Submit Login
               </button>
 
+              <label className="config-field">
+                <span>Verification Code</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={verificationCode}
+                  onChange={(event) => setVerificationCode(event.target.value)}
+                />
+              </label>
+
+              <button
+                type="button"
+                className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleSubmitVerificationCode}
+                disabled={busy || !verificationCode.trim()}
+              >
+                {isSubmittingCode ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <KeyRound className="h-4 w-4 mr-2" />}
+                Submit Verification Code
+              </button>
+
               <button
                 type="button"
                 className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
@@ -359,7 +405,7 @@ export default function LinkedInManualLoginModal({
                 disabled={busy}
               >
                 {isResetting ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
-                Reset LinkedIn Login Page
+                Reset Login Page
               </button>
 
               <div className="border-t border-slate-200 my-2 pt-2">

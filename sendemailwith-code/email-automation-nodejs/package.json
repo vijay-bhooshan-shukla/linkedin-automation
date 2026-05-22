@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
-    "start": "next start -H 0.0.0.0",
+    "start": "next start -H 0.0.0.0 -p $PORT",
+    "postinstall": "npx playwright install chromium",
     "lint": "eslint"
   },
   "dependencies": {

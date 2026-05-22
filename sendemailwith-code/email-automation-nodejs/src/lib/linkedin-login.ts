@@ -6,13 +6,18 @@ import os from 'node:os';
 
 let helperProcess: ChildProcess | null = null;
 let helperStartingPromise: Promise<void> | null = null;
+const globalForLinkedInLogin = globalThis as typeof globalThis & {
+  __rocketflowLinkedInShutdownHandlersInstalled?: boolean;
+};
 
 const WORKSPACE_ROOT = process.env.PIPELINE_WORKSPACE_ROOT?.trim()
   ? path.resolve(process.env.PIPELINE_WORKSPACE_ROOT)
   : path.resolve(process.cwd(), '..', '..');
-const PYTHON_BIN = process.env.PIPELINE_PYTHON?.trim() || (os.platform() === 'win32' ? 'python' : 'python3');
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);
 const HELPER_BASE_URL = `http://127.0.0.1:${HELPER_PORT}`;
+const DEFAULT_PLAYWRIGHT_USER_DATA_DIR = os.platform() === 'linux'
+  ? '/app/browser-profile'
+  : path.join(WORKSPACE_ROOT, 'browser-profile');
 
 function helperUrl(pathname: string) {
   return `${HELPER_BASE_URL}${pathname}`;
@@ -35,6 +40,25 @@ async function helperIsHealthy(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function stopHelperProcess() {
+  if (helperProcess && helperProcess.exitCode === null) {
+    helperProcess.kill();
+  }
+  helperProcess = null;
+}
+
+if (!globalForLinkedInLogin.__rocketflowLinkedInShutdownHandlersInstalled) {
+  globalForLinkedInLogin.__rocketflowLinkedInShutdownHandlersInstalled = true;
+  process.once('SIGTERM', () => {
+    stopHelperProcess();
+    process.exit(0);
+  });
+  process.once('SIGINT', () => {
+    stopHelperProcess();
+    process.exit(0);
+  });
 }
 
 export async function ensureManualLoginHelper(): Promise<void> {
@@ -78,8 +102,14 @@ export async function ensureManualLoginHelper(): Promise<void> {
         cwd: WORKSPACE_ROOT,
         env: {
           ...process.env,
-          PLAYWRIGHT_USER_DATA_DIR: process.env.PLAYWRIGHT_USER_DATA_DIR?.trim() || (os.platform() === 'linux' ? '/opt/render/project/src/browser-profile' : path.join(WORKSPACE_ROOT, 'browser-profile')),
-          HEADLESS: process.env.HEADLESS || 'false',
+          NODE_PATH: [
+            path.join(process.cwd(), 'node_modules'),
+            path.join(WORKSPACE_ROOT, 'sendemailwith-code', 'email-automation-nodejs', 'node_modules'),
+            process.env.NODE_PATH || ''
+          ].filter(Boolean).join(path.delimiter),
+          PLAYWRIGHT_USER_DATA_DIR: process.env.PLAYWRIGHT_USER_DATA_DIR?.trim() || DEFAULT_PLAYWRIGHT_USER_DATA_DIR,
+          BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || process.env.PLAYWRIGHT_USER_DATA_DIR?.trim() || DEFAULT_PLAYWRIGHT_USER_DATA_DIR,
+          HEADLESS: process.env.HEADLESS || 'true',
           LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
         },
         stdio: ['ignore', 'pipe', 'pipe'],

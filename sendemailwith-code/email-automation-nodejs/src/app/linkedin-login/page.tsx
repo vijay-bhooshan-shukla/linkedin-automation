@@ -1,7 +1,5 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element */
-
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -89,7 +87,6 @@ export default function LinkedInLoginPage() {
   const [runId, setRunId] = useState('');
   const [runStatus, setRunStatus] = useState('idle');
   const [resumeUploaded, setResumeUploaded] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,6 +110,7 @@ export default function LinkedInLoginPage() {
   const [windowSize, setWindowSize] = useState({ width: 1280, height: 720 });
   const [browserFocused, setBrowserFocused] = useState(false);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const screenshotUrl = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${screenshotTick}`;
 
   const applyLoginState = useCallback((data: LinkedInStatusResponse) => {
     setStatus(data.status || 'LOGIN_REQUIRED');
@@ -139,7 +137,6 @@ export default function LinkedInLoginPage() {
     // Auto-stop spinners on final states
     const finalStatuses = ['LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGIN_TIMEOUT', 'LOGIN_CHALLENGE_REQUIRED'];
     if (data.status && finalStatuses.includes(data.status)) {
-      setIsSubmitting(false);
       setIsSubmittingCode(false);
     }
   }, []);
@@ -158,7 +155,7 @@ export default function LinkedInLoginPage() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     };
-  }, [screenshotTick]);
+  }, [screenshotTick, screenshotUrl]);
 
   // 1. Fetch Resume Status and Open Server Chrome Login
   useEffect(() => {
@@ -218,26 +215,6 @@ export default function LinkedInLoginPage() {
       active = false;
     };
   }, [applyLoginState]);
-
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      if (isLoading || isSubmitting || isChecking || isSubmittingCode || isControlling) {
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/linkedin-login/status');
-        const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to update status.');
-        if (data.ok !== false) {
-          applyLoginState(data);
-        }
-      } catch {
-        // Silently ignore polling errors
-      }
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [applyLoginState, isChecking, isLoading, isSubmitting, isSubmittingCode, isControlling]);
 
   // 3. Handle Auto-start Job Apply when LOGIN_SUCCESS is detected
   useEffect(() => {
@@ -461,50 +438,7 @@ export default function LinkedInLoginPage() {
     });
   };
 
-  // 4. Submit login credentials
-  const handleSubmitLogin = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!resumeUploaded) {
-      setError('Upload resume before applying');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setError(null);
-    setInfoMessage('Submitting credentials login...');
-    
-    // CLEAR old state
-    setTypedEmail(false);
-    setTypedPassword(false);
-    setSubmitClicked(false);
-    setChallengeDetected(false);
-    setStatus('LOGIN_REQUIRED');
-
-    try {
-      const email = username.trim();
-      const res = await fetch('/api/linkedin-login/credentials', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, runId, action: 'login' }),
-      });
-      const data = await readApiJson<LinkedInStatusResponse>(res, 'Failed to submit login.');
-      if (data.ok) {
-        applyLoginState(data);
-        setInfoMessage('Credentials submitted. Waiting for page response...');
-        if (data.status === 'LOGIN_SUCCESS') {
-          setPassword('');
-        }
-      } else {
-        setError(data.error || 'Failed to submit credentials.');
-      }
-    } catch (submitErr: unknown) {
-      setError(submitErr instanceof Error ? submitErr.message : 'Failed to submit login.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // 4b. Submit verification code
+  // 4. Submit verification code
   const handleSubmitCode = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!verificationCode) {
@@ -590,7 +524,6 @@ export default function LinkedInLoginPage() {
     }
   };
 
-  const screenshotUrl = `/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId)}&t=${screenshotTick}`;
   const lastErrorPreview = lastError.length > 900 ? `${lastError.slice(0, 900)}...` : lastError;
 
   return (
@@ -751,7 +684,7 @@ export default function LinkedInLoginPage() {
                             disabled={isLoading || isControlling || !password}
                             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-50 disabled:opacity-50"
                           >
-                            Fill Pass
+                            Fill Password
                           </button>
                         </div>
 
@@ -761,7 +694,7 @@ export default function LinkedInLoginPage() {
                           disabled={isLoading || isControlling || !resumeUploaded || !username.trim() || !password}
                           className="w-full px-4 py-2.5 bg-slate-950 text-white rounded-lg font-bold text-sm hover:bg-slate-800 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                          Sign In / Submit Form
+                          Submit Login
                         </button>
                       </div>
                     </div>
@@ -783,7 +716,7 @@ export default function LinkedInLoginPage() {
                           <button
                             type="button"
                             onClick={() => void handleFillField('code')}
-                            disabled={isLoading || isControlling || !verificationCode}
+                            disabled={isLoading || isControlling || isSubmittingCode || !verificationCode}
                             className="px-3 py-2 bg-white border border-amber-200 rounded-lg text-xs font-semibold hover:bg-amber-50 disabled:opacity-50"
                           >
                             Fill Code
@@ -793,7 +726,7 @@ export default function LinkedInLoginPage() {
                         <button
                           type="button"
                           onClick={(e) => void handleSubmitCode(e as unknown as React.FormEvent)}
-                          disabled={isLoading || isControlling || !verificationCode}
+                          disabled={isLoading || isControlling || isSubmittingCode || !verificationCode}
                           className="w-full px-4 py-2.5 bg-amber-600 text-white rounded-lg font-bold text-sm hover:bg-amber-700 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                           Submit Verification Code
@@ -826,7 +759,7 @@ export default function LinkedInLoginPage() {
                       disabled={isLoading || isControlling}
                       className="w-full px-4 py-2 border border-rose-200 rounded-lg text-rose-700 font-medium text-sm hover:bg-rose-50 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                     >
-                      Reset LinkedIn Login Page
+                      Reset Login Page
                     </button>
                   </div>
                 </div>
@@ -927,15 +860,17 @@ export default function LinkedInLoginPage() {
 
             {/* Live Screenshot Card */}
             <article className="workflow-card p-6 flex flex-col">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between gap-3 mb-4">
                 <h3 className="text-lg font-semibold text-slate-900">Live Server Chrome View</h3>
-                <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  Live view (2s refresh)
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setScreenshotTick(Date.now())}
+                  disabled={isLoading || isControlling}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                >
+                  <RefreshCcw className="h-3.5 w-3.5" />
+                  Refresh Preview
+                </button>
               </div>
 
               <div 

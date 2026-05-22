@@ -16,10 +16,7 @@ if (!process.env.PIPELINE_DATA_DIR) {
   process.env.PIPELINE_DATA_DIR = hasDataDir ? '/data/pipeline' : '/app/data/pipeline';
 }
 if (!process.env.BROWSER_PROFILE_DIR) {
-  const hasAppDir = fs.existsSync('/app');
-  process.env.BROWSER_PROFILE_DIR = (hasAppDir || process.env.RENDER === 'true')
-    ? '/app/data/chrome/linkedin-profile'
-    : '/tmp/chrome-profile';
+  process.env.BROWSER_PROFILE_DIR = process.env.PLAYWRIGHT_USER_DATA_DIR || '/app/browser-profile';
 }
 if (!process.env.LOG_DIR) {
   process.env.LOG_DIR = hasDataDir ? '/data/logs' : '/app/data/logs';

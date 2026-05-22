@@ -12,36 +12,29 @@ from werkzeug.exceptions import NotFound, BadRequest
 
 # --- CONFIG & ENVIRONMENT ---
 def _get_chrome_profile_dir() -> str:
-    is_linux = os.name == 'posix'
-    is_render = is_linux and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
+    is_linux = os.name == "posix"
     env_profile = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
-    
-    if is_render:
-        render_path = "/app/data/chrome/linkedin-profile"
-        if not env_profile or env_profile.startswith("/tmp") or env_profile == render_path:
-            os.makedirs(render_path, exist_ok=True)
-            return os.path.abspath(os.path.normpath(render_path))
+    playwright_profile = os.environ.get("PLAYWRIGHT_USER_DATA_DIR", "").strip()
 
     if env_profile:
         os.makedirs(env_profile, exist_ok=True)
         return os.path.abspath(os.path.normpath(env_profile))
+    if playwright_profile:
+        os.makedirs(playwright_profile, exist_ok=True)
+        return os.path.abspath(os.path.normpath(playwright_profile))
 
-    default_path = "/app/data/chrome/linkedin-profile" if is_linux else "/tmp/chrome-profile"
+    default_path = "/app/browser-profile" if is_linux else os.path.join(os.getcwd(), "browser-profile")
     os.makedirs(default_path, exist_ok=True)
     return os.path.abspath(os.path.normpath(default_path))
 
 PERSISTENT_PROFILE = _get_chrome_profile_dir()
 os.environ["BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
 os.environ["PIPELINE_BROWSER_PROFILE_DIR"] = PERSISTENT_PROFILE
-IS_RENDER = os.name == 'posix' and (os.path.exists("/app") or os.environ.get("RENDER") == "true")
+def _configure_manual_login_browser():
+    os.environ.setdefault("HEADLESS", "true")
+    os.environ.setdefault("PIPELINE_CHROME_HEADLESS", "true")
 
-def _force_manual_login_visible_browser():
-    os.environ["HEADLESS"] = "false"
-    os.environ["PIPELINE_CHROME_HEADLESS"] = "false"
-    os.environ["PIPELINE_DISABLE_HEADLESS"] = "true"
-    os.environ["PIPELINE_USE_XVFB"] = "true"
-
-_force_manual_login_visible_browser()
+_configure_manual_login_browser()
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 # Remove the directory of this script from sys.path to avoid name conflicts with 'config.py'
@@ -357,13 +350,13 @@ def ensure_driver():
         kill_stale_chrome()
         remove_lock_files()
             
-        _force_manual_login_visible_browser()
-        headless = False
-        print("HEADLESS=false", flush=True)
+        _configure_manual_login_browser()
+        headless = os.environ.get("HEADLESS", "true").strip().lower() not in {"0", "false", "no", "off"}
+        print(f"HEADLESS={str(headless).lower()}", flush=True)
         log_event(f"Starting new Chrome session (Headless={headless})...")
         print(f"[DEBUG] Calling createChromeSession...", flush=True)
         
-        o, d, a, w = createChromeSession(force_stable=True, force_headless=False)
+        o, d, a, w = createChromeSession(force_stable=True, force_headless=headless)
         print(f"[DEBUG] createChromeSession returned.", flush=True)
         options, driver, actions, wait = o, d, a, w
         _bind_run_ai_bot()

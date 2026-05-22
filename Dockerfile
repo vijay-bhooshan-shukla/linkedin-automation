@@ -1,19 +1,21 @@
-FROM node:20-bookworm-slim
+FROM node:20-bookworm
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production \
     PIPELINE_WORKSPACE_ROOT=/app \
     PIPELINE_ROOT=/app/data/pipeline \
+    PIPELINE_DATA_DIR=/app/data/pipeline \
     PIPELINE_PYTHON=python3 \
     PIPELINE_CHROME_BINARY=/usr/bin/chromium \
     PIPELINE_CHROMEDRIVER=/usr/bin/chromedriver \
+    PLAYWRIGHT_USER_DATA_DIR=/app/browser-profile \
+    BROWSER_PROFILE_DIR=/app/browser-profile \
+    PIPELINE_BROWSER_PROFILE_DIR=/app/browser-profile \
     HEADLESS=true \
-    NODE_OPTIONS="--max-old-space-size=320" \
+    NODE_OPTIONS="--max-old-space-size=256" \
     PIPELINE_CHROME_HEADLESS=true \
     DEFAULT_RESUME_PATH=/app/data/resumes/default/resume.pdf \
-    BROWSER_PROFILE_DIR=/app/data/chrome/linkedin-profile \
     MANUAL_LOGIN_HELPER_URL=http://127.0.0.1:8765 \
-    DISPLAY=:99 \
     PORT=3000
 
 WORKDIR /app
@@ -31,7 +33,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       bash \
-      xvfb \
       chromium \
       chromium-driver \
       fonts-liberation \
@@ -61,16 +62,16 @@ COPY . /app
 
 WORKDIR /app/sendemailwith-code/email-automation-nodejs
 RUN rm -rf node_modules \
-    && npm ci --include=dev \
+    && npm ci --include=dev --ignore-scripts \
     && npm rebuild sqlite3 --build-from-source \
-    && npx playwright install chromium \
     && npx playwright install-deps chromium \
+    && npx playwright install chromium \
     && npm run build \
-    && npm prune --omit=dev
+    && npm prune --omit=dev --ignore-scripts
 
 WORKDIR /app
 RUN chmod +x /app/scripts/start-saas.sh /app/scripts/start-worker.sh \
-    && mkdir -p /app/data/pipeline /app/data/chrome/linkedin-profile /app/data/debug /app/data/resumes/default \
+    && mkdir -p /app/data/pipeline /app/browser-profile /app/data/debug /app/data/resumes/default \
     && ln -sf /usr/bin/chromium /usr/bin/google-chrome
 
 EXPOSE 3000

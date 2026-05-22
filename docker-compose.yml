@@ -8,17 +8,20 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - PIPELINE_WORKSPACE_ROOT=/app
-      - PIPELINE_ROOT=/data/pipeline
+      - PIPELINE_ROOT=/app/data/pipeline
+      - PIPELINE_DATA_DIR=/app/data/pipeline
       - PIPELINE_PYTHON=python3
       - PIPELINE_TEMPORAL_AUTO_START=true
-      - DISPLAY=:99
+      - PLAYWRIGHT_USER_DATA_DIR=/app/browser-profile
+      - BROWSER_PROFILE_DIR=/app/browser-profile
+      - HEADLESS=true
     ports:
       - "3000:3000"
     volumes:
-      - pipeline-data:/data/pipeline
-      - chrome-data:/root/.config/google-chrome
+      - pipeline-data:/app/data/pipeline
+      - browser-profile:/app/browser-profile
     restart: unless-stopped
 
 volumes:
   pipeline-data:
-  chrome-data:
+  browser-profile:

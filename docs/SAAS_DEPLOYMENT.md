@@ -1,67 +1,92 @@
-# SaaS Deployment
+# Railway SaaS Deployment
 
-This project should run as a persistent Docker service for LinkedIn automation. Vercel can host the dashboard, but it cannot reliably run long Chrome sessions. The Docker deployment below serves the dashboard and runs Python, Chromium, Xvfb, and Temporal from one hosted server.
+This project should run as a persistent Docker service for LinkedIn automation. Vercel can host the dashboard, but it cannot reliably run long browser sessions. The Railway Docker deployment below serves the dashboard and runs Python plus Playwright Chromium from one Linux container.
 
 ## Recommended Host
 
-Use a small VPS first:
+Use Railway with the included `Dockerfile` and `railway.json`.
 
-- Ubuntu 22.04 or 24.04
+Recommended service resources:
+
 - 2 vCPU minimum
-- 4 GB RAM minimum
-- Docker and Docker Compose installed
+- 2 GB RAM minimum
+- A persistent Railway volume mounted at `/app/browser-profile` for LinkedIn session data
 
-Render, Railway, and Fly can also run this Dockerfile, but a VPS is easiest because the automation needs persistent browser/profile data.
+This repo includes `railway.json` for Railway config-as-code. `render.yaml` has been removed.
 
-This repo includes `render.yaml` and `railway.json` for hosted Docker platforms. On those platforms, set the same variables from `.env.saas.example` in the provider dashboard and attach a persistent disk/volume mounted at `/data`.
+## Railway Variables
+
+Set these in the Railway service:
+
+```text
+LINKEDIN_EMAIL=
+LINKEDIN_PASSWORD=
+PLAYWRIGHT_USER_DATA_DIR=/app/browser-profile
+HEADLESS=true
+NODE_ENV=production
+PORT=3000
+NODE_OPTIONS=--max-old-space-size=512
+```
+
+Optional but commonly needed:
+
+```text
+PIPELINE_LINKEDIN_USERNAME=
+PIPELINE_LINKEDIN_PASSWORD=
+ROCKETREACH_API_KEY=
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM=
+```
 
 ## Deploy
 
 ```bash
 git clone <your-repo-url> rocketflow
 cd rocketflow
-cp .env.saas.example .env.saas
-nano .env.saas
-docker compose --env-file .env.saas up --build -d
+railway link
+railway up
 ```
 
 Open:
 
 ```text
-http://your-server-ip:3000
+https://<your-railway-domain>
 ```
 
-Put a reverse proxy like Nginx, Caddy, or Cloudflare Tunnel in front of it for HTTPS.
+Railway will build from `Dockerfile` and start `/app/scripts/start-saas.sh`.
 
 ## Runtime Notes
 
 - No ngrok is required.
 - No local laptop process is required.
-- Pipeline state is stored in the Docker volume `pipeline-data`.
-- Chrome profile data is stored in the Docker volume `chrome-data`.
+- Pipeline state is stored under `/app/data/pipeline`.
+- Playwright persistent session data is stored under `/app/browser-profile`.
+- Attach a Railway volume at `/app/browser-profile` if you want LinkedIn cookies/session data to survive redeploys.
 - The dashboard starts automation by calling the same server's `/api/pipeline/start` endpoint.
+- Browser screenshots are refreshed manually from the login UI; screenshot polling is disabled by default to save memory.
 
 ## Logs
 
 ```bash
-docker compose logs -f app
-docker compose exec app sh
+railway logs
+railway shell
 ```
 
 Inside the container:
 
 ```bash
-ls -la /data/pipeline
-tail -n 100 /data/pipeline/logs/launcher/temporal-worker.stderr.log
+ls -la /app/data/pipeline
+ls -la /app/browser-profile
 ```
 
 ## Upgrade
 
 ```bash
 git pull
-docker compose --env-file .env.saas up --build -d
+railway up
 ```
 
 ## Important
 
-LinkedIn automation may trigger account verification or bot-detection checks. Use conservative limits and safe mode. The service stores credentials through environment variables; for a public multi-user SaaS, add user accounts, encrypted per-user secrets, and isolated worker queues before opening it to other customers.
+LinkedIn automation may trigger account verification, OTP, CAPTCHA, or bot-detection checks. Do not bypass these checks. Use the manual login panel to fill credentials, submit login, enter verification codes, and check login status; the user must manually complete OTP/CAPTCHA if LinkedIn asks.

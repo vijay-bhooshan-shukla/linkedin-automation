@@ -7,8 +7,8 @@ const { exec } = require('child_process');
 
 // --- CONFIG & ENVIRONMENT ---
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);
-const BROWSER_PROFILE_DIR = process.env.PLAYWRIGHT_USER_DATA_DIR || process.env.BROWSER_PROFILE_DIR || '/opt/render/project/src/browser-profile';
-const COOKIES_BACKUP_PATH = process.env.COOKIES_BACKUP_PATH || '/app/data/chrome/linkedin_cookies.json';
+const BROWSER_PROFILE_DIR = process.env.PLAYWRIGHT_USER_DATA_DIR || process.env.BROWSER_PROFILE_DIR || '/app/browser-profile';
+const COOKIES_BACKUP_PATH = process.env.COOKIES_BACKUP_PATH || path.join(BROWSER_PROFILE_DIR, 'linkedin_cookies.json');
 
 let browser = null;
 let browserContext = null;
@@ -54,6 +54,15 @@ const PASSWORD_SELECTORS = [
   'input[name="session_password"]',
   'input[autocomplete="current-password"]'
 ];
+
+function parseBooleanEnv(value, defaultValue) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    return defaultValue;
+  }
+  return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
+}
+
+const HEADLESS = parseBooleanEnv(process.env.HEADLESS, true);
 
 function logEvent(msg) {
   const timestamp = new Date().toISOString();
@@ -233,12 +242,14 @@ async function ensureBrowser() {
   }
 
   cleanupLockFiles();
+  fs.mkdirSync(BROWSER_PROFILE_DIR, { recursive: true });
 
-  logEvent('Launching browser with minimal memory args (headless=true)...');
+  logEvent(`Launching persistent Playwright Chromium context with minimal memory args (headless=${HEADLESS})...`);
 
   try {
-    browser = await chromium.launch({
-      headless: true,
+    browserContext = await chromium.launchPersistentContext(BROWSER_PROFILE_DIR, {
+      headless: HEADLESS,
+      viewport: { width: 1280, height: 720 },
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -249,38 +260,55 @@ async function ensureBrowser() {
         '--disable-sync',
         '--mute-audio',
         '--no-first-run',
-        '--remote-debugging-port=9222'
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        '--js-flags=--max-old-space-size=128'
       ],
+      recordVideo: undefined,
+      recordHar: undefined,
       devtools: false
     });
 
-    let storageState = undefined;
+    browser = browserContext.browser();
     if (fs.existsSync(COOKIES_BACKUP_PATH)) {
-      try {
-        const fileContent = fs.readFileSync(COOKIES_BACKUP_PATH, 'utf8');
-        const parsed = JSON.parse(fileContent);
-        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.cookies)) {
-          storageState = parsed;
-          logEvent('Using saved storageState for new context.');
-        }
-      } catch (err) {
-        logEvent(`Failed to load storageState file: ${err.message}`);
-      }
-    }
-
-    browserContext = await browser.newContext({
-      viewport: { width: 1365, height: 900 },
-      storageState: storageState,
-      recordVideo: undefined,
-      recordHar: undefined
-    });
-
-    if (!storageState && fs.existsSync(COOKIES_BACKUP_PATH)) {
       await loadCookiesFallback(browserContext);
     }
 
     const pages = browserContext.pages();
     page = pages.length > 0 ? pages[0] : await browserContext.newPage();
+
+    // Optimize memory by routing and blocking heavy/unnecessary requests
+    await page.route('**/*', (route) => {
+      const request = route.request();
+      const urlString = request.url().toLowerCase();
+      const resourceType = request.resourceType();
+
+      // Block non-essential heavy resources
+      if (['image', 'media', 'font'].includes(resourceType)) {
+        return route.abort().catch(() => {});
+      }
+
+      // Block tracking, advertising and telemetry scripts
+      const blockPatterns = [
+        'google-analytics.com',
+        'googletagmanager.com',
+        'doubleclick.net',
+        'adnxs.com',
+        'adsystem.com',
+        'analytics',
+        'tracking',
+        'telemetry',
+        'beacon',
+        'amplitude.com',
+        'sentry.io'
+      ];
+      if (blockPatterns.some(pattern => urlString.includes(pattern))) {
+        return route.abort().catch(() => {});
+      }
+
+      route.continue().catch(() => {});
+    });
 
     // Close any other pages just in case
     for (const p of browserContext.pages()) {
@@ -803,6 +831,29 @@ const server = http.createServer(async (req, res) => {
     lastError = err.stack || err.message;
     return sendJson(res, 500, { ok: false, error: err.message, stack: err.stack });
   }
+});
+
+let shutdownStarted = false;
+
+async function shutdown(exitCode) {
+  if (shutdownStarted) {
+    return;
+  }
+  shutdownStarted = true;
+  logEvent('Shutdown requested. Closing HTTP server and browser...');
+  await new Promise((resolve) => {
+    server.close(() => resolve());
+  }).catch(() => {});
+  await cleanupBrowser();
+  process.exit(exitCode);
+}
+
+process.on('SIGTERM', () => {
+  void shutdown(0);
+});
+
+process.on('SIGINT', () => {
+  void shutdown(0);
 });
 
 server.listen(HELPER_PORT, '0.0.0.0', () => {

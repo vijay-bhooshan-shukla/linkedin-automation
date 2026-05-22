@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     const helperPath = path.join(workspaceRoot, 'pipeline', 'login_helper.py');
 
     // Save cookies to temp file
-    const profileDir = process.env.BROWSER_PROFILE_DIR || '/tmp/chrome-profile';
+    const profileDir = process.env.BROWSER_PROFILE_DIR || process.env.PLAYWRIGHT_USER_DATA_DIR || '/app/browser-profile';
     await fs.mkdir(profileDir, { recursive: true });
     const tempCookiesPath = path.join(profileDir, 'temp_cookies.json');
     await fs.writeFile(tempCookiesPath, cookiesStr, 'utf8');

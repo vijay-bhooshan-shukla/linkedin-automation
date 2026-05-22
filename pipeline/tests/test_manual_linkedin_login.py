@@ -318,21 +318,20 @@ class ManualLinkedInLoginTests(unittest.TestCase):
         self.assertEqual(browser.password.value, "pwd")
         self.assertTrue(browser.submit.clicked)
 
-    def test_ensure_driver_forces_manual_login_visible_chrome(self):
+    def test_ensure_driver_uses_headless_chrome_by_default(self):
         browser = FakeBrowser()
         self.helper.driver = None
 
         with mock.patch.dict(os.environ, {
             "HEADLESS": "true",
             "PIPELINE_CHROME_HEADLESS": "true",
-            "RENDER": "true",
         }, clear=False), \
              mock.patch.object(self.helper, "createChromeSession", return_value=(object(), browser, object(), object())) as create_session:
             result = self.helper.ensure_driver()
 
         self.assertIs(result, browser)
-        create_session.assert_called_once_with(force_stable=True, force_headless=False)
-        self.assertEqual(os.environ["HEADLESS"], "false")
+        create_session.assert_called_once_with(force_stable=True, force_headless=True)
+        self.assertEqual(os.environ["HEADLESS"], "true")
 
     def test_screenshot_returns_actual_file(self):
         browser = FakeBrowser()
