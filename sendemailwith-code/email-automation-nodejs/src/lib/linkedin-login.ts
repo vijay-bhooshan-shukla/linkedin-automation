@@ -102,6 +102,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
         cwd: WORKSPACE_ROOT,
         env: {
           ...process.env,
+          NODE_OPTIONS: '--max-old-space-size=64',
           NODE_PATH: [
             path.join(process.cwd(), 'node_modules'),
             path.join(WORKSPACE_ROOT, 'sendemailwith-code', 'email-automation-nodejs', 'node_modules'),

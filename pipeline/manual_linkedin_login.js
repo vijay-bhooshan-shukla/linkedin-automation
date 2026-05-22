@@ -263,7 +263,8 @@ async function ensureBrowser() {
         '--disable-background-timer-throttling',
         '--disable-backgrounding-occluded-windows',
         '--disable-renderer-backgrounding',
-        '--js-flags=--max-old-space-size=128'
+        '--js-flags=--max-old-space-size=128',
+        '--disable-features=site-per-process,TranslateUI,BlinkGenPropertyTrees'
       ],
       recordVideo: undefined,
       recordHar: undefined,
@@ -361,7 +362,62 @@ async function ensureBrowser() {
   }
 }
 
+async function ensureBrowserReady() {
+  logEvent('Verifying browser readiness...');
+  let needsRecreate = false;
+  if (!browser || !browserContext || !page || page.isClosed()) {
+    needsRecreate = true;
+    logEvent('page crashed: Browser context or page is not initialized/closed');
+  } else {
+    try {
+      await page.url();
+    } catch (err) {
+      logEvent(`page crashed: Browser page is crashed or unresponsive: ${err.message}`);
+      needsRecreate = true;
+    }
+  }
+
+  if (needsRecreate) {
+    logEvent('context recreated: Recreating browser context and page...');
+    await cleanupBrowser();
+    cleanupLockFiles(); // removes stale lock files from PLAYWRIGHT_USER_DATA_DIR
+    await ensureBrowser();
+    logEvent('browser restarted: Context recreated successfully.');
+    
+    // Navigate back to linkedin login since browser context crashed
+    try {
+      logEvent('Navigating back to https://www.linkedin.com/login after recreation...');
+      await page.goto('https://www.linkedin.com/login');
+      logEvent(`current LinkedIn URL: ${page.url()} | current page title: ${await page.title()}`);
+    } catch (err) {
+      logEvent(`Failed to navigate to LinkedIn login: ${err.message}`);
+    }
+    return;
+  }
+
+  // If not recreated, but page is blank/chrome://, navigate to LinkedIn login
+  try {
+    const currentUrl = page.url();
+    if (currentUrl === 'about:blank' || currentUrl.startsWith('chrome://')) {
+      logEvent(`Current URL is blank or chrome internal (${currentUrl}). Navigating to LinkedIn login...`);
+      await page.goto('https://www.linkedin.com/login');
+      logEvent(`current LinkedIn URL: ${page.url()} | current page title: ${await page.title()}`);
+    }
+  } catch (err) {
+    logEvent(`Failed to navigate blank page to LinkedIn login: ${err.message}`);
+  }
+}
+
+
 async function detectStatus(p) {
+  // Check if browser/page is crashed/closed
+  try {
+    await p.url();
+  } catch (err) {
+    logEvent(`page crashed: Browser page is crashed or closed inside detectStatus: ${err.message}`);
+    return 'BROWSER_CRASHED';
+  }
+
   const currentUrl = p.url().toLowerCase();
   
   if (isSocialLoginUrl(currentUrl)) {
@@ -396,6 +452,7 @@ async function detectStatus(p) {
     if (currentUrl.includes('linkedin.com/login') && !isChallengeContent) {
       return 'LOGIN_REQUIRED';
     }
+    logEvent(`LOGIN_CHALLENGE_REQUIRED detected. URL: ${p.url()} | Title: ${await p.title()}`);
     return 'LOGIN_CHALLENGE_REQUIRED';
   }
 
@@ -406,18 +463,37 @@ async function detectStatus(p) {
   }
 
   if (currentUrl.includes('linkedin.com/login')) {
-    // Check if fields are visible
-    for (const selector of EMAIL_SELECTORS) {
-      try {
-        const elements = await p.$$(selector);
-        for (const el of elements) {
-          if (await el.isVisible()) {
-            return 'LOGIN_REQUIRED';
-          }
-        }
-      } catch {}
+    // Wait for the fields to be attached/visible
+    try {
+      await Promise.all([
+        p.waitForSelector('input[name="session_key"]', { timeout: 2000 }),
+        p.waitForSelector('input[name="session_password"]', { timeout: 2000 })
+      ]);
+    } catch (err) {
+      logEvent(`Wait for login key/password fields timed out: ${err.message}`);
     }
-    
+
+    // Check if fields are visible
+    let fieldsFound = false;
+    try {
+      const emailVisible = await p.locator('input[name="session_key"]').isVisible().catch(() => false);
+      const passwordVisible = await p.locator('input[name="session_password"]').isVisible().catch(() => false);
+      if (emailVisible && passwordVisible) {
+        fieldsFound = true;
+      }
+    } catch {}
+
+    if (fieldsFound) {
+      return 'LOGIN_REQUIRED';
+    }
+
+    // If fields are not found, print current URL and page title
+    let actualUrl = 'N/A';
+    let actualTitle = 'N/A';
+    try { actualUrl = p.url(); } catch {}
+    try { actualTitle = await p.title(); } catch {}
+    logEvent(`LOGIN_FIELDS_NOT_FOUND. current LinkedIn URL: ${actualUrl} | current page title: ${actualTitle}`);
+
     const loadingMarkers = ['loading', 'wait', 'authentic', 'process'];
     const isLoading = loadingMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m));
     if (isLoading) {
@@ -631,7 +707,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // All other endpoints require page to be running
-    const p = await ensureBrowser();
+    await ensureBrowserReady();
+    const p = page;
 
     if (pathname === '/start' && method === 'POST') {
       const body = await getRequestBody(req);
@@ -657,12 +734,41 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/screenshot' && method === 'GET') {
       try {
-        const screenshot = await p.screenshot({ type: 'png' });
-        res.writeHead(200, { 'Content-Type': 'image/png' });
+        await ensureBrowserReady();
+        const activePage = page;
+        if (!activePage || activePage.isClosed()) {
+          throw new Error('Page is closed or unavailable');
+        }
+
+        const screenshot = await activePage.screenshot({
+          type: 'jpeg',
+          quality: 50,
+          fullPage: false,
+          timeout: 5000
+        });
+        res.writeHead(200, { 'Content-Type': 'image/jpeg' });
         return res.end(screenshot);
       } catch (err) {
         logEvent(`Screenshot failed: ${err.message}`);
-        return sendJson(res, 500, { ok: false, error: err.message, needsRestart: true });
+        const isCrash = err.message.includes('Target crashed') || 
+                        err.message.includes('closed') || 
+                        err.message.includes('navigation') || 
+                        err.message.includes('corrupt') ||
+                        err.message.includes('context');
+        if (isCrash) {
+          logEvent('Playwright target crashed during screenshot. Triggering restart...');
+          try {
+            await cleanupBrowser();
+            await ensureBrowserReady();
+          } catch (restartErr) {
+            logEvent(`Failed to restart browser after screenshot crash: ${restartErr.message}`);
+          }
+          return sendJson(res, 200, { 
+            status: "BROWSER_RESTARTED", 
+            message: "Browser crashed and was restarted" 
+          });
+        }
+        return sendJson(res, 500, { ok: false, error: err.message });
       }
     }
 
@@ -843,6 +949,20 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     logEvent(`Unhandled error: ${err.message}`);
     lastError = err.stack || err.message;
+    
+    const isCrash = err.message.includes('Target crashed') || 
+                    err.message.includes('closed') || 
+                    err.message.includes('navigation') || 
+                    err.message.includes('corrupt') ||
+                    err.message.includes('context');
+    if (isCrash) {
+      logEvent('Playwright target crashed during request. Triggering cleanup...');
+      try {
+        await cleanupBrowser();
+      } catch (cleanupErr) {
+        logEvent(`Failed to cleanup browser: ${cleanupErr.message}`);
+      }
+    }
     return sendJson(res, 500, { ok: false, error: err.message, stack: err.stack });
   }
 });
