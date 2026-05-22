@@ -73,17 +73,13 @@ export async function ensureManualLoginHelper(): Promise<void> {
       console.log('[linkedin-login] Helper spawn requested');
       console.log('[linkedin-login] Helper not found. Spawning manual login helper in background...');
 
-      helperProcess = spawn(PYTHON_BIN, ['-m', 'pipeline.manual_linkedin_login'], {
+      const helperScript = path.join(WORKSPACE_ROOT, 'pipeline', 'manual_linkedin_login.js');
+      helperProcess = spawn('node', [helperScript], {
         cwd: WORKSPACE_ROOT,
         env: {
           ...process.env,
-          PYTHONUNBUFFERED: '1',
-          PYTHONPATH: WORKSPACE_ROOT,
-          HEADLESS: 'false',
-          PIPELINE_CHROME_HEADLESS: 'false',
-          PIPELINE_DISABLE_HEADLESS: 'true',
-          PIPELINE_USE_XVFB: 'true',
-          BROWSER_PROFILE_DIR: process.env.BROWSER_PROFILE_DIR?.trim() || (os.platform() === 'linux' ? '/app/data/chrome/linkedin-profile' : '/tmp/chrome-profile'),
+          PLAYWRIGHT_USER_DATA_DIR: process.env.PLAYWRIGHT_USER_DATA_DIR?.trim() || (os.platform() === 'linux' ? '/opt/render/project/src/browser-profile' : path.join(WORKSPACE_ROOT, 'browser-profile')),
+          HEADLESS: process.env.HEADLESS || 'false',
           LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
         },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -93,8 +89,8 @@ export async function ensureManualLoginHelper(): Promise<void> {
       helperProcess.stdout?.on('data', (chunk: Buffer) => {
         const text = chunk.toString().trimEnd();
         console.log(`[linkedin-login-helper] ${text}`);
-        if (text.includes('Chrome is ready') || text.includes('Browser ready')) {
-          console.log('[linkedin-login] Chrome ready');
+        if (text.includes('Browser is ready') || text.includes('Server is running')) {
+          console.log('[linkedin-login] Playwright browser ready');
         }
       });
 
@@ -160,11 +156,11 @@ export async function safeProxyRequest(
     await ensureManualLoginHelper();
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
-    console.error(`[Next.js API Proxy] Python helper spawn failed: ${errorMsg}`);
+    console.error(`[Next.js API Proxy] Playwright helper spawn failed: ${errorMsg}`);
     return {
       ok: false,
       status: 'HELPER_PROXY_FAILED',
-      error: 'Python manual login helper unavailable',
+      error: 'Playwright manual login helper unavailable',
       details: `Failed to ensure helper is running: ${errorMsg}`,
       helperUrl: url,
     };
@@ -243,7 +239,7 @@ export async function safeProxyRequest(
       return {
         ok: false,
         status: 'HELPER_PROXY_FAILED',
-        error: `Python manual login helper timed out after ${timeoutMs}ms`,
+        error: `Playwright manual login helper timed out after ${timeoutMs}ms`,
         helperUrl: url,
       };
     }

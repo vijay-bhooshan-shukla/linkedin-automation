@@ -19,7 +19,13 @@ services:
       - key: PIPELINE_DATA_DIR
         value: /app/data/pipeline
       - key: BROWSER_PROFILE_DIR
-        value: /tmp/chrome-profile
+        value: /opt/render/project/src/browser-profile
+      - key: PLAYWRIGHT_USER_DATA_DIR
+        value: /opt/render/project/src/browser-profile
+      - key: LINKEDIN_EMAIL
+        sync: false
+      - key: LINKEDIN_PASSWORD
+        sync: false
       - key: DEFAULT_RESUME_PATH
         value: /app/data/resumes/default/resume.pdf
       - key: LOG_DIR

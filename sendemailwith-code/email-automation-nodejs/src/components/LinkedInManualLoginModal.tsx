@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- This live browser screenshot must bypass Next image optimization/caching. */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Ban, CheckCircle2, KeyRound, LoaderCircle, RefreshCcw, X } from 'lucide-react';
+import { Ban, CheckCircle2, KeyRound, LoaderCircle, RefreshCcw, X, LogIn, Mail, Lock, RotateCcw } from 'lucide-react';
 import { readApiJson } from '@/lib/api-client';
 
 type LinkedInLoginResult = {
@@ -48,6 +48,9 @@ export default function LinkedInManualLoginModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isFillingEmail, setIsFillingEmail] = useState(false);
+  const [isFillingPassword, setIsFillingPassword] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
 
   const baseUrl = useMemo(() => normalizeBridgeUrl(bridgeUrl), [bridgeUrl]);
   const apiUrl = useCallback((pathname: string) => `${baseUrl}${pathname}`, [baseUrl]);
@@ -115,30 +118,96 @@ export default function LinkedInManualLoginModal({
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleSubmitLogin = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const handleFillEmail = async () => {
+    setIsFillingEmail(true);
+    setError(null);
+    try {
+      const result = await postJson('/api/linkedin-login/fill-field', {
+        runId,
+        field: 'email',
+        value: username.trim(),
+      });
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to fill email.');
+      } else {
+        applyResult(result);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fill email.');
+    } finally {
+      setIsFillingEmail(false);
+    }
+  };
+
+  const handleFillPassword = async () => {
+    setIsFillingPassword(true);
+    setError(null);
+    try {
+      const result = await postJson('/api/linkedin-login/fill-field', {
+        runId,
+        field: 'password',
+        value: password,
+      });
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to fill password.');
+      } else {
+        applyResult(result);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to fill password.');
+    } finally {
+      setIsFillingPassword(false);
+    }
+  };
+
+  const handleClickLogin = async () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      // CLEAR old status to force UI refresh
       setStatus('LOGIN_REQUIRED');
-      
-      const payload = { runId, email: username.trim(), password, action: 'login' }; 
-      const result = await postJson('/api/linkedin-login/credentials', payload);
-      
+      const payload = { runId, email: username.trim(), password, action: 'login' };
+      const result = await postJson('/api/linkedin-login/click-login', payload);
       if (result.ok === false || result.error) {
-        setError(result.error || 'Failed to submit LinkedIn credentials.');
+        setError(result.error || 'Failed to submit login.');
       } else {
         applyResult(result);
         if (result.status === 'LOGIN_SUCCESS') {
           setPassword('');
         }
       }
-    } catch (submitError: unknown) {
-      setError(submitError instanceof Error ? submitError.message : 'Failed to submit LinkedIn login.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to submit login.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleResetLoginPage = async () => {
+    setIsResetting(true);
+    setError(null);
+    try {
+      const result = await postJson('/api/linkedin-login/control', {
+        runId,
+        action: 'reset_login_page',
+      });
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to reset login page.');
+      } else {
+        applyResult(result);
+        setUsername('');
+        setPassword('');
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to reset login page.');
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const handleSubmitLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!username.trim() || !password.trim() || busy) return;
+    await handleClickLogin();
   };
 
   const handleCompletedLogin = async () => {
@@ -176,7 +245,7 @@ export default function LinkedInManualLoginModal({
     }
   };
 
-  const busy = isStarting || isSubmitting || isChecking || isCancelling;
+  const busy = isStarting || isSubmitting || isChecking || isCancelling || isFillingEmail || isFillingPassword || isResetting;
 
   return (
     <div className="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="linkedin-manual-login-title">
@@ -215,54 +284,90 @@ export default function LinkedInManualLoginModal({
               {pageTitle ? <p className="mt-2 text-slate-500">{pageTitle}</p> : null}
             </div>
 
-            <label className="config-field">
-              <span>Username</span>
-              <input
-                type="text"
-                autoComplete="username"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-              />
-            </label>
+            <div className="space-y-2">
+              <label className="config-field">
+                <span>Username</span>
+                <input
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60 text-xs py-1.5"
+                onClick={handleFillEmail}
+                disabled={busy || !username.trim()}
+              >
+                {isFillingEmail ? <LoaderCircle className="h-3 w-3 animate-spin mr-1" /> : <Mail className="h-3 w-3 mr-1" />}
+                Fill Email
+              </button>
+            </div>
 
-            <label className="config-field">
-              <span>Password</span>
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </label>
+            <div className="space-y-2">
+              <label className="config-field">
+                <span>Password</span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60 text-xs py-1.5"
+                onClick={handleFillPassword}
+                disabled={busy || !password.trim()}
+              >
+                {isFillingPassword ? <LoaderCircle className="h-3 w-3 animate-spin mr-1" /> : <Lock className="h-3 w-3 mr-1" />}
+                Fill Password
+              </button>
+            </div>
 
-            <button
-              type="submit"
-              className="stage-action-btn stage-action-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={busy || !username.trim() || !password.trim()}
-            >
-              <KeyRound className="h-4 w-4" />
-              {isSubmitting ? 'Submitting...' : 'Attempt Credentials Login'}
-            </button>
+            <div className="pt-2 space-y-2">
+              <button
+                type="submit"
+                className="stage-action-btn stage-action-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={busy || !username.trim() || !password.trim()}
+              >
+                {isSubmitting ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <LogIn className="h-4 w-4 mr-2" />}
+                Submit Login
+              </button>
 
-            <button
-              type="button"
-              className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-              onClick={handleCompletedLogin}
-              disabled={busy}
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              {isChecking ? 'Checking...' : 'I have completed login'}
-            </button>
+              <button
+                type="button"
+                className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleCompletedLogin}
+                disabled={busy}
+              >
+                {isChecking ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                Check Login Status
+              </button>
 
-            <button
-              type="button"
-              className="stage-action-btn stage-action-danger w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-              onClick={handleCancelRun}
-              disabled={busy}
-            >
-              <Ban className="h-4 w-4" />
-              {isCancelling ? 'Cancelling...' : 'Cancel run'}
-            </button>
+              <button
+                type="button"
+                className="stage-action-btn stage-action-danger w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleResetLoginPage}
+                disabled={busy}
+              >
+                {isResetting ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
+                Reset LinkedIn Login Page
+              </button>
+
+              <div className="border-t border-slate-200 my-2 pt-2">
+                <button
+                  type="button"
+                  className="stage-action-btn stage-action-danger w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={handleCancelRun}
+                  disabled={busy}
+                >
+                  <Ban className="h-4 w-4 mr-2" />
+                  Cancel Run
+                </button>
+              </div>
+            </div>
           </form>
         </div>
       </div>

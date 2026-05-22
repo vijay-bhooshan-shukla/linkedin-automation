@@ -62,6 +62,8 @@ WORKDIR /app/sendemailwith-code/email-automation-nodejs
 RUN rm -rf node_modules \
     && npm ci --include=dev \
     && npm rebuild sqlite3 --build-from-source \
+    && npx playwright install chromium \
+    && npx playwright install-deps chromium \
     && npm run build \
     && npm prune --omit=dev
 

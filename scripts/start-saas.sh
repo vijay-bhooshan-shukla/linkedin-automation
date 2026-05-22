@@ -59,7 +59,9 @@ echo "Starting Python background queue worker..."
 python3 worker.py &
 
 # Start LinkedIn Manual Login Helper
-HEADLESS=false PIPELINE_CHROME_HEADLESS=false PIPELINE_DISABLE_HEADLESS=true PIPELINE_USE_XVFB=true python3 -m pipeline.manual_linkedin_login &
+echo "Starting Playwright Manual Login Helper..."
+mkdir -p "/opt/render/project/src/browser-profile"
+PLAYWRIGHT_USER_DATA_DIR="/opt/render/project/src/browser-profile" HEADLESS=false node pipeline/manual_linkedin_login.js &
 
 # Start Next.js App
 echo "Starting Next.js App on port $PORT..."
