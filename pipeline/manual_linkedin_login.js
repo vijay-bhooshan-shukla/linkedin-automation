@@ -198,6 +198,24 @@ async function ensureBrowser(runId) {
     }
   }
 
+  try {
+    session.browser = await chromium.connectOverCDP('http://127.0.0.1:9222', { timeout: 3000 });
+    const contexts = session.browser.contexts();
+    session.browserContext = contexts.length > 0 ? contexts[0] : null;
+    if (session.browserContext) {
+      const pages = session.browserContext.pages();
+      session.page = pages.length > 0 ? pages[0] : null;
+      if (session.page) {
+        logEvent(runId, 'Successfully connected to existing Selenium Chrome via CDP.');
+        session.consecutiveLaunchFailures = 0;
+        resetInactivityTimer(runId);
+        return session.page;
+      }
+    }
+  } catch (cdpErr) {
+    logEvent(runId, `CDP connect failed: ${cdpErr.message}. Falling back to launchPersistentContext...`);
+  }
+
   cleanupLockFiles(session);
   fs.mkdirSync(session.browserProfileDir, { recursive: true });
 
