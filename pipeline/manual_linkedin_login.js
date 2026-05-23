@@ -287,50 +287,38 @@ async function detectStatus(session) {
   try { await p.url(); } catch { return 'BROWSER_CRASHED'; }
 
   const currentUrl = p.url().toLowerCase();
+  
   if (isSocialLoginUrl(currentUrl)) return 'SOCIAL_LOGIN_IN_PROGRESS';
 
-  const cookies = await p.context().cookies();
-  const authenticatedUrl = currentUrl.includes('/feed') || currentUrl.includes('/jobs') || currentUrl.includes('/in/') || currentUrl.includes('/mynetwork');
-  if (authenticatedUrl || cookies.some(c => c.name === 'li_at')) {
+  // 1. URL-first Auth Detection
+  const authenticatedUrls = ['linkedin.com/feed', 'linkedin.com/jobs', 'linkedin.com/in/', 'linkedin.com/mynetwork'];
+  if (authenticatedUrls.some(u => currentUrl.includes(u))) {
+    if (currentUrl.includes('/feed')) logEvent(session.runId || '', 'AUTH_URL_DETECTED_FEED');
     await saveCookiesFallback(session);
     return 'AUTHENTICATED';
   }
 
-  const challengeUrls = ['/checkpoint', '/challenge', '/captcha', '/verify', '/security'];
-  if (challengeUrls.some(m => currentUrl.includes(m))) return 'LOGIN_CHALLENGE_REQUIRED';
-
-  let pageTitle = ''; try { pageTitle = (await p.title()).toLowerCase(); } catch {}
-  let pageSource = ''; try { pageSource = (await p.content()).toLowerCase(); } catch {}
-
-  const challengeMarkers = ['security verification', 'verification code', 'checkpoint', 'verify your identity', 'puzzle'];
-  if (challengeMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m))) {
-    if (currentUrl.includes('linkedin.com/login') && !challengeMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m))) return 'LOGIN_REQUIRED';
-    return 'LOGIN_CHALLENGE_REQUIRED';
-  }
-
-  const errorMessages = ['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password', 'wrong password'];
-  if (errorMessages.some(m => pageSource.includes(m) || pageTitle.includes(m))) {
-    return 'LOGIN_FAILED_WITH_REASON';
-  }
-
-  if (currentUrl.includes('linkedin.com/login')) {
-    try {
-      await Promise.all([
-        p.waitForSelector('input[name="session_key"]', { timeout: 1000 }),
-        p.waitForSelector('input[name="session_password"]', { timeout: 1000 })
-      ]);
-    } catch {}
+  // 2. URL-first Login Required Detection
+  const loginRequiredUrls = ['linkedin.com/login', '/uas/login', '/checkpoint', '/challenge'];
+  if (loginRequiredUrls.some(u => currentUrl.includes(u))) {
+    const challengeUrls = ['/checkpoint', '/challenge', '/captcha', '/verify', '/security'];
+    if (challengeUrls.some(m => currentUrl.includes(m))) return 'LOGIN_CHALLENGE_REQUIRED';
     
-    let fieldsFound = false;
-    try {
-      if (await p.locator('input[name="session_key"]').isVisible() && await p.locator('input[name="session_password"]').isVisible()) {
-        fieldsFound = true;
-      }
-    } catch {}
+    // Check if error message exists on login page
+    let pageSource = ''; try { pageSource = (await p.content()).toLowerCase(); } catch {}
+    const errorMessages = ['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password', 'wrong password'];
+    if (errorMessages.some(m => pageSource.includes(m))) {
+      return 'LOGIN_FAILED_WITH_REASON';
+    }
+    
+    return 'LOGIN_REQUIRED';
+  }
 
-    if (fieldsFound) return 'LOGIN_REQUIRED';
-    if (['loading', 'wait', 'authentic', 'process'].some(m => pageTitle.includes(m) || pageSource.includes(m))) return 'LOGIN_IN_PROGRESS';
-    return 'LOGIN_FIELDS_NOT_FOUND';
+  // 3. Fallback to cookies if URL is ambiguous
+  const cookies = await p.context().cookies();
+  if (cookies.some(c => c.name === 'li_at')) {
+    await saveCookiesFallback(session);
+    return 'AUTHENTICATED';
   }
 
   return 'LOGIN_IN_PROGRESS';
@@ -403,78 +391,83 @@ async function clickSubmitButton(runId) {
   const session = getSession(runId);
   const p = session.page;
   
-  const selectors = [
-    'button[type="submit"]',
-    'button[data-litms-control-urn*="login-submit"]',
-    'button.btn__primary--large',
-    'button:has-text("Sign in")',
-    'button:has-text("Agree & Join")',
-    'input[type="submit"]',
-    'form button',
-    'xpath=//button[contains(., "Sign in")]',
-    'xpath=//button[contains(., "Agree & Join")]',
-    'xpath=//button[@type="submit"]',
-    '#organic-div > form > div.login__form_action_container > button'
-  ];
-
   let clicked = false;
-  let targetElement = null;
-
-  for (const selector of selectors) {
+  
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const elements = await p.$$(selector);
-      for (const el of elements) {
-        if (await el.isVisible()) {
-          targetElement = el;
-          logEvent(runId, `SUBMIT_BUTTON_SELECTOR_USED: ${selector}`);
-          logEvent(runId, 'SUBMIT_BUTTON_VISIBLE');
+      const locators = [
+        { name: 'button[type="submit"].last()', loc: p.locator('button[type="submit"]').last() },
+        { name: 'getByRole("button", { name: /sign in/i })', loc: p.getByRole('button', { name: /sign in/i }).first() },
+        { name: 'form button.last()', loc: p.locator('form button').last() },
+        { name: 'input[type="submit"].last()', loc: p.locator('input[type="submit"]').last() }
+      ];
+
+      let targetLoc = null;
+      let usedSelector = '';
+
+      for (const { name, loc } of locators) {
+        if (await loc.isVisible({ timeout: 1000 }).catch(() => false)) {
+          targetLoc = loc;
+          usedSelector = name;
           break;
         }
       }
-      if (targetElement) break;
-    } catch (err) {}
-  }
 
-  if (targetElement) {
-    try {
-      await targetElement.scrollIntoViewIfNeeded();
-      const isDisabled = await targetElement.isDisabled();
-      if (isDisabled) {
-        logEvent(runId, 'Submit button is disabled. Waiting 2s...');
-        await p.waitForTimeout(2000);
+      if (targetLoc) {
+        logEvent(runId, `SUBMIT_SELECTOR_USED=${usedSelector}`);
+        await targetLoc.scrollIntoViewIfNeeded().catch(() => {});
+        const isDisabled = await targetLoc.isDisabled().catch(() => false);
+        if (isDisabled) {
+          logEvent(runId, 'Submit button is disabled. Waiting 2s...');
+          await p.waitForTimeout(2000);
+        }
+        
+        await targetLoc.click({ timeout: 3000 });
+        logEvent(runId, 'SUBMIT_CLICK_SUCCESS');
+        clicked = true;
+        break;
       }
-      
-      try {
-        await targetElement.click({ timeout: 3000 });
-      } catch (clickErr) {
-        // Fallback to JS click
-        logEvent(runId, 'Playwright native click failed, falling back to JS click');
-        await targetElement.evaluate(node => node.click());
-      }
-      
-      logEvent(runId, 'SUBMIT_CLICKED');
-      clicked = true;
     } catch (err) {
-      logEvent(runId, `Submit click failed: ${err.message}`);
+      logEvent(runId, `Attempt ${attempt} click failed: ${err.message}`);
+    }
+
+    if (!clicked) {
+      await p.waitForTimeout(1000);
     }
   }
 
   if (!clicked) {
-    logEvent(runId, 'SUBMIT_CLICK_FAILED_TRYING_ENTER');
     try {
-      logEvent(runId, 'Focusing password field before pressing Enter');
+      logEvent(runId, 'SUBMIT_SELECTOR_USED=EnterKeyFallback');
       await p.focus('input[type="password"], input[name="session_password"]').catch(() => {});
       await p.keyboard.press('Enter');
-      logEvent(runId, 'SUBMIT_CLICKED (via Enter key)');
+      logEvent(runId, 'SUBMIT_CLICK_SUCCESS');
       clicked = true;
     } catch (err) {
       logEvent(runId, `Enter key fallback failed: ${err.message}`);
     }
   }
 
+  if (!clicked) {
+    try {
+      logEvent(runId, 'SUBMIT_SELECTOR_USED=JSFallback');
+      await p.evaluate(() => {
+        const btn = document.querySelector('button[type="submit"], form button, input[type="submit"]');
+        if (btn) btn.click();
+      });
+      logEvent(runId, 'SUBMIT_CLICK_SUCCESS');
+      clicked = true;
+    } catch (err) {
+      logEvent(runId, `JS fallback failed: ${err.message}`);
+    }
+  }
+
+  if (!clicked) {
+    throw new Error('Submit button not found or not visible after all retries and fallbacks.');
+  }
+
   session.submitClicked = true;
   session.lastAction = 'Submitting login form';
-  logEvent(runId, 'LOGIN_SUBMITTED');
 
   // Wait for navigation or URL change
   try {
@@ -713,9 +706,13 @@ async function runPlaywrightJobLoop(runId, config) {
       logEvent(runId, 'START_AUTOMATION_REUSING_AUTH_SESSION');
     } else {
       console.log(`[runId=${runId}] WARNING: Starting automation without full authentication state.`);
+      session.automationRunning = false;
+      session.lastAction = 'LOGIN_REQUIRED';
+      return;
     }
 
     console.log(`[runId=${runId}] NAVIGATING_SAME_PAGE_TO_JOBS`);
+    logEvent(runId, 'NAVIGATED_TO_LINKEDIN_JOBS');
     let searchUrl = 'https://www.linkedin.com/jobs/search/?f_AL=true&keywords=' + encodeURIComponent(config.keywords || 'Software Engineer');
     if (config.location) {
       searchUrl += '&location=' + encodeURIComponent(config.location);

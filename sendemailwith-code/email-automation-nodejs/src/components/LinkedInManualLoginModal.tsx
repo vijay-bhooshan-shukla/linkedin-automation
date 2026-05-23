@@ -67,6 +67,7 @@ export default function LinkedInManualLoginModal({
     
     if (nextStatus === 'LOGIN_SUCCESS' || nextStatus === 'AUTHENTICATED') {
       setMessage('LOGIN_SUCCESS');
+      console.log('LOGIN_MODAL_SUPPRESSED_AUTHENTICATED');
       // Automatically close modal when authenticated
       onCompleted();
     } else if (nextStatus === 'LOGIN_CHALLENGE_REQUIRED') {
@@ -254,6 +255,7 @@ export default function LinkedInManualLoginModal({
   };
 
   const handleCloseModal = () => {
+    console.log('CLOSE_MODAL_ONLY_NO_CANCEL');
     onCancelled(); // Just closes the UI without hitting the cancel API
   };
 

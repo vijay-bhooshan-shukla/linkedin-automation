@@ -574,9 +574,14 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         "PIPELINE_RUN_NON_STOP": "false",
         "PIPELINE_MAX_EASY_APPLY": configured_easy_apply_limit,
         "PIPELINE_RUN_IN_BACKGROUND": "true" if os.name != 'nt' else "false",
+        "LINKEDIN_AUTO_LOGIN": "false",
     }
     env_log_msg = f"[Pipeline] Launching LinkedIn automation. Run ID: {record['id']}, Mode: {env.get('PIPELINE_MODE')}"
     print(env_log_msg)
+    
+    print(f"[runId={record.get('id')}] SINGLE_LOGIN_OWNER_PLAYWRIGHT")
+    print(f"[runId={record.get('id')}] AUTO_LOGIN_DISABLED_FOR_PIPELINE")
+    print(f"[runId={record.get('id')}] SELENIUM_DISABLED")
     
     # We NO LONGER close Playwright session or launch Selenium.
     import urllib.request
@@ -657,6 +662,10 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         raise StageError(
             str(payload.get("session_end_reason") or "LinkedIn stage ended unexpectedly without saving applied jobs.")
         )
+
+    reason_lower = (payload.get("session_end_reason") or "").lower()
+    if "login" in reason_lower or "checkpoint" in reason_lower or "challenge" in reason_lower:
+        raise StageError(f"LinkedIn login was not confirmed. Reason: {payload.get('session_end_reason')}")
 
     return payload
 
