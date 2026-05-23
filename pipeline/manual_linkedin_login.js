@@ -642,6 +642,32 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, await getCurrentState(runId));
     }
 
+    if (pathname === '/inject-cookie' && method === 'POST') {
+      const cookieVal = (body.cookie || '').trim();
+      if (!cookieVal) return sendJson(res, 400, { ok: false, error: 'Missing cookie value' });
+      try {
+        if (!session.browserContext || !session.page) {
+          throw new Error('Browser not ready');
+        }
+        await session.browserContext.addCookies([{
+          name: 'li_at',
+          value: cookieVal,
+          domain: '.www.linkedin.com',
+          path: '/',
+          secure: true,
+          httpOnly: true,
+          sameSite: 'None'
+        }]);
+        logEvent(runId, 'Injected li_at cookie');
+        await session.page.goto('https://www.linkedin.com/feed/', { waitUntil: 'networkidle', timeout: 30000 });
+        session.lastAction = 'Injected cookie and navigated to feed';
+        return sendJson(res, 200, await getCurrentState(runId));
+      } catch (err) {
+        logEvent(runId, `Failed to inject cookie: ${err.message}`);
+        return sendJson(res, 500, { ok: false, error: `Failed to inject cookie: ${err.message}` });
+      }
+    }
+
     if (pathname === '/click-login' && method === 'POST') {
       const email = (body.email || body.linkedinEmail || '').trim();
       const password = body.password || body.linkedinPassword || '';

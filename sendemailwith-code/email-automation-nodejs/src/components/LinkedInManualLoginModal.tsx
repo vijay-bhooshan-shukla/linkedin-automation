@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- This live browser screenshot must bypass Next image optimization/caching. */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Ban, CheckCircle2, KeyRound, LoaderCircle, RefreshCcw, X, LogIn, Mail, Lock, RotateCcw } from 'lucide-react';
+import { Ban, CheckCircle2, KeyRound, LoaderCircle, RefreshCcw, X, LogIn, Mail, Lock, RotateCcw, Cookie } from 'lucide-react';
 import { readApiJson } from '@/lib/api-client';
 
 type LinkedInLoginResult = {
@@ -204,6 +204,9 @@ export default function LinkedInManualLoginModal({
     }
   };
 
+  const [cookieValue, setCookieValue] = useState('');
+  const [isInjectingCookie, setIsInjectingCookie] = useState(false);
+
   const handleSubmitVerificationCode = async () => {
     setIsSubmittingCode(true);
     setError(null);
@@ -224,6 +227,30 @@ export default function LinkedInManualLoginModal({
       setError(err instanceof Error ? err.message : 'Failed to submit verification code.');
     } finally {
       setIsSubmittingCode(false);
+    }
+  };
+
+  const handleInjectCookie = async () => {
+    setIsInjectingCookie(true);
+    setError(null);
+    try {
+      setStatus('LOGIN_REQUIRED');
+      const result = await postJson('/api/linkedin-login/inject-cookie', {
+        runId,
+        cookie: cookieValue.trim(),
+      });
+      if (result.ok === false || result.error) {
+        setError(result.error || 'Failed to inject cookie.');
+      } else {
+        applyResult(result);
+        if (result.status === 'LOGIN_SUCCESS') {
+          setCookieValue('');
+        }
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to inject cookie.');
+    } finally {
+      setIsInjectingCookie(false);
     }
   };
 
@@ -397,25 +424,49 @@ export default function LinkedInManualLoginModal({
                 Submit Verification Code
               </button>
 
-              <button
-                type="button"
-                className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-                onClick={handleCompletedLogin}
-                disabled={busy}
-              >
-                {isChecking ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                Check Login Status
-              </button>
+              <div className="border-t border-slate-200 my-4 pt-4">
+                <p className="text-xs text-slate-500 mb-2 font-medium">Alternative: Bypass login with Cookie</p>
+                <label className="config-field">
+                  <span>li_at Cookie Value</span>
+                  <input
+                    type="password"
+                    value={cookieValue}
+                    onChange={(event) => setCookieValue(event.target.value)}
+                    placeholder="Paste your li_at cookie here..."
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60 mt-2"
+                  onClick={handleInjectCookie}
+                  disabled={busy || !cookieValue.trim()}
+                >
+                  {isInjectingCookie ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <Cookie className="h-4 w-4 mr-2" />}
+                  Inject Cookie & Login
+                </button>
+              </div>
 
-              <button
-                type="button"
-                className="stage-action-btn stage-action-danger w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
-                onClick={handleResetLoginPage}
-                disabled={busy}
-              >
-                {isResetting ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
-                Reset Login Page
-              </button>
+              <div className="border-t border-slate-200 my-4 pt-4 space-y-2">
+                <button
+                  type="button"
+                  className="stage-action-btn stage-action-secondary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={handleCompletedLogin}
+                  disabled={busy}
+                >
+                  {isChecking ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
+                  Check Login Status
+                </button>
+
+                <button
+                  type="button"
+                  className="stage-action-btn stage-action-danger w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={handleResetLoginPage}
+                  disabled={busy}
+                >
+                  {isResetting ? <LoaderCircle className="h-4 w-4 animate-spin mr-2" /> : <RotateCcw className="h-4 w-4 mr-2" />}
+                  Reset Login Page
+                </button>
+              </div>
 
               <div className="border-t border-slate-200 my-2 pt-2">
                 <button
