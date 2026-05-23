@@ -1476,8 +1476,13 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   const runId = 'run-ui-external';
   const resolvedConfigPath = assertConfigPathAllowed(configPath ?? await pickDefaultAutomationConfigPath());
   
-  console.log(`[Pipeline] Initializing queued run: ${runId}`);
+  console.log(`[Pipeline] Initializing fresh run: ${runId}`);
+  const args = ['-m', 'pipeline.run_once', '--fresh', '--run-id', runId];
+  if (resolvedConfigPath) {
+    args.push('--config', resolvedConfigPath);
+  }
 
+  // 2. Pre-create the directory and MANIFEST (Task 2)
   const runDir = path.join(RUNS_ROOT, runId);
   const logsDir = path.join(LOGS_ROOT, runId);
   await fs.mkdir(runDir, { recursive: true });
@@ -1486,10 +1491,10 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
 
   const manifest = {
     run_id: runId,
-    status: 'queued' as PipelineRunStatus,
+    status: 'starting',
     updated_at: new Date().toISOString(),
     created_at: new Date().toISOString(),
-    note: 'Run enqueued.',
+    note: 'Starting automation process...',
     paths: {
       run_dir: runDir,
       applied_csv: path.join(runDir, 'applied_jobs.csv'),
@@ -1506,7 +1511,7 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
   };
   await fs.writeFile(path.join(META_ROOT, `${runId}.json`), JSON.stringify(manifest, null, 2));
 
-  // Insert into DB
+  // Initialize in DB too via mark_status (Task 4)
   try {
     const now = new Date().toISOString();
     await execute(`
@@ -1532,13 +1537,13 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
         ?, ?, ?, ?
       ) ON CONFLICT(id) DO UPDATE SET status=EXCLUDED.status, updated_at=EXCLUDED.updated_at, note=EXCLUDED.note
     `, [
-      runId, 'queued', resolvedConfigPath, runDir, manifest.paths.applied_csv, manifest.paths.external_jobs_csv,
+      runId, 'starting', resolvedConfigPath, runDir, manifest.paths.applied_csv, manifest.paths.external_jobs_csv,
       manifest.paths.recruiters_csv, manifest.paths.send_report_csv, manifest.paths.manifest_json, manifest.paths.logs_dir,
       manifest.paths.linkedin_stdout_log, manifest.paths.linkedin_stderr_log, manifest.paths.rocketreach_stdout_log, manifest.paths.rocketreach_stderr_log,
       now, now, '', '', 0,
       0, 0, 0, 0, 0,
       0, 0, '', '',
-      'direct', '', '', 'Run enqueued.', '',
+      'direct', '', '', 'Spawning automation process...', '',
       'idle', 'idle', '', 'idle',
       0, 0, 0, 0
     ]);
@@ -1546,53 +1551,12 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
     console.error(`[Pipeline] Failed to insert queued run into DB:`, e);
   }
 
-
-
-
-  const run = await waitForWorkflowRun(runId);
-  return { runId, run };
-}
-
-
-
-  
-  /*
-  console.log(`[Pipeline] Initializing fresh run: ${runId}`);
-  const args = ['-m', 'pipeline.run_once', '--fresh', '--run-id', runId];
-  if (resolvedConfigPath) {
-    args.push('--config', resolvedConfigPath);
-  }
-
-  // 2. Pre-create the directory and MANIFEST (Task 2)
-  const runDir = path.join(RUNS_ROOT, runId);
-  await fs.mkdir(runDir, { recursive: true });
-  await fs.mkdir(META_ROOT, { recursive: true });
-
-  const manifest = {
-    run_id: runId,
-    status: 'starting',
-    updated_at: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    note: 'Starting automation process...',
-    paths: {
-      run_dir: runDir,
-      recruiters_csv: path.join(runDir, 'recruiters.csv'),
-      send_report_csv: path.join(REPORTS_ROOT, `${runId}.csv`),
-    }
-  };
-  await fs.writeFile(path.join(META_ROOT, `${runId}.json`), JSON.stringify(manifest, null, 2));
-
-  // Initialize in DB too via mark_status (Task 4)
-  try {
-    updatePipelineRunStatus(runId, 'starting', 'Spawning automation process...');
-  } catch { // ignore }
-
   // 3. Launch Process Attached (Task 5)
   launchAutomationProcess(runId, args);
   
   const run = await waitForWorkflowRun(runId);
   return { runId, run };
-*/
+}
 
 export async function resetPipelineRun(): Promise<void> {
   console.log('[Pipeline] Resetting pipeline environment...');
@@ -1639,6 +1603,9 @@ export async function retryPipelineRun(runId: string): Promise<{ runId: string; 
   
   await updatePipelineRunStatus(runId, 'queued', 'Run queued for retry.');
   
+  const args = ['-m', 'pipeline.run_once', '--resume', '--run-id', runId];
+  launchAutomationProcess(runId, args);
+
   const run = await waitForWorkflowRun(runId);
   return { runId, run };
 }

@@ -29,7 +29,7 @@ function parseBooleanEnv(value, defaultValue) {
   if (typeof value !== 'string' || value.trim() === '') return defaultValue;
   return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
 }
-const HEADLESS = parseBooleanEnv(process.env.HEADLESS, true);
+const HEADLESS = parseBooleanEnv(process.env.HEADLESS, false);
 
 // Map of runId -> session context
 const sessions = new Map();
@@ -521,11 +521,8 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/close-session') {
     if (!runId) return sendJson(res, 400, { ok: false, error: 'Missing runId' });
-    
-    // We do NOT delete or close the session anymore. We are fully Playwright-based!
-    const session = getSession(runId);
-    
-    return sendJson(res, 200, { ok: true, status: 'SESSION_RETAINED' });
+    try { await cleanupBrowser(runId); } catch {}
+    return sendJson(res, 200, { ok: true });
   }
 
   if (pathname === '/start-automation-run') {

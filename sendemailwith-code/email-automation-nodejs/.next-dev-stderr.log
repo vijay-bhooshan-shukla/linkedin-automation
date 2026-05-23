@@ -81,3 +81,1409 @@ TypeError: Assignment to constant variable.
 [linkedin-login-helper] 
 Node.js v22.18.0
 [Next.js API Proxy] Error during helper communication: fetch failed
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts 
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts 
+⨯ ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts
+⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts 
+⨯ ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz_' -> 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz_' -> 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz_' -> 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz_' -> 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz'
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz_' -> 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\.next\dev\cache\webpack\client-development-fallback\0.pack.gz'
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+[browser] Failed to fetch logs: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON (src\components\LiveLogs.tsx:28:17)
+⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+Caused by:
+    Syntax Error 
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected a semicolon
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+  x 'import', and 'export' cannot be used outside of module code
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1515:1]
+ 1512 |   return { runId, run };
+ 1513 | */
+ 1514 | 
+ 1515 | export async function resetPipelineRun(): Promise<void> {
+      : ^^^^^^
+ 1516 |   console.log('[Pipeline] Resetting pipeline environment...');
+ 1517 |   
+ 1517 |   // Kill active python processes
+      `----
+
+
+Caused by:
+    Syntax Error
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⨯ ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error 
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+
+Caused by:
+    Syntax Error
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⨯ ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+
+Caused by:
+    Syntax Error
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⨯ ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+
+Caused by:
+    Syntax Error
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx 
+⨯ ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/components/DashboardHome.tsx
+./src/app/page.tsx
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+
+Caused by:
+    Syntax Error
+[browser] ./src/components/DashboardHome.tsx
+Error:   x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:647:1]
+ 644 |   };
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+     :  ^
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+ 649 | 
+ 650 |       const run = payload.run;
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:648:1]
+ 645 | 
+ 646 |   const handleManualLoginCompleted = async () => {
+ 647 | });
+ 648 |       const payload = await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to start workflow run.');
+     :                       ^^^^^
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+     `----
+  x await isn't allowed in non-async function
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:652:1]
+ 649 | 
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+     :       ^^^^^
+ 653 |     } catch (error: unknown) {
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+     `----
+  x Expected a semicolon
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:653:1]
+ 650 |       const run = payload.run;
+ 651 |       setPageMessage(`Fresh workflow run ${run.runId} started. Any stale shared-folder runs were cleared automatically.`);
+ 652 |       await loadDashboard({ quiet: true });
+ 653 |     } catch (error: unknown) {
+     :       ^^^^^
+ 654 |       const message = error instanceof Error ? error.message : 'Failed to start workflow run.';
+ 655 |       if (message === 'Upload resume before applying') {
+ 656 |         setPageMessage(message);
+     `----
+  x Expression expected
+     ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\components\DashboardHome.tsx:663:1]
+ 660 |     } finally {
+ 661 |       setIsStartingRun(false);
+ 662 |     }
+ 663 |   };
+     :   ^
+ 664 | 
+ 665 |   const handleOpenSettings = () => {
+ 666 |     setIsSettingsOpen(true);
+     `----
+
+Caused by:
+    Syntax Error 
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
