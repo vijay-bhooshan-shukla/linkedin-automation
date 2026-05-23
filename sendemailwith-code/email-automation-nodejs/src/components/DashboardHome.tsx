@@ -646,6 +646,18 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   const handleManualLoginCompleted = async () => {
     setManualLoginRunId(null);
     setPageMessage('LOGIN_SUCCESS. CONTINUING_JOB_APPLY');
+    try {
+      const baseUrl = normalizeBridgeUrl(localBridgeUrlRef.current);
+      const url = baseUrl ? `${baseUrl}/api/pipeline/continue` : '/api/pipeline/continue';
+      const headers = buildBridgeHeaders(baseUrl, { 'Content-Type': 'application/json' });
+      await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ runId: activeRun?.runId }),
+      });
+    } catch (err) {
+      // Ignore
+    }
     await loadDashboard({ quiet: true });
   };
 

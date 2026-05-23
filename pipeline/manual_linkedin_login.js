@@ -679,7 +679,16 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     session.lastError = err.stack || err.message;
     if (err.message.includes('Target crashed') || err.message.includes('closed') || err.message.includes('context')) {
+      logEvent(runId, 'TARGET_CRASHED_RECOVERING_WITHOUT_LOGIN_MODAL');
       try { await cleanupBrowser(runId); } catch {}
+      try {
+        await ensureBrowserReady(runId);
+        const p = getSession(runId).page;
+        await p.goto('https://www.linkedin.com/feed/').catch(()=>{});
+        return sendJson(res, 200, await getCurrentState(runId));
+      } catch (recoverErr) {
+        logEvent(runId, `Recovery failed: ${recoverErr.message}`);
+      }
     }
     return sendJson(res, 500, { ok: false, error: err.message });
   }
@@ -699,8 +708,9 @@ async function runPlaywrightJobLoop(runId, config) {
 
   try {
     const authStatus = await detectStatus(session);
-    if (authStatus === 'AUTHENTICATED') {
+    if (authStatus === 'AUTHENTICATED' || authStatus === 'LOGIN_SUCCESS') {
       console.log(`[runId=${runId}] AUTHENTICATED_ON_FEED`);
+      logEvent(runId, 'START_AUTOMATION_REUSING_AUTH_SESSION');
     } else {
       console.log(`[runId=${runId}] WARNING: Starting automation without full authentication state.`);
     }

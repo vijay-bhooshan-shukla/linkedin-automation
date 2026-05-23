@@ -64,14 +64,17 @@ export default function LinkedInManualLoginModal({
     setCurrentUrl(result.currentUrl || '');
     setPageTitle(result.pageTitle || '');
     setScreenshotTick(Date.now());
-    if (nextStatus === 'LOGIN_SUCCESS') {
+    
+    if (nextStatus === 'LOGIN_SUCCESS' || nextStatus === 'AUTHENTICATED') {
       setMessage('LOGIN_SUCCESS');
+      // Automatically close modal when authenticated
+      onCompleted();
     } else if (nextStatus === 'LOGIN_CHALLENGE_REQUIRED') {
       setMessage('LOGIN_CHALLENGE_REQUIRED');
     } else {
       setMessage('MANUAL_LOGIN_REQUIRED');
     }
-  }, []);
+  }, [onCompleted]);
 
   const postJson = useCallback(async (pathname: string, payload: Record<string, unknown>) => {
     const headers = buildBridgeHeaders(baseUrl, { 'Content-Type': 'application/json' });
@@ -250,7 +253,12 @@ export default function LinkedInManualLoginModal({
     }
   };
 
+  const handleCloseModal = () => {
+    onCancelled(); // Just closes the UI without hitting the cancel API
+  };
+
   const handleCancelRun = async () => {
+    if (!window.confirm("Are you sure you want to stop this automation run?")) return;
     setIsCancelling(true);
     setError(null);
     try {
@@ -276,7 +284,7 @@ export default function LinkedInManualLoginModal({
             </h3>
             <p className="mt-2 text-sm font-medium text-slate-500">{message}</p>
           </div>
-          <button type="button" className="icon-surface" onClick={handleCancelRun} disabled={busy} aria-label="Cancel run">
+          <button type="button" className="icon-surface" onClick={handleCloseModal} disabled={busy} aria-label="Close modal">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -415,7 +423,7 @@ export default function LinkedInManualLoginModal({
                   disabled={busy}
                 >
                   <Ban className="h-4 w-4 mr-2" />
-                  Cancel Run
+                  Cancel Automation Run
                 </button>
               </div>
             </div>
