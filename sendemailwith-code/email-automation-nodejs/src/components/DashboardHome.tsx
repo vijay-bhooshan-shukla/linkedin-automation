@@ -231,7 +231,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   }, [configPayload]);
 
   useEffect(() => {
-    if (!activeRun || !['queued', 'waiting_login', 'manual_login_required', 'login_required', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
+    if (!activeRun || !['starting', 'running', 'browser_launched', 'linkedin_loaded', 'applying', 'queued', 'waiting_login', 'manual_login_required', 'login_required', 'linkedin_running', 'rocketreach_running', 'email_running', 'sending'].includes(activeRun.status)) {
       return;
     }
 
