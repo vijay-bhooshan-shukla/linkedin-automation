@@ -408,10 +408,13 @@ async function clickSubmitButton(runId) {
     'button[data-litms-control-urn*="login-submit"]',
     'button.btn__primary--large',
     'button:has-text("Sign in")',
+    'button:has-text("Agree & Join")',
     'input[type="submit"]',
     'form button',
     'xpath=//button[contains(., "Sign in")]',
-    'xpath=//button[@type="submit"]'
+    'xpath=//button[contains(., "Agree & Join")]',
+    'xpath=//button[@type="submit"]',
+    '#organic-div > form > div.login__form_action_container > button'
   ];
 
   let clicked = false;
@@ -456,9 +459,11 @@ async function clickSubmitButton(runId) {
     }
   }
 
-  if (!clicked && session.typedPassword) {
+  if (!clicked) {
     logEvent(runId, 'SUBMIT_CLICK_FAILED_TRYING_ENTER');
     try {
+      logEvent(runId, 'Focusing password field before pressing Enter');
+      await p.focus('input[type="password"], input[name="session_password"]').catch(() => {});
       await p.keyboard.press('Enter');
       logEvent(runId, 'SUBMIT_CLICKED (via Enter key)');
       clicked = true;
