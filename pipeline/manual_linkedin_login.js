@@ -533,7 +533,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/' && (method === 'GET' || method === 'HEAD')) return sendJson(res, 200, { ok: true, status: 'MANUAL_LOGIN_HELPER_READY' });
 
   if (!runId) {
-    return sendJson(res, 400, { ok: false, error: 'Missing runId parameter or body field' });
+    runId = 'global'; // Fallback for standalone frontend page
   }
 
   const session = getSession(runId);
