@@ -350,8 +350,23 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         else:
             print_lg("Logging in with a guest profile, Web history will not be saved!")
             options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+            
+    # Check if a live browser (like Playwright) is already running in this profile
+    debugger_address = None
+    if env_override:
+        dev_tools_port_file = os.path.join(env_override, "DevToolsActivePort")
+        if os.path.exists(dev_tools_port_file):
+            try:
+                with open(dev_tools_port_file, "r") as f:
+                    port = f.readline().strip()
+                    if port and port.isdigit():
+                        debugger_address = f"127.0.0.1:{port}"
+                        options.debugger_address = debugger_address
+                        print_lg(f"Found active DevToolsActivePort! Attaching to existing live browser at {debugger_address}")
+            except Exception as e:
+                print_lg(f"Could not read DevToolsActivePort: {e}")
         
-    if use_stealth_mode:
+    if use_stealth_mode and not debugger_address:
         print_lg("Creating undetected Chrome driver...")
         driver = _create_undetected_chrome(options)
     else:

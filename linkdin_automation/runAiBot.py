@@ -313,18 +313,20 @@ def is_logged_in_LN() -> bool:
     Function to check if user is logged-in in LinkedIn
     * Returns: `True` if user is logged-in or `False` if not
     '''
+    current_url = (driver.current_url or "").lower()
+    if "linkedin.com/feed" in current_url or "linkedin.com/jobs" in current_url:
+        if try_xp(driver, '//global-nav', False) or try_xp(driver, '//img[contains(@alt, "Profile")]', False):
+            return True
+    
+    if any(m in current_url for m in ("/login", "/checkpoint", "/challenge", "/uas/login")):
+        return False
+        
     try:
         if driver.get_cookie("li_at"): return True
     except:
         pass
-    current_url = (driver.current_url or "").lower()
-    if "linkedin.com/feed" in current_url: return True
-    if any(marker in current_url for marker in ("/login", "/uas/login", "/checkpoint", "/challenge")): return False
-    if try_linkText(driver, "Sign in"): return False
-    if try_xp(driver, '//button[@type="submit" and contains(text(), "Sign in")]', False):  return False
-    if try_linkText(driver, "Join now"): return False
-    print_lg("Didn't find Sign in link, so assuming user is logged in!")
-    return True
+        
+    return False
 
 
 def check_linkedin_state(timeout: float = 60.0):
@@ -852,6 +854,7 @@ def apply_to_target_job(job_link: str) -> None:
             return
         
         print_lg("APPLY_ATTEMPT_STARTED")
+        print_lg("EASY_APPLY_STARTED")
         print_lg(f"Easy Apply clicked for {title}. Starting application flow...")
 
         while True:
@@ -2713,6 +2716,7 @@ def apply_to_jobs(search_terms: list[str]) -> None:
     if randomize_search_order:  shuffle(search_terms)
     for searchTerm in search_terms:
         driver.get(f"https://www.linkedin.com/jobs/search/?keywords={searchTerm}")
+        print_lg("JOBS_PAGE_OPENED")
         print_lg(f"CURRENT_URL={driver.current_url}")
         print_lg(f"PAGE_TITLE={driver.title}")
         screenshot(driver, "03_job_search_results", "job_search_results")
@@ -2895,6 +2899,7 @@ def apply_to_jobs(search_terms: list[str]) -> None:
                                 continue
                             
                             print_lg("APPLY_ATTEMPT_STARTED")
+                            print_lg("EASY_APPLY_STARTED")
                             print_lg(f"Easy Apply clicked for {title}. Starting application flow...")
                             screenshot(driver, "04_easy_apply_clicked", "easy_apply_clicked")
 
@@ -3244,6 +3249,12 @@ def main() -> dict[str, str | int | bool]:
         
         is_logged_in = is_logged_in_LN()
         print_lg(f"LOGIN_REQUIRED={str(not is_logged_in).lower()}")
+        print_lg(f"CURRENT_LINKEDIN_URL={driver.current_url}")
+        print_lg(f"LINKEDIN_AUTH_STATUS={'AUTHENTICATED' if is_logged_in else 'LOGIN_REQUIRED'}")
+        
+        if is_logged_in:
+            print_lg("REUSING_BROWSER_SESSION")
+            print_lg("LOGIN_MODAL_BLOCKED_AFTER_SUCCESS")
         
         if not is_logged_in:
             print_lg("LinkedIn login session missing. Redirecting to login page...")

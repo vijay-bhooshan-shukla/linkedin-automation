@@ -149,8 +149,8 @@ function resetInactivityTimer(runId) {
 setInterval(async () => {
   const now = Date.now();
   for (const [runId, session] of sessions.entries()) {
-    if (now - session.lastUsedAt > 20 * 60 * 1000) { // 20 mins strict cutoff
-      logEvent(runId, 'Session strictly inactive for 20 mins. Force cleaning up and deleting map entry...');
+    if (now - session.lastUsedAt > 24 * 60 * 60 * 1000) { // 24 hours strict cutoff
+      logEvent(runId, 'Session strictly inactive for 24 hours. Force cleaning up and deleting map entry...');
       await cleanupBrowser(runId);
       sessions.delete(runId);
     }
@@ -193,7 +193,8 @@ async function ensureBrowser(runId) {
         '--disable-extensions', '--disable-background-networking', '--disable-sync', '--mute-audio',
         '--no-first-run', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
         '--disable-renderer-backgrounding', '--js-flags=--max-old-space-size=128',
-        '--disable-features=site-per-process,TranslateUI,BlinkGenPropertyTrees'
+        '--disable-features=site-per-process,TranslateUI,BlinkGenPropertyTrees',
+        '--remote-debugging-port=0'
       ],
       recordVideo: undefined, recordHar: undefined, devtools: false
     });
@@ -463,12 +464,8 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'image/jpeg' });
         return res.end(screenshot);
       } catch (err) {
-        if (err.message.includes('Target crashed') || err.message.includes('closed') || err.message.includes('context')) {
-          await cleanupBrowser(runId);
-          await ensureBrowserReady(runId);
-          return sendJson(res, 200, { status: "BROWSER_RESTARTED", message: "Browser crashed and was restarted" });
-        }
-        return sendJson(res, 500, { ok: false, error: err.message });
+        logEvent(runId, `Screenshot failed: ${err.message}. Retrying on next poll...`);
+        return sendJson(res, 500, { ok: false, error: 'Screenshot temporarily unavailable' });
       }
     }
 
