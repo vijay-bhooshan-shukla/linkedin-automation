@@ -1,0 +1,83 @@
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+[linkedin-login-helper] node:internal/modules/cjs/loader:1368
+  throw err;
+  ^
+
+Error: Cannot find module 'D:\tempoer-automation-project\Automation-'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1365:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)
+    at Function._load (node:internal/modules/cjs/loader:1175:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.18.0
+[Next.js API Proxy] Playwright helper spawn failed: LinkedIn manual login helper did not start within 90 seconds.
+[Next.js API] Status check failed: Playwright manual login helper unavailable
+[linkedin-login-helper] node:internal/modules/cjs/loader:1368
+  throw err;
+  ^
+
+Error: Cannot find module 'playwright'
+Require stack:
+- D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1365:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)
+    at Function._load (node:internal/modules/cjs/loader:1175:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.require (node:internal/modules/cjs/loader:1445:12)
+    at require (node:internal/modules/helpers:135:16)
+    at Object.<anonymous> (D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js:1:22)
+    at Module._compile (node:internal/modules/cjs/loader:1688:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'D:\\tempoer-automation-project\\Automation- Project 1\\pipeline\\manual_linkedin_login.js'
+  ]
+}
+
+Node.js v22.18.0
+[Next.js API Proxy] Playwright helper spawn failed: LinkedIn manual login helper did not start within 90 seconds.
+[Next.js API] Status check failed: Playwright manual login helper unavailable
+[linkedin-login-helper] node:internal/modules/cjs/loader:1368
+  throw err;
+  ^
+
+Error: Cannot find module 'D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\node_modules\playwright'
+Require stack:
+- D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1365:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)
+    at Function._load (node:internal/modules/cjs/loader:1175:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.require (node:internal/modules/cjs/loader:1445:12)
+    at require (node:internal/modules/helpers:135:16)
+    at Object.<anonymous> (D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js:11:19)
+    at Module._compile (node:internal/modules/cjs/loader:1688:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'D:\\tempoer-automation-project\\Automation- Project 1\\pipeline\\manual_linkedin_login.js'
+  ]
+}
+
+Node.js v22.18.0
+[Next.js API Proxy] Playwright helper spawn failed: LinkedIn manual login helper did not start within 90 seconds.
+[Next.js API] Status check failed: Playwright manual login helper unavailable
+[linkedin-login-helper] D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js:549
+    runId = 'global'; // Fallback for standalone frontend page
+          ^
+
+TypeError: Assignment to constant variable.
+    at Server.<anonymous> (D:\tempoer-automation-project\Automation- Project 1\pipeline\manual_linkedin_login.js:549:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+[linkedin-login-helper] 
+Node.js v22.18.0
+[Next.js API Proxy] Error during helper communication: fetch failed

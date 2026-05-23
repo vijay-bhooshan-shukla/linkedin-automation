@@ -98,7 +98,7 @@ export async function ensureManualLoginHelper(): Promise<void> {
       console.log('[linkedin-login] Helper not found. Spawning manual login helper in background...');
 
       const helperScript = path.join(WORKSPACE_ROOT, 'pipeline', 'manual_linkedin_login.js');
-      helperProcess = spawn('node', [helperScript], {
+      helperProcess = spawn(process.execPath, [helperScript], {
         cwd: WORKSPACE_ROOT,
         env: {
           ...process.env,
@@ -114,7 +114,8 @@ export async function ensureManualLoginHelper(): Promise<void> {
           LINKEDIN_LOGIN_HELPER_PORT: String(HELPER_PORT),
         },
         stdio: ['ignore', 'pipe', 'pipe'],
-        shell: os.platform() === 'win32',
+        shell: false,
+        windowsHide: true,
       });
 
       helperProcess.stdout?.on('data', (chunk: Buffer) => {

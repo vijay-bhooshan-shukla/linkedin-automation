@@ -1,9 +1,22 @@
-const { chromium } = require('playwright');
 const http = require('http');
 const url = require('url');
 const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  ({ chromium } = require(path.join(
+    __dirname,
+    '..',
+    'sendemailwith-code',
+    'email-automation-nodejs',
+    'node_modules',
+    'playwright'
+  )));
+}
 
 // --- CONFIG & ENVIRONMENT ---
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);

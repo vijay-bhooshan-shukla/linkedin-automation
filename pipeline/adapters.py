@@ -574,73 +574,92 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         "PIPELINE_RUN_NON_STOP": "false",
         "PIPELINE_MAX_EASY_APPLY": configured_easy_apply_limit,
         "PIPELINE_RUN_IN_BACKGROUND": "true" if os.name != 'nt' else "false",
-        "LINKEDIN_AUTO_LOGIN": "false",
     }
+    if runtime_env.get("PIPELINE_LINKEDIN_AUTO_LOGIN") and not env.get("LINKEDIN_AUTO_LOGIN"):
+        env["LINKEDIN_AUTO_LOGIN"] = runtime_env["PIPELINE_LINKEDIN_AUTO_LOGIN"]
+    if pipeline_enable_popups:
+        env[LINKEDIN_POPUPS_ENV_VAR] = pipeline_enable_popups
+
     env_log_msg = f"[Pipeline] Launching LinkedIn automation. Run ID: {record['id']}, Mode: {env.get('PIPELINE_MODE')}"
     print(env_log_msg)
-    
-    print(f"[runId={record.get('id')}] SINGLE_LOGIN_OWNER_PLAYWRIGHT")
-    print(f"[runId={record.get('id')}] AUTO_LOGIN_DISABLED_FOR_PIPELINE")
-    print(f"[runId={record.get('id')}] SELENIUM_DISABLED")
-    
-    # We NO LONGER close Playwright session or launch Selenium.
-    import urllib.request
-    import urllib.parse
-    import json
-    import time
-    
-    run_id = record.get('id') or record.get('runId') or ''
-    
-    # 1. Start Automation
-    try:
-        req_data = json.dumps({
-            "runId": run_id,
-            "keywords": config.keywords if 'config' in locals() else "",
-            "location": config.location if 'config' in locals() else "",
-            "maxEasyApply": int(configured_easy_apply_limit)
-        }).encode('utf-8')
-        port = os.environ.get('LINKEDIN_LOGIN_HELPER_PORT', '8765')
-        req = urllib.request.Request(f"http://127.0.0.1:{port}/start-automation-run", data=req_data, headers={'Content-Type': 'application/json'})
-        urllib.request.urlopen(req, timeout=10).read()
-    except Exception as err:
-        print(f"[Pipeline] Notice: Could not start Playwright automation: {err}")
-        raise StageError("Failed to start Playwright automation session") from err
 
-    # 2. Poll Status until it finishes
     stdout_log = Path(record["linkedin_stdout_log"])
-    session_end_reason = "Playwright job loop finished."
-    
-    while True:
-        try:
-            port = os.environ.get('LINKEDIN_LOGIN_HELPER_PORT', '8765')
-            req = urllib.request.Request(f"http://127.0.0.1:{port}/status?runId={run_id}")
-            res = urllib.request.urlopen(req, timeout=5).read()
-            status_data = json.loads(res.decode('utf-8'))
-            if status_data.get("status") != "AUTOMATION_RUNNING":
-                session_end_reason = status_data.get("lastLoginAction", "Completed")
-                break
-        except Exception:
-            pass
-        time.sleep(5)
+    stderr_log = Path(record["linkedin_stderr_log"])
+    command = [
+        python_executable or resolve_linkedin_python_executable(),
+        "-u",
+        "pipeline_entry.py",
+    ]
 
-    payload = {
-        "jobs_applied": 0,
-        "external_links_logged": 0,
-        "rows_written_to_applied_csv": 0,
-        "rows_missing_hr_profile": 0,
-        "failed_jobs": 0,
-        "skipped_jobs": 0,
-        "unexpected_failure": False,
-        "exit_code": 0,
-        "session_end_reason": session_end_reason
-    }
-
-    if stdout_log.exists():
+    try:
         try:
-            with open(stdout_log, "a") as f:
-                f.write(json.dumps(payload) + "\n")
-        except Exception:
-            pass
+            _run_subprocess(
+                command,
+                LINKEDIN_PROJECT_ROOT,
+                stdout_log,
+                stderr_log,
+                env=env,
+                record=record,
+            )
+        except TypeError as error:
+            if "record" not in str(error):
+                raise
+            _run_subprocess(
+                command,
+                LINKEDIN_PROJECT_ROOT,
+                stdout_log,
+                stderr_log,
+                env=env,
+            )
+    except StageTimeoutError as error:
+        rows_written = csv_row_count(record["applied_csv_path"])
+        if rows_written == 0:
+            raise
+        payload = read_last_json_object(stdout_log)
+        payload["rows_written_to_applied_csv"] = max(
+            int(payload.get("rows_written_to_applied_csv", 0) or 0),
+            rows_written,
+        )
+        payload["jobs_applied"] = max(
+            int(payload.get("jobs_applied", 0) or 0),
+            rows_written,
+        )
+        payload.setdefault("external_links_logged", csv_row_count(record["external_jobs_csv_path"]))
+        payload.setdefault("rows_missing_hr_profile", 0)
+        payload.setdefault("failed_jobs", 0)
+        payload.setdefault("skipped_jobs", 0)
+        payload["unexpected_failure"] = True
+        payload["exit_code"] = int(payload.get("exit_code", 1) or 1)
+        payload["session_end_reason"] = str(error)
+        return payload
+
+    payload = read_last_json_object(stdout_log)
+    rows_written = csv_row_count(record["applied_csv_path"])
+    external_links_logged = csv_row_count(record["external_jobs_csv_path"])
+    tail_state = _classify_linkedin_tail(stdout_log, stderr_log)
+
+    payload.setdefault("jobs_applied", rows_written)
+    payload.setdefault("external_links_logged", external_links_logged)
+    payload.setdefault("rows_written_to_applied_csv", rows_written)
+    payload.setdefault("rows_missing_hr_profile", 0)
+    payload.setdefault("failed_jobs", 0)
+    payload.setdefault("skipped_jobs", 0)
+    payload.setdefault("unexpected_failure", False)
+    payload.setdefault("exit_code", 0)
+    payload.setdefault("session_end_reason", tail_state["session_end_reason"])
+
+    payload["rows_written_to_applied_csv"] = max(
+        int(payload.get("rows_written_to_applied_csv", 0) or 0),
+        rows_written,
+    )
+    payload["jobs_applied"] = max(
+        int(payload.get("jobs_applied", 0) or 0),
+        payload["rows_written_to_applied_csv"],
+    )
+    payload["external_links_logged"] = max(
+        int(payload.get("external_links_logged", 0) or 0),
+        external_links_logged,
+    )
 
     if payload["jobs_applied"] > 0 and payload["rows_written_to_applied_csv"] == 0:
         raise StageError(

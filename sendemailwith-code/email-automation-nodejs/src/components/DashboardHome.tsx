@@ -655,7 +655,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
         headers,
         body: JSON.stringify({ runId: activeRun?.runId }),
       });
-    } catch (err) {
+    } catch {
       // Ignore
     }
     await loadDashboard({ quiet: true });
