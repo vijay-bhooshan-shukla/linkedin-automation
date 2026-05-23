@@ -308,8 +308,9 @@ async function detectStatus(session) {
     return 'LOGIN_CHALLENGE_REQUIRED';
   }
 
-  if (['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password'].some(m => pageSource.includes(m))) {
-    return 'LOGIN_FAILED';
+  const errorMessages = ['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password', 'wrong password'];
+  if (errorMessages.some(m => pageSource.includes(m) || pageTitle.includes(m))) {
+    return 'LOGIN_FAILED_WITH_REASON';
   }
 
   if (currentUrl.includes('linkedin.com/login')) {
@@ -380,8 +381,14 @@ async function fillField(runId, fieldType, value) {
           await el.click();
           await el.fill('');
           await el.fill(value);
-          if (fieldType === 'email') session.typedEmail = true;
-          if (fieldType === 'password') session.typedPassword = true;
+          if (fieldType === 'email') {
+            session.typedEmail = true;
+            logEvent(runId, 'EMAIL_FIELD_FOUND');
+          }
+          if (fieldType === 'password') {
+            session.typedPassword = true;
+            logEvent(runId, 'PASSWORD_FIELD_FOUND');
+          }
           session.lastAction = `Filled ${fieldType}`;
           found = true; break;
         }
@@ -395,17 +402,86 @@ async function fillField(runId, fieldType, value) {
 async function clickSubmitButton(runId) {
   const session = getSession(runId);
   const p = session.page;
-  const elements = await p.$$('button[type="submit"], input[type="submit"]');
+  
+  const selectors = [
+    'button[type="submit"]',
+    'button[data-litms-control-urn*="login-submit"]',
+    'button.btn__primary--large',
+    'button:has-text("Sign in")',
+    'input[type="submit"]',
+    'form button',
+    'xpath=//button[contains(., "Sign in")]',
+    'xpath=//button[@type="submit"]'
+  ];
+
   let clicked = false;
-  for (const el of elements) {
-    if (await el.isVisible()) {
-      await el.click();
-      session.submitClicked = true;
-      session.lastAction = 'Submitting login form';
-      clicked = true; break;
+  let targetElement = null;
+
+  for (const selector of selectors) {
+    try {
+      const elements = await p.$$(selector);
+      for (const el of elements) {
+        if (await el.isVisible()) {
+          targetElement = el;
+          logEvent(runId, `SUBMIT_BUTTON_SELECTOR_USED: ${selector}`);
+          logEvent(runId, 'SUBMIT_BUTTON_VISIBLE');
+          break;
+        }
+      }
+      if (targetElement) break;
+    } catch (err) {}
+  }
+
+  if (targetElement) {
+    try {
+      await targetElement.scrollIntoViewIfNeeded();
+      const isDisabled = await targetElement.isDisabled();
+      if (isDisabled) {
+        logEvent(runId, 'Submit button is disabled. Waiting 2s...');
+        await p.waitForTimeout(2000);
+      }
+      
+      try {
+        await targetElement.click({ timeout: 3000 });
+      } catch (clickErr) {
+        // Fallback to JS click
+        logEvent(runId, 'Playwright native click failed, falling back to JS click');
+        await targetElement.evaluate(node => node.click());
+      }
+      
+      logEvent(runId, 'SUBMIT_CLICKED');
+      clicked = true;
+    } catch (err) {
+      logEvent(runId, `Submit click failed: ${err.message}`);
     }
   }
+
+  if (!clicked && session.typedPassword) {
+    logEvent(runId, 'SUBMIT_CLICK_FAILED_TRYING_ENTER');
+    try {
+      await p.keyboard.press('Enter');
+      logEvent(runId, 'SUBMIT_CLICKED (via Enter key)');
+      clicked = true;
+    } catch (err) {
+      logEvent(runId, `Enter key fallback failed: ${err.message}`);
+    }
+  }
+
   if (!clicked) throw new Error('Submit button not found or not visible.');
+
+  session.submitClicked = true;
+  session.lastAction = 'Submitting login form';
+  logEvent(runId, 'LOGIN_SUBMITTED');
+
+  // Wait for navigation or URL change
+  try {
+    await p.waitForNavigation({ waitUntil: 'networkidle', timeout: 8000 });
+  } catch (err) {
+    await p.waitForTimeout(3000); // Wait a bit if navigation didn't explicitly trigger
+  }
+
+  const currentUrl = p.url();
+  logEvent(runId, `POST_SUBMIT_URL: ${currentUrl}`);
 }
 
 async function getRequestBody(req) {
