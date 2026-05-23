@@ -409,10 +409,10 @@ async function clickSubmitButton(runId) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const locators = [
-        { name: 'button[type="submit"].last()', loc: p.locator('button[type="submit"]').last() },
-        { name: 'getByRole("button", { name: /sign in/i })', loc: p.getByRole('button', { name: /sign in/i }).first() },
-        { name: 'form button.last()', loc: p.locator('form button').last() },
-        { name: 'input[type="submit"].last()', loc: p.locator('input[type="submit"]').last() }
+        { name: 'data-litms-control-urn="login-submit"', loc: p.locator('button[data-litms-control-urn="login-submit"]').first() },
+        { name: 'aria-label="Sign in"', loc: p.locator('button[aria-label="Sign in"]').first() },
+        { name: 'button[type="submit"].btn__primary--large', loc: p.locator('button[type="submit"].btn__primary--large').first() },
+        { name: 'button[type="submit"]', loc: p.locator('button[type="submit"]').first() }
       ];
 
       let targetLoc = null;

@@ -1473,7 +1473,7 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
     console.error('[Pipeline] Error checking active runs:', e);
   }
 
-  const runId = `run-ui-${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const runId = 'run-ui-external';
   const resolvedConfigPath = assertConfigPathAllowed(configPath ?? await pickDefaultAutomationConfigPath());
   
   console.log(`[Pipeline] Initializing queued run: ${runId}`);
@@ -1530,7 +1530,7 @@ export async function startPipelineRun(configPath?: string): Promise<{ runId: st
         ?, ?, ?, ?, ?,
         ?, ?, ?, ?,
         ?, ?, ?, ?
-      )
+      ) ON CONFLICT(id) DO UPDATE SET status=EXCLUDED.status, updated_at=EXCLUDED.updated_at, note=EXCLUDED.note
     `, [
       runId, 'queued', resolvedConfigPath, runDir, manifest.paths.applied_csv, manifest.paths.external_jobs_csv,
       manifest.paths.recruiters_csv, manifest.paths.send_report_csv, manifest.paths.manifest_json, manifest.paths.logs_dir,
