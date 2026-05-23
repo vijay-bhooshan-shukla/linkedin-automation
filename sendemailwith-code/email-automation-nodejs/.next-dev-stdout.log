@@ -10883,3 +10883,2471 @@ NEXT_CREDENTIALS_HELPER_URL=http://127.0.0.1:8765/credentials
 [API] /api/dashboard/overview - Success (7ms)
  GET /api/dashboard/overview 200 in 13ms (next.js: 1090µs, proxy.ts: 3ms, application-code: 9ms)
  GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1723µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1199µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 3ms, proxy.ts: 3ms, application-code: 5ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 2ms, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1133µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1248µs, proxy.ts: 2ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1091µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (39ms)
+ GET /api/dashboard/overview 200 in 49ms (next.js: 1441µs, proxy.ts: 5ms, application-code: 43ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1115µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1038µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1436µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1172µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 55ms (next.js: 34ms, proxy.ts: 4ms, application-code: 16ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1071µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1035µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1355µs, proxy.ts: 10ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1043µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1131µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1072µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1211µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1182µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1094µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1097µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1055µs, proxy.ts: 6ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1181µs, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 3ms, proxy.ts: 4ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1368µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1776µs, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 3ms, proxy.ts: 7ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1104µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1077µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1224µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 998µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 5ms (next.js: 1076µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1051µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1086µs, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1026µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1151µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1064µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1701µs, proxy.ts: 7ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1099µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1308µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 6ms, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1065µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1062µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1324µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1040µs, proxy.ts: 6ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1082µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1110µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1460µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1624µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1087µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1074µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1085µs, proxy.ts: 2ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1549µs, proxy.ts: 5ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1086µs, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1156µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1079µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1127µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1164µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 5ms, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1465µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1020µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1276µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1003µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1069µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 16ms (next.js: 1225µs, proxy.ts: 12ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1198µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1657µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1245µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1177µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1372µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1074µs, proxy.ts: 4ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1226µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1026µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1386µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1033µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 6ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1466µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 7ms, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1117µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1089µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1300µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1297µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 2ms, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1153µs, proxy.ts: 8ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1145µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1436µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 5ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1093µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1111µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 1844µs, proxy.ts: 7ms, application-code: 8ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1226µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1090µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1306µs, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1091µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1275µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1083µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1218µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1178µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1169µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1115µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1585µs, proxy.ts: 7ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1159µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1365µs, proxy.ts: 11ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1340µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1089µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1189µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1023µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1113µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1084µs, proxy.ts: 3ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1134µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1233µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 3ms, proxy.ts: 4ms, application-code: 4ms)
+[API] /api/dashboard/overview - Success (12ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 1485µs, proxy.ts: 7ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1082µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1081µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1317µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1436µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1029µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1686µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1054µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1616µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1170µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1419µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1095µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1008µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1686µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1073µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1081µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1094µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1021µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1013µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1242µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1198µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1612µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1013µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 994µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1136µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1498µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (87ms)
+ GET /api/dashboard/overview 200 in 95ms (next.js: 1333µs, proxy.ts: 4ms, application-code: 90ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1151µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 3ms, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1039µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1155µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1640µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1143µs, proxy.ts: 5ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1093µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 39ms (next.js: 1126µs, proxy.ts: 4ms, application-code: 34ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1148µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1198µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1111µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 2ms, proxy.ts: 12ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1649µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1094µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1047µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1067µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1106µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1052µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1091µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1348µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1517µs, proxy.ts: 8ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1021µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1055µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 16ms (next.js: 1383µs, proxy.ts: 5ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1257µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1259µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1473µs, proxy.ts: 7ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1011µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 2ms, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1973µs, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 1054µs, proxy.ts: 14ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1094µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1449µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1163µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1147µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1314µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1278µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1081µs, proxy.ts: 4ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1144µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1081µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1127µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1125µs, proxy.ts: 5ms, application-code: 6ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1030µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1198µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1087µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1056µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1047µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1104µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1378µs, proxy.ts: 10ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1188µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1101µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1318µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1131µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1535µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1283µs, proxy.ts: 4ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1060µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1178µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1235µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1356µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1099µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1223µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1254µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1265µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1064µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1011µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1338µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1248µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1144µs, proxy.ts: 8ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1124µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1372µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1639µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1387µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1053µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1123µs, proxy.ts: 9ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1468µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1171µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1072µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1173µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1048µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 18ms (next.js: 3ms, proxy.ts: 4ms, application-code: 11ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1092µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1221µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1210µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1079µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 3ms, proxy.ts: 6ms, application-code: 5ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 31ms (next.js: 1133µs, proxy.ts: 3ms, application-code: 27ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 8ms, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1278µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1094µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1191µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1134µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 3ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 18ms (next.js: 1253µs, proxy.ts: 14ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1132µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1173µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1128µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 29ms (next.js: 4ms, proxy.ts: 14ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1096µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1182µs, proxy.ts: 5ms, application-code: 7ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1091µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1664µs, proxy.ts: 6ms, application-code: 5ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1639µs, proxy.ts: 4ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1085µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1361µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1114µs, proxy.ts: 3ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1119µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1490µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1968µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1113µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 2ms, proxy.ts: 10ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1049µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1060µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1116µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1074µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1228µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 978µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1144µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1202µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1035µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1254µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 3ms, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1081µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1140µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 1742µs, proxy.ts: 6ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1039µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1069µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1248µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1567µs, proxy.ts: 8ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1723µs, proxy.ts: 7ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1164µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1195µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1127µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 22ms (next.js: 3ms, proxy.ts: 15ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1169µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1198µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 2ms, proxy.ts: 5ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1212µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1074µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1297µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1212µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 29ms (next.js: 1223µs, proxy.ts: 6ms, application-code: 22ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1048µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1683µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1065µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1622µs, proxy.ts: 5ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1117µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1097µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 3ms, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1092µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1157µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1234µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1204µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 4ms, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1352µs, proxy.ts: 7ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1271µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1194µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1101µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1183µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1217µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1209µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 7ms, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1202µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1176µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1384µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1172µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1220µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1003µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1088µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1176µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1178µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1216µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1211µs, proxy.ts: 2ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1259µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1148µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1022µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1243µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1278µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1151µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 2ms, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 7ms, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1145µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1141µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1534µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1103µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1138µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1083µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1128µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 32ms (next.js: 5ms, proxy.ts: 16ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1073µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1533µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1644µs, proxy.ts: 5ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1086µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1120µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1043µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1409µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1723µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1113µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1174µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1130µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1314µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1559µs, proxy.ts: 7ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1605µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1083µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1176µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 4ms, proxy.ts: 2ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1227µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1086µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1909µs, proxy.ts: 8ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1120µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1037µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1128µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 16ms (next.js: 1131µs, proxy.ts: 13ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1143µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1050µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1246µs, proxy.ts: 6ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1675µs, proxy.ts: 7ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1103µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1125µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1114µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1296µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1218µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1082µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1137µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1356µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1792µs, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1583µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1103µs, proxy.ts: 2ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1046µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1122µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1984µs, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1101µs, proxy.ts: 3ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1073µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1121µs, proxy.ts: 4ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1083µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1915µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1073µs, proxy.ts: 3ms, application-code: 12ms)
+ GET / 200 in 453ms (next.js: 382ms, application-code: 72ms)
+[API] /api/dashboard/overview - Start
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 2.7s (next.js: 2.5s, proxy.ts: 17ms, application-code: 131ms)
+[API] /api/dashboard/overview - Success (103ms)
+ GET /api/dashboard/overview 200 in 115ms (next.js: 5ms, proxy.ts: 3ms, application-code: 107ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1182µs, proxy.ts: 11ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1041µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1059µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1475µs, proxy.ts: 4ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1081µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1062µs, proxy.ts: 2ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 6ms, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1444µs, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1034µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1116µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 39ms (next.js: 2ms, proxy.ts: 28ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 3ms, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1059µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1163µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1968µs, proxy.ts: 3ms, application-code: 3ms)
+ GET / 200 in 103ms (next.js: 68ms, application-code: 35ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 28ms (next.js: 18ms, proxy.ts: 3ms, application-code: 7ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 5ms, proxy.ts: 3ms, application-code: 12ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 4ms, proxy.ts: 5ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 4ms, proxy.ts: 4ms, application-code: 13ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1781µs, proxy.ts: 3ms, application-code: 2ms)
+ GET / 200 in 60ms (next.js: 36ms, application-code: 24ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535126398 200 in 7.5s (next.js: 812ms, proxy.ts: 2ms, application-code: 6.7s)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 29ms (next.js: 11ms, proxy.ts: 5ms, application-code: 13ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535133866 200 in 9ms (next.js: 1289µs, proxy.ts: 4ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 2ms, proxy.ts: 8ms, application-code: 10ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535133891 200 in 2.6s (next.js: 1267µs, proxy.ts: 3ms, application-code: 2.6s)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1531µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535136491 200 in 384ms (next.js: 1257µs, proxy.ts: 3ms, application-code: 380ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper spawn requested
+[linkedin-login] Helper not found. Spawning manual login helper in background...
+[linkedin-login] Helper already starting, waiting
+[linkedin-login] Helper already starting, waiting
+[linkedin-login] Helper already starting, waiting
+[linkedin-login-helper] [PLAYWRIGHT HELPER] Server running on port 8765
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:18:58.552Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.553Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.572Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.573Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.573Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.573Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.574Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.574Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.574Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.575Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.582Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[2026-05-23T11:18:58.582Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.588Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[2026-05-23T11:18:58.588Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.590Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[2026-05-23T11:18:58.590Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.590Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[2026-05-23T11:18:58.590Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.591Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[linkedin-login-helper] [2026-05-23T11:18:58.591Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:18:58.907Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.908Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.915Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[linkedin-login-helper] [2026-05-23T11:18:58.915Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:18:58.952Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[2026-05-23T11:18:58.952Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[2026-05-23T11:18:58.954Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[2026-05-23T11:18:58.954Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[2026-05-23T11:18:58.954Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[2026-05-23T11:18:58.954Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.956Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Cleaning up browser resources...
+[linkedin-login-helper] [2026-05-23T11:18:58.956Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.957Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[linkedin-login-helper] [2026-05-23T11:18:58.957Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:18:58.959Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] CDP connect failed: browserType.connectOverCDP: connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://127.0.0.1:9222[22m
+. Falling back to launchPersistentContext...
+[linkedin-login-helper] [2026-05-23T11:18:58.959Z] [PLAYWRIGHT HELPER] [runId=N/A] Removing Chrome lock files in \data\pipeline\runs\run-temporal-meta\browser-profile...
+[linkedin-login-helper] [2026-05-23T11:19:00.690Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[2026-05-23T11:19:00.701Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[2026-05-23T11:19:00.702Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[2026-05-23T11:19:00.706Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 270ms (next.js: 210ms, proxy.ts: 45ms, application-code: 15ms)
+[linkedin-login-helper] [2026-05-23T11:19:00.768Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535136878 200 in 4.2s (next.js: 1513µs, proxy.ts: 3ms, application-code: 4.2s)
+[linkedin-login-helper] [2026-05-23T11:19:01.061Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:19:01.218Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535140739 200 in 815ms (next.js: 1545µs, proxy.ts: 7ms, application-code: 806ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[API] /api/dashboard/overview - Start
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+ GET / 200 in 55ms (next.js: 30ms, application-code: 25ms)
+[API] /api/dashboard/overview - Success (83ms)
+ GET /api/dashboard/overview 200 in 790ms (next.js: 693ms, proxy.ts: 5ms, application-code: 91ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 45ms (next.js: 3ms, proxy.ts: 5ms, application-code: 37ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535140738 200 in 1017ms (next.js: 302ms, proxy.ts: 6ms, application-code: 710ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+[linkedin-login-helper] [2026-05-23T11:19:03.775Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535133852 502 in 9.9s (next.js: 7ms, proxy.ts: 12ms, application-code: 9.9s)
+[linkedin-login-helper] [2026-05-23T11:19:03.777Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+[2026-05-23T11:19:03.779Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535131443 502 in 12.3s (next.js: 1247µs, proxy.ts: 2ms, application-code: 12.3s)
+[linkedin-login-helper] [2026-05-23T11:19:05.234Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1089µs, proxy.ts: 2ms, application-code: 3ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535142906 200 in 3.0s (next.js: 1222µs, proxy.ts: 4ms, application-code: 3.0s)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1086µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 2ms, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535145878 200 in 3.0s (next.js: 1105µs, proxy.ts: 3ms, application-code: 3.0s)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:19:08.894Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+[linkedin-login-helper] [2026-05-23T11:19:09.958Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6159 bytes
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1088µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535148879 200 in 3.0s (next.js: 1266µs, proxy.ts: 3ms, application-code: 3.0s)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535151885 200 in 240ms (next.js: 1084µs, proxy.ts: 3ms, application-code: 237ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 27ms (next.js: 14ms, proxy.ts: 3ms, application-code: 10ms)
+[linkedin-login-helper] [2026-05-23T11:19:12.776Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Browser is ready.
+[linkedin-login] Playwright browser ready
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 9ms, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[linkedin-login-helper] [2026-05-23T11:19:15.838Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+[linkedin-login-helper] [2026-05-23T11:19:15.840Z] [PLAYWRIGHT HELPER] [runId=run-temporal-meta] Screenshot failed: page.screenshot: Timeout 3000ms exceeded.
+Call log:
+[2m  - taking page screenshot[22m
+[2m  - waiting for fonts to load...[22m
+[2m  - fonts loaded[22m
+. No fallback found.
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535154894 200 in 1548ms (next.js: 14ms, proxy.ts: 3ms, application-code: 1530ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=6157 bytes
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 25ms (next.js: 12ms, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1444µs, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535157874 200 in 227ms (next.js: 1649µs, proxy.ts: 3ms, application-code: 223ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 3ms, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535160887 200 in 320ms (next.js: 1572µs, proxy.ts: 4ms, application-code: 314ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1146µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 16ms (next.js: 3ms, proxy.ts: 9ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535163885 200 in 216ms (next.js: 1161µs, proxy.ts: 3ms, application-code: 212ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1233µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535166875 200 in 356ms (next.js: 1306µs, proxy.ts: 7ms, application-code: 348ms)
+[API] /api/dashboard/overview - Success (25ms)
+ GET /api/dashboard/overview 200 in 39ms (next.js: 3ms, proxy.ts: 5ms, application-code: 31ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1617µs, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535169871 200 in 255ms (next.js: 1503µs, proxy.ts: 3ms, application-code: 251ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 2ms, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 3ms, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535172876 200 in 215ms (next.js: 1151µs, proxy.ts: 2ms, application-code: 212ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535175870 200 in 230ms (next.js: 1132µs, proxy.ts: 2ms, application-code: 227ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (21ms)
+ GET /api/dashboard/overview 200 in 30ms (next.js: 2ms, proxy.ts: 3ms, application-code: 24ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 3ms, proxy.ts: 4ms, application-code: 8ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535178879 200 in 223ms (next.js: 1682µs, proxy.ts: 3ms, application-code: 219ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1242µs, proxy.ts: 2ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535181873 200 in 223ms (next.js: 1729µs, proxy.ts: 9ms, application-code: 212ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1119µs, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1108µs, proxy.ts: 3ms, application-code: 9ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535184877 200 in 226ms (next.js: 1266µs, proxy.ts: 3ms, application-code: 221ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1730µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1132µs, proxy.ts: 2ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535187874 200 in 229ms (next.js: 1144µs, proxy.ts: 2ms, application-code: 225ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1474µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535190874 200 in 259ms (next.js: 1110µs, proxy.ts: 2ms, application-code: 256ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 3ms, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1105µs, proxy.ts: 2ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535193867 200 in 217ms (next.js: 1899µs, proxy.ts: 3ms, application-code: 212ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1202µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535196874 200 in 274ms (next.js: 1103µs, proxy.ts: 2ms, application-code: 270ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1494µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1112µs, proxy.ts: 2ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535199868 200 in 218ms (next.js: 1176µs, proxy.ts: 2ms, application-code: 215ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1481µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1323µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535202871 200 in 255ms (next.js: 3ms, proxy.ts: 3ms, application-code: 249ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1750µs, proxy.ts: 5ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535205883 200 in 267ms (next.js: 1366µs, proxy.ts: 3ms, application-code: 263ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1176µs, proxy.ts: 2ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1315µs, proxy.ts: 9ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535208882 200 in 244ms (next.js: 1940µs, proxy.ts: 5ms, application-code: 238ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1102µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535211879 200 in 226ms (next.js: 1107µs, proxy.ts: 2ms, application-code: 223ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1692µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1905µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535214884 200 in 242ms (next.js: 8ms, proxy.ts: 3ms, application-code: 231ms)
+[API] /api/dashboard/overview - Start
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 4ms, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 2ms, proxy.ts: 4ms, application-code: 12ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535217883 200 in 227ms (next.js: 1845µs, proxy.ts: 3ms, application-code: 223ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 4ms, proxy.ts: 6ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535220881 200 in 265ms (next.js: 1501µs, proxy.ts: 3ms, application-code: 261ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1270µs, proxy.ts: 7ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 3ms, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535223876 200 in 341ms (next.js: 1187µs, proxy.ts: 3ms, application-code: 337ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1154µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535226875 200 in 221ms (next.js: 2ms, proxy.ts: 5ms, application-code: 214ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 25ms (next.js: 6ms, proxy.ts: 8ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1404µs, proxy.ts: 8ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535229884 200 in 220ms (next.js: 1153µs, proxy.ts: 3ms, application-code: 216ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1210µs, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535232871 200 in 379ms (next.js: 2ms, proxy.ts: 5ms, application-code: 373ms)
+[API] /api/dashboard/overview - Success (263ms)
+ GET /api/dashboard/overview 200 in 271ms (next.js: 1425µs, proxy.ts: 4ms, application-code: 265ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1946µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535235878 200 in 246ms (next.js: 1244µs, proxy.ts: 3ms, application-code: 242ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 3ms, proxy.ts: 6ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 4ms, proxy.ts: 3ms, application-code: 5ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535238883 200 in 227ms (next.js: 1659µs, proxy.ts: 4ms, application-code: 221ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 3ms, proxy.ts: 5ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535241874 200 in 243ms (next.js: 1194µs, proxy.ts: 5ms, application-code: 236ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1250µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1213µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535244880 200 in 228ms (next.js: 1335µs, proxy.ts: 3ms, application-code: 224ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1270µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535247878 200 in 233ms (next.js: 1187µs, proxy.ts: 3ms, application-code: 229ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1339µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1490µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535250875 200 in 232ms (next.js: 1277µs, proxy.ts: 3ms, application-code: 228ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (12ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1405µs, proxy.ts: 3ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1267µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535253879 200 in 219ms (next.js: 1512µs, proxy.ts: 3ms, application-code: 215ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 37ms (next.js: 3ms, proxy.ts: 3ms, application-code: 31ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535256909 200 in 212ms (next.js: 1603µs, proxy.ts: 6ms, application-code: 204ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1284µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1298µs, proxy.ts: 7ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535259879 200 in 235ms (next.js: 1179µs, proxy.ts: 3ms, application-code: 231ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1212µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535262873 200 in 215ms (next.js: 1352µs, proxy.ts: 3ms, application-code: 211ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1195µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1171µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535265879 200 in 233ms (next.js: 1154µs, proxy.ts: 3ms, application-code: 229ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1125µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1127µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535268880 200 in 224ms (next.js: 1150µs, proxy.ts: 2ms, application-code: 220ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1408µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535271884 200 in 228ms (next.js: 1335µs, proxy.ts: 3ms, application-code: 224ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1247µs, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1122µs, proxy.ts: 6ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535274874 200 in 225ms (next.js: 1142µs, proxy.ts: 3ms, application-code: 222ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1171µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535277876 200 in 219ms (next.js: 1120µs, proxy.ts: 2ms, application-code: 216ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1151µs, proxy.ts: 9ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 7ms, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535280888 200 in 235ms (next.js: 1190µs, proxy.ts: 3ms, application-code: 231ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1136µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1196µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535283867 200 in 245ms (next.js: 1273µs, proxy.ts: 3ms, application-code: 241ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535286876 200 in 235ms (next.js: 1214µs, proxy.ts: 3ms, application-code: 232ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1237µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1172µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535289872 200 in 250ms (next.js: 1183µs, proxy.ts: 3ms, application-code: 247ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1349µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535292874 200 in 245ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 241ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 1704µs, proxy.ts: 4ms, application-code: 15ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1185µs, proxy.ts: 5ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535295881 200 in 233ms (next.js: 1143µs, proxy.ts: 4ms, application-code: 228ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1763µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1093µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535298882 200 in 222ms (next.js: 1183µs, proxy.ts: 2ms, application-code: 219ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1282µs, proxy.ts: 5ms, application-code: 8ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535301882 200 in 286ms (next.js: 1409µs, proxy.ts: 3ms, application-code: 282ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1390µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1230µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535304883 200 in 234ms (next.js: 1194µs, proxy.ts: 3ms, application-code: 230ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1176µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535307887 200 in 239ms (next.js: 1294µs, proxy.ts: 2ms, application-code: 235ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1172µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1333µs, proxy.ts: 6ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535310879 200 in 255ms (next.js: 1134µs, proxy.ts: 3ms, application-code: 251ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1195µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1175µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535313878 200 in 220ms (next.js: 1139µs, proxy.ts: 2ms, application-code: 216ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535316891 200 in 249ms (next.js: 1248µs, proxy.ts: 2ms, application-code: 245ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1213µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1380µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535319886 200 in 240ms (next.js: 1134µs, proxy.ts: 2ms, application-code: 237ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 20ms (next.js: 1932µs, proxy.ts: 10ms, application-code: 8ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535322886 200 in 231ms (next.js: 1139µs, proxy.ts: 3ms, application-code: 228ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1794µs, proxy.ts: 8ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1186µs, proxy.ts: 5ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535325880 200 in 225ms (next.js: 1133µs, proxy.ts: 3ms, application-code: 222ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1141µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Success (15ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 2ms, proxy.ts: 3ms, application-code: 17ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535328882 200 in 221ms (next.js: 5ms, proxy.ts: 6ms, application-code: 210ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1272µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535331884 200 in 246ms (next.js: 1171µs, proxy.ts: 3ms, application-code: 243ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1207µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535334889 200 in 238ms (next.js: 1176µs, proxy.ts: 3ms, application-code: 234ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1617µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535337884 200 in 290ms (next.js: 1176µs, proxy.ts: 3ms, application-code: 287ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1269µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1170µs, proxy.ts: 5ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535340876 200 in 236ms (next.js: 1103µs, proxy.ts: 2ms, application-code: 233ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1139µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (86ms)
+ GET /api/dashboard/overview 200 in 95ms (next.js: 1819µs, proxy.ts: 4ms, application-code: 90ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535343882 200 in 225ms (next.js: 1124µs, proxy.ts: 3ms, application-code: 221ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1362µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535346887 200 in 225ms (next.js: 4ms, proxy.ts: 3ms, application-code: 219ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1105µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1071µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535349879 200 in 205ms (next.js: 1102µs, proxy.ts: 2ms, application-code: 202ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1253µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535352882 200 in 246ms (next.js: 1235µs, proxy.ts: 4ms, application-code: 240ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1088µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1270µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535355880 200 in 239ms (next.js: 1348µs, proxy.ts: 3ms, application-code: 235ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1066µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535358878 200 in 216ms (next.js: 1086µs, proxy.ts: 2ms, application-code: 213ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1176µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1179µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535361883 200 in 220ms (next.js: 3ms, proxy.ts: 7ms, application-code: 210ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1594µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1252µs, proxy.ts: 6ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535364881 200 in 215ms (next.js: 1117µs, proxy.ts: 2ms, application-code: 212ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1171µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535367878 200 in 236ms (next.js: 1260µs, proxy.ts: 4ms, application-code: 231ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1118µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1629µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535370873 200 in 221ms (next.js: 1240µs, proxy.ts: 3ms, application-code: 216ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1381µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535373871 200 in 213ms (next.js: 1301µs, proxy.ts: 3ms, application-code: 209ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1268µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1691µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535376873 200 in 246ms (next.js: 1875µs, proxy.ts: 5ms, application-code: 239ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 4ms, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1164µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535379875 200 in 214ms (next.js: 1843µs, proxy.ts: 3ms, application-code: 209ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1310µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535382866 200 in 210ms (next.js: 1377µs, proxy.ts: 4ms, application-code: 205ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1082µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1235µs, proxy.ts: 4ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535385871 200 in 252ms (next.js: 1105µs, proxy.ts: 2ms, application-code: 249ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1419µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535388884 200 in 260ms (next.js: 1177µs, proxy.ts: 3ms, application-code: 256ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1224µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1146µs, proxy.ts: 5ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535391874 200 in 233ms (next.js: 1115µs, proxy.ts: 2ms, application-code: 230ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (14ms)
+ GET /api/dashboard/overview 200 in 25ms (next.js: 1402µs, proxy.ts: 6ms, application-code: 18ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1288µs, proxy.ts: 5ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535394879 200 in 230ms (next.js: 1393µs, proxy.ts: 3ms, application-code: 225ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1289µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535397878 200 in 231ms (next.js: 1170µs, proxy.ts: 3ms, application-code: 227ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1098µs, proxy.ts: 4ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1201µs, proxy.ts: 5ms, application-code: 5ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535400882 200 in 242ms (next.js: 1152µs, proxy.ts: 3ms, application-code: 238ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 3ms, proxy.ts: 7ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535403890 200 in 218ms (next.js: 1190µs, proxy.ts: 3ms, application-code: 214ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1096µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1183µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535406912 200 in 229ms (next.js: 1853µs, proxy.ts: 5ms, application-code: 222ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 1945µs, proxy.ts: 7ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1143µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535409880 200 in 244ms (next.js: 1141µs, proxy.ts: 3ms, application-code: 240ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1265µs, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535412888 200 in 227ms (next.js: 1179µs, proxy.ts: 2ms, application-code: 224ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1170µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1166µs, proxy.ts: 5ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535415877 200 in 218ms (next.js: 1220µs, proxy.ts: 3ms, application-code: 214ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1169µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535418876 200 in 214ms (next.js: 1211µs, proxy.ts: 3ms, application-code: 210ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1116µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1400µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535421882 200 in 235ms (next.js: 1150µs, proxy.ts: 3ms, application-code: 231ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1128µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1284µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535424869 200 in 213ms (next.js: 1165µs, proxy.ts: 3ms, application-code: 209ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1174µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535427881 200 in 225ms (next.js: 1153µs, proxy.ts: 3ms, application-code: 221ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 1458µs, proxy.ts: 6ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1321µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535430868 200 in 255ms (next.js: 1270µs, proxy.ts: 3ms, application-code: 251ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1381µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535433870 200 in 220ms (next.js: 1117µs, proxy.ts: 3ms, application-code: 216ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1090µs, proxy.ts: 4ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1190µs, proxy.ts: 6ms, application-code: 6ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535436892 200 in 225ms (next.js: 1451µs, proxy.ts: 3ms, application-code: 220ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1107µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1219µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535439872 200 in 224ms (next.js: 1168µs, proxy.ts: 3ms, application-code: 221ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1138µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535442878 200 in 228ms (next.js: 1321µs, proxy.ts: 3ms, application-code: 223ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1250µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1411µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535445880 200 in 235ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 232ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535448881 200 in 207ms (next.js: 1153µs, proxy.ts: 3ms, application-code: 203ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1143µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1125µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535451879 200 in 214ms (next.js: 1211µs, proxy.ts: 3ms, application-code: 210ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1381µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 3ms, proxy.ts: 9ms, application-code: 9ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535454881 200 in 229ms (next.js: 2ms, proxy.ts: 5ms, application-code: 222ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 3ms, proxy.ts: 5ms, application-code: 5ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535457876 200 in 254ms (next.js: 1331µs, proxy.ts: 7ms, application-code: 245ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1110µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1973µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535460888 200 in 212ms (next.js: 1164µs, proxy.ts: 3ms, application-code: 208ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1230µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535463872 200 in 228ms (next.js: 1237µs, proxy.ts: 3ms, application-code: 224ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 2ms, proxy.ts: 11ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1352µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535466877 200 in 225ms (next.js: 1344µs, proxy.ts: 3ms, application-code: 220ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1570µs, proxy.ts: 4ms, application-code: 6ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535469885 200 in 267ms (next.js: 1205µs, proxy.ts: 3ms, application-code: 263ms)
+[API] /api/dashboard/overview - Success (114ms)
+ GET /api/dashboard/overview 200 in 140ms (next.js: 5ms, proxy.ts: 16ms, application-code: 118ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1291µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535472878 200 in 240ms (next.js: 1462µs, proxy.ts: 3ms, application-code: 236ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1228µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1144µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535475876 200 in 248ms (next.js: 1617µs, proxy.ts: 3ms, application-code: 243ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1171µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535478873 200 in 310ms (next.js: 3ms, proxy.ts: 11ms, application-code: 297ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1769µs, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 2ms, proxy.ts: 4ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535481878 200 in 241ms (next.js: 1098µs, proxy.ts: 2ms, application-code: 238ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1726µs, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535484879 200 in 232ms (next.js: 1186µs, proxy.ts: 2ms, application-code: 229ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1079µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1064µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535487874 200 in 218ms (next.js: 4ms, proxy.ts: 5ms, application-code: 209ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1165µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1108µs, proxy.ts: 4ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535490881 200 in 223ms (next.js: 1183µs, proxy.ts: 3ms, application-code: 220ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1172µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535493880 200 in 221ms (next.js: 1112µs, proxy.ts: 3ms, application-code: 217ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1415µs, proxy.ts: 6ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1427µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535496883 200 in 234ms (next.js: 1119µs, proxy.ts: 3ms, application-code: 230ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1108µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535499878 200 in 206ms (next.js: 1124µs, proxy.ts: 3ms, application-code: 202ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1102µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1820µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535502874 200 in 220ms (next.js: 1777µs, proxy.ts: 4ms, application-code: 214ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1356µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 3ms, proxy.ts: 5ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535505885 200 in 233ms (next.js: 1109µs, proxy.ts: 3ms, application-code: 229ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1285µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535508873 200 in 231ms (next.js: 1131µs, proxy.ts: 3ms, application-code: 227ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1125µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1128µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535511881 200 in 225ms (next.js: 1085µs, proxy.ts: 2ms, application-code: 222ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1053µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535514871 200 in 212ms (next.js: 1098µs, proxy.ts: 2ms, application-code: 209ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1123µs, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1106µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535517879 200 in 221ms (next.js: 1125µs, proxy.ts: 2ms, application-code: 217ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1186µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1881µs, proxy.ts: 7ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535520889 200 in 219ms (next.js: 1135µs, proxy.ts: 2ms, application-code: 215ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1132µs, proxy.ts: 2ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535523877 200 in 214ms (next.js: 1124µs, proxy.ts: 3ms, application-code: 210ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1234µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1138µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535526874 200 in 248ms (next.js: 1133µs, proxy.ts: 2ms, application-code: 244ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1476µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535529876 200 in 227ms (next.js: 2ms, proxy.ts: 3ms, application-code: 222ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1178µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1397µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535532874 200 in 239ms (next.js: 1266µs, proxy.ts: 2ms, application-code: 235ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1203µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1113µs, proxy.ts: 4ms, application-code: 6ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535535878 200 in 212ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 208ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1310µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535538875 200 in 232ms (next.js: 1253µs, proxy.ts: 3ms, application-code: 228ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1080µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1169µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535541874 200 in 243ms (next.js: 1131µs, proxy.ts: 2ms, application-code: 240ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1282µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535544876 200 in 222ms (next.js: 1156µs, proxy.ts: 3ms, application-code: 218ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1100µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1079µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535547882 200 in 232ms (next.js: 1224µs, proxy.ts: 2ms, application-code: 228ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1066µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1088µs, proxy.ts: 3ms, application-code: 2ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535550870 200 in 194ms (next.js: 1141µs, proxy.ts: 4ms, application-code: 189ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1123µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535553875 200 in 248ms (next.js: 1106µs, proxy.ts: 3ms, application-code: 244ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1267µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1095µs, proxy.ts: 3ms, application-code: 6ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535556877 200 in 234ms (next.js: 1763µs, proxy.ts: 3ms, application-code: 229ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1115µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535559881 200 in 234ms (next.js: 1107µs, proxy.ts: 2ms, application-code: 230ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 1744µs, proxy.ts: 12ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1168µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535562872 200 in 244ms (next.js: 1264µs, proxy.ts: 3ms, application-code: 240ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1277µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1593µs, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535565892 200 in 218ms (next.js: 1161µs, proxy.ts: 3ms, application-code: 214ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1196µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535568879 200 in 218ms (next.js: 1243µs, proxy.ts: 2ms, application-code: 214ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1109µs, proxy.ts: 3ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1890µs, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535571888 200 in 232ms (next.js: 1141µs, proxy.ts: 4ms, application-code: 227ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1626µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535574875 200 in 220ms (next.js: 1103µs, proxy.ts: 3ms, application-code: 217ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1216µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1126µs, proxy.ts: 3ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535577879 200 in 235ms (next.js: 1398µs, proxy.ts: 3ms, application-code: 231ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1104µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (183ms)
+ GET /api/dashboard/overview 200 in 190ms (next.js: 1145µs, proxy.ts: 4ms, application-code: 185ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535580869 200 in 214ms (next.js: 1099µs, proxy.ts: 2ms, application-code: 211ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1149µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535583873 200 in 256ms (next.js: 1280µs, proxy.ts: 2ms, application-code: 252ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1187µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1168µs, proxy.ts: 2ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535586873 200 in 229ms (next.js: 1274µs, proxy.ts: 3ms, application-code: 225ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1265µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535589870 200 in 200ms (next.js: 1718µs, proxy.ts: 3ms, application-code: 196ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 23ms (next.js: 1205µs, proxy.ts: 8ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1132µs, proxy.ts: 2ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535592868 200 in 234ms (next.js: 1131µs, proxy.ts: 2ms, application-code: 230ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1100µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535595877 200 in 225ms (next.js: 1177µs, proxy.ts: 3ms, application-code: 221ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1126µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1437µs, proxy.ts: 5ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535598884 200 in 254ms (next.js: 1107µs, proxy.ts: 2ms, application-code: 250ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1134µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1168µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535601874 200 in 243ms (next.js: 1102µs, proxy.ts: 2ms, application-code: 239ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1203µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535604878 200 in 224ms (next.js: 1246µs, proxy.ts: 3ms, application-code: 220ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1140µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 2ms, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535607877 200 in 240ms (next.js: 1133µs, proxy.ts: 3ms, application-code: 236ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1316µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535610876 200 in 226ms (next.js: 1124µs, proxy.ts: 3ms, application-code: 223ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1133µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1349µs, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535613876 200 in 217ms (next.js: 1181µs, proxy.ts: 3ms, application-code: 213ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (18ms)
+ GET /api/dashboard/overview 200 in 31ms (next.js: 3ms, proxy.ts: 5ms, application-code: 23ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1144µs, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535616883 200 in 265ms (next.js: 1212µs, proxy.ts: 3ms, application-code: 261ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1607µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535619879 200 in 231ms (next.js: 1160µs, proxy.ts: 3ms, application-code: 227ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1929µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1246µs, proxy.ts: 3ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535622881 200 in 215ms (next.js: 1114µs, proxy.ts: 2ms, application-code: 212ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 4ms, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535625880 200 in 237ms (next.js: 1290µs, proxy.ts: 6ms, application-code: 230ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1177µs, proxy.ts: 3ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1548µs, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535628885 200 in 254ms (next.js: 1677µs, proxy.ts: 3ms, application-code: 250ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1082µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 3ms, proxy.ts: 5ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535631879 200 in 204ms (next.js: 1103µs, proxy.ts: 2ms, application-code: 200ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1579µs, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535634880 200 in 229ms (next.js: 1213µs, proxy.ts: 2ms, application-code: 226ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 21ms (next.js: 1408µs, proxy.ts: 8ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 4ms, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535637880 200 in 232ms (next.js: 1115µs, proxy.ts: 3ms, application-code: 229ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1089µs, proxy.ts: 2ms, application-code: 10ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535640880 200 in 533ms (next.js: 1238µs, proxy.ts: 10ms, application-code: 522ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1412µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 23ms (next.js: 1190µs, proxy.ts: 5ms, application-code: 16ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535643894 200 in 375ms (next.js: 1127µs, proxy.ts: 3ms, application-code: 371ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 1330µs, proxy.ts: 4ms, application-code: 14ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 19ms (next.js: 9ms, proxy.ts: 3ms, application-code: 7ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535646879 200 in 245ms (next.js: 1307µs, proxy.ts: 3ms, application-code: 241ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 3ms, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535649884 200 in 224ms (next.js: 1564µs, proxy.ts: 3ms, application-code: 220ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1096µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1138µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535652880 200 in 251ms (next.js: 1531µs, proxy.ts: 5ms, application-code: 244ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 4ms, proxy.ts: 6ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535655880 200 in 234ms (next.js: 1081µs, proxy.ts: 2ms, application-code: 230ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1836µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1146µs, proxy.ts: 4ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535658871 200 in 228ms (next.js: 1098µs, proxy.ts: 3ms, application-code: 225ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (81ms)
+ GET /api/dashboard/overview 200 in 102ms (next.js: 8ms, proxy.ts: 6ms, application-code: 89ms)
+ GET / 200 in 125ms (next.js: 87ms, application-code: 38ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 1057ms (next.js: 989ms, proxy.ts: 56ms, application-code: 11ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535662975 200 in 235ms (next.js: 7ms, proxy.ts: 4ms, application-code: 225ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 18ms (next.js: 6ms, proxy.ts: 6ms, application-code: 6ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535664882 200 in 242ms (next.js: 2ms, proxy.ts: 2ms, application-code: 238ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (12ms)
+ GET /api/dashboard/overview 200 in 29ms (next.js: 8ms, proxy.ts: 5ms, application-code: 15ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1442µs, proxy.ts: 6ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535667883 200 in 218ms (next.js: 1768µs, proxy.ts: 2ms, application-code: 214ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1297µs, proxy.ts: 3ms, application-code: 4ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535670881 200 in 242ms (next.js: 1095µs, proxy.ts: 3ms, application-code: 238ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 908µs, proxy.ts: 4ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1278µs, proxy.ts: 8ms, application-code: 3ms)
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535673873 200 in 270ms (next.js: 1386µs, proxy.ts: 3ms, application-code: 266ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 77ms (next.js: 48ms, proxy.ts: 8ms, application-code: 21ms)
+[API] /api/dashboard/overview - Start
+[Next.js API] screenshot endpoint called. runId=run-temporal-meta
+[linkedin-login] Helper health OK
+[linkedin-login] Helper ready
+[linkedin-login] Forwarding request to helper
+[API] /api/dashboard/overview - Success (30ms)
+ GET /api/dashboard/overview 200 in 204ms (next.js: 101ms, proxy.ts: 69ms, application-code: 33ms)
+[Next.js API] screenshot successfully captured. type=image/jpeg, size=25238 bytes
+ GET /api/linkedin-login/screenshot?runId=run-temporal-meta&t=1779535676949 200 in 625ms (next.js: 14ms, proxy.ts: 6ms, application-code: 605ms)

@@ -1106,8 +1106,12 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
     const cp = require('child_process');
     if (process.platform === 'win32') {
       cp.execSync(`wmic process where "commandline like '%${runId}%' and name='python.exe'" call terminate`, { stdio: 'ignore' });
+      // We don't forcefully kill chrome on Windows as it might kill the user's personal browser
     } else {
       cp.execSync(`pkill -f "${runId}"`, { stdio: 'ignore' });
+      // In container environments, kill any orphaned chrome/chromedriver to release profile locks
+      try { cp.execSync(`pkill -f chrome`, { stdio: 'ignore' }); } catch (e) {}
+      try { cp.execSync(`pkill -f chromedriver`, { stdio: 'ignore' }); } catch (e) {}
     }
   } catch (err) {
     // Ignore errors if no processes are found
