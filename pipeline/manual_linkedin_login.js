@@ -645,7 +645,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/click-login' && method === 'POST') {
       const email = (body.email || body.linkedinEmail || '').trim();
       const password = body.password || body.linkedinPassword || '';
-      if (email && password) { try { await fillField(runId, 'email', email); await fillField(runId, 'password', password); } catch {} }
+      if (email) { try { await fillField(runId, 'email', email); } catch (e) { logEvent(runId, `Failed to fill email: ${e.message}`); } }
+      if (password) { try { await fillField(runId, 'password', password); } catch (e) { logEvent(runId, `Failed to fill password: ${e.message}`); } }
       await clickSubmitButton(runId);
       await p.waitForTimeout(5000);
       return sendJson(res, 200, await getCurrentState(runId));
