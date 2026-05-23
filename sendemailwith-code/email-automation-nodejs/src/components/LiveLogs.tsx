@@ -10,6 +10,7 @@ export default function LiveLogs({ runId, bridgeUrl }: LiveLogsProps) {
   const [logs, setLogs] = useState<string>('Select a run to view live logs.');
   const [isExpanded, setIsExpanded] = useState(false);
   const [isAutoScroll, setIsAutoScroll] = useState(true);
+  const [screenshotTick, setScreenshotTick] = useState(Date.now());
   const preRef = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function LiveLogs({ runId, bridgeUrl }: LiveLogsProps) {
       } catch (err) {
         console.error('Failed to fetch logs:', err);
       }
+      setScreenshotTick(Date.now());
     };
 
     fetchLogs();
@@ -65,17 +67,33 @@ export default function LiveLogs({ runId, bridgeUrl }: LiveLogsProps) {
         </div>
       </div>
 
-      <div className="relative flex-1 overflow-hidden rounded-2xl bg-slate-950 p-4">
-        <pre 
-          ref={preRef}
-          className="h-full overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 scrollbar-thin scrollbar-thumb-slate-800"
-        >
-          {logs || 'Waiting for automation output...'}
-        </pre>
+      <div className="relative flex flex-col md:flex-row gap-4 flex-1 overflow-hidden">
+        {/* Live Screenshot Preview */}
+        <div className="flex-1 rounded-2xl bg-slate-950 p-2 border border-slate-800 flex items-center justify-center overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img 
+            src={`${bridgeUrl ? bridgeUrl.replace(/\/$/, '') : ''}/api/linkedin-login/screenshot?runId=${encodeURIComponent(runId || '')}&t=${screenshotTick}`}
+            alt="Live Browser Preview"
+            className="max-h-full max-w-full object-contain rounded-xl border border-slate-800"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9IiMwZjE3MmEiIC8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZpbGw9IiM2NDc0OGIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+V2FpdGluZyBmb3IgYnJvd3NlciBwcmV2aWV3Li4uPC90ZXh0Pjwvc3ZnPg==';
+            }}
+          />
+        </div>
+        
+        {/* Logs */}
+        <div className="flex-1 rounded-2xl bg-slate-950 p-4 border border-slate-800 overflow-hidden">
+          <pre 
+            ref={preRef}
+            className="h-full overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 scrollbar-thin scrollbar-thumb-slate-800"
+          >
+            {logs || 'Waiting for automation output...'}
+          </pre>
+        </div>
       </div>
       
       <p className="mt-3 text-[10px] text-slate-400">
-        Showing last 100 lines of <code className="bg-slate-100 px-1 rounded">automation.log</code>
+        Showing last 100 lines of <code className="bg-slate-100 px-1 rounded">automation.log</code> and latest browser state.
       </p>
     </div>
   );

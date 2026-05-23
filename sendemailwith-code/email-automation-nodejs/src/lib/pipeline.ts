@@ -1101,6 +1101,18 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
   console.log(`[Pipeline] Command: ${bin} -u ${args.join(' ')}`);
   console.log(`[Pipeline] PIPELINE_DATA_DIR: ${dataDir}`);
 
+  // Kill any existing zombie processes for this runId (crucial for container runtimes)
+  try {
+    const cp = require('child_process');
+    if (process.platform === 'win32') {
+      cp.execSync(`wmic process where "commandline like '%${runId}%' and name='python.exe'" call terminate`, { stdio: 'ignore' });
+    } else {
+      cp.execSync(`pkill -f "${runId}"`, { stdio: 'ignore' });
+    }
+  } catch (err) {
+    // Ignore errors if no processes are found
+  }
+
   // Force unbuffered Python output
   const child = spawn(
     bin,
