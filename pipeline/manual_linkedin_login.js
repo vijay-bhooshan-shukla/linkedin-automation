@@ -253,6 +253,8 @@ async function ensureBrowser(runId) {
 
 async function ensureBrowserReady(runId) {
   const session = getSession(runId);
+  if (session.browserHandedOff) return; // Playwright was closed so Selenium could take over
+
   let needsRecreate = false;
   if (!session.browser || !session.browserContext || !session.page || session.page.isClosed()) {
     needsRecreate = true;
@@ -330,6 +332,23 @@ async function detectStatus(session) {
 
 async function getCurrentState(runId) {
   const session = getSession(runId);
+  if (session.browserHandedOff) {
+    return {
+      ok: true, status: 'AUTOMATION_RUNNING', currentUrl: 'N/A', pageTitle: 'Automation is running...', driverAlive: false, hasLinkedInCookie: true,
+      typedEmail: session.typedEmail, typedPassword: session.typedPassword, loginFormDetected: false,
+      submitClicked: session.submitClicked, challengeDetected: false,
+      authCookiesDetected: true, lastError: '',
+      lastLoginAction: 'Browser handed off to automation bot',
+      telemetry: {
+        seleniumUrl: 'N/A', pageTitle: 'Automation is running...', driverAlive: false, lastAction: 'Browser handed off to automation bot',
+        typedEmail: session.typedEmail, typedPassword: session.typedPassword, submitClicked: session.submitClicked,
+        challengeDetected: false, authCookiesExist: true,
+        finalStatus: 'AUTOMATION_RUNNING', lastError: '', finalUrlAfterLaunch: 'N/A',
+        linkedinLoaded: true, lastUpdate: Date.now()
+      }
+    };
+  }
+
   const p = session.page;
   const currentUrl = p ? p.url() : 'N/A';
   let pageTitle = 'N/A';
@@ -425,7 +444,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/close-session') {
     if (!runId) return sendJson(res, 400, { ok: false, error: 'Missing runId' });
     await cleanupBrowser(runId);
-    sessions.delete(runId);
+    
+    // We do NOT delete the session, because we want it to still exist for /screenshot 
+    // to serve the Selenium fallback images, and for /status to return AUTOMATION_RUNNING
+    const session = getSession(runId);
+    session.browserHandedOff = true;
+    
     return sendJson(res, 200, { ok: true, status: 'SESSION_CLOSED' });
   }
 
@@ -460,13 +484,37 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/screenshot' && method === 'GET') {
       try {
-        await ensureBrowserReady(runId);
-        if (!session.page || session.page.isClosed()) throw new Error('Page is closed');
-        const screenshot = await session.page.screenshot({ type: 'jpeg', quality: 50, fullPage: false, timeout: 5000 });
+        if (!session.page || session.page.isClosed()) {
+           throw new Error('Page is closed');
+        }
+        const screenshot = await session.page.screenshot({ type: 'jpeg', quality: 50, fullPage: false, timeout: 3000 });
         res.writeHead(200, { 'Content-Type': 'image/jpeg' });
         return res.end(screenshot);
       } catch (err) {
-        logEvent(runId, `Screenshot failed: ${err.message}. Retrying on next poll...`);
+        // Fallback: If Playwright fails or is closed, serve the latest screenshot saved by Selenium
+        const fs = require('fs');
+        const path = require('path');
+        const screenshotDir = path.join(path.dirname(session.browserProfileDir), 'screenshots');
+        
+        try {
+          if (fs.existsSync(screenshotDir)) {
+            const files = fs.readdirSync(screenshotDir)
+              .filter(f => f.endsWith('.png'))
+              .map(f => ({ name: f, time: fs.statSync(path.join(screenshotDir, f)).mtime.getTime() }))
+              .sort((a, b) => b.time - a.time);
+              
+            if (files.length > 0) {
+              const latestFile = path.join(screenshotDir, files[0].name);
+              const imgData = fs.readFileSync(latestFile);
+              res.writeHead(200, { 'Content-Type': 'image/png' });
+              return res.end(imgData);
+            }
+          }
+        } catch (fallbackErr) {
+           logEvent(runId, `Fallback screenshot failed: ${fallbackErr.message}`);
+        }
+        
+        logEvent(runId, `Screenshot failed: ${err.message}. No fallback found.`);
         return sendJson(res, 500, { ok: false, error: 'Screenshot temporarily unavailable' });
       }
     }

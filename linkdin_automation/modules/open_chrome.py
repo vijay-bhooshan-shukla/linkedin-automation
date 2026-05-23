@@ -222,45 +222,8 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
     make_directories([file_name,failed_file_name,screenshot_folder_path,default_resume_path,generated_resume_path+"/temp"])
     use_stealth_mode = stealth_mode and not force_stable and not _running_on_hosted_linux()
     
-    # 1. Try to attach to an existing Chrome debugger port 9222 if active
-    import socket
-    debugger_active = False
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            s.settimeout(0.5)
-            s.connect(("127.0.0.1", 9222))
-            debugger_active = True
-    except Exception:
-        pass
-
-    if debugger_active:
-        print_lg("Chrome remote debugger detected on port 9222. Attaching to existing session...")
-        if use_stealth_mode:
-            try:
-                import undetected_chromedriver as uc
-                options = uc.ChromeOptions()
-            except Exception as error:
-                raise RuntimeError("undetected_chromedriver is unavailable for this Python environment.") from error
-        else:
-            options = Options()
-        
-        options.debugger_address = "127.0.0.1:9222"
-        try:
-            if use_stealth_mode:
-                driver = _create_undetected_chrome(options)
-            else:
-                service = _build_chrome_service()
-                if service is None:
-                    driver = webdriver.Chrome(options=options)
-                else:
-                    driver = webdriver.Chrome(service=service, options=options)
-            wait = WebDriverWait(driver, 5)
-            actions = ActionChains(driver)
-            print_lg("Successfully attached to existing Chrome session on port 9222")
-            return options, driver, actions, wait
-        except Exception as attach_err:
-            print_lg(f"Failed to attach to existing Chrome debugging session: {attach_err}. Proceeding to launch a new Chrome process.")
-
+    # We now strictly use sequential handoff where Playwright closes the browser before Selenium starts.
+    
     # Set up WebDriver with Chrome Profile for a new session
     if use_stealth_mode:
         try:
@@ -351,25 +314,6 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
             print_lg("Logging in with a guest profile, Web history will not be saved!")
             options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
             
-    # Check if a live browser (like Playwright) is already running in this profile
-    debugger_address = None
-    if env_override:
-        dev_tools_port_file = os.path.join(env_override, "DevToolsActivePort")
-        if os.path.exists(dev_tools_port_file):
-            try:
-                with open(dev_tools_port_file, "r") as f:
-                    port = f.readline().strip()
-                    if port and port.isdigit():
-                        debugger_address = f"127.0.0.1:{port}"
-                        options.debugger_address = debugger_address
-                        
-                        # Remove --user-data-dir from arguments since we are attaching
-                        options._arguments = [arg for arg in options._arguments if not arg.startswith("--user-data-dir=")]
-                        
-                        print_lg(f"Found active DevToolsActivePort! Attaching to existing live browser at {debugger_address}")
-            except Exception as e:
-                print_lg(f"Could not read DevToolsActivePort: {e}")
-        
     if use_stealth_mode:
         print_lg("Creating undetected Chrome driver...")
         driver = _create_undetected_chrome(options)
@@ -380,20 +324,6 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
             driver = webdriver.Chrome(options=options)
         else:
             driver = webdriver.Chrome(service=service, options=options)
-            
-    if debugger_address:
-        # Switch to the first available tab (the one Playwright is using)
-        if len(driver.window_handles) > 0:
-            driver.switch_to.window(driver.window_handles[0])
-            
-        # Prevent driver.quit() from killing the shared Playwright browser process
-        original_quit = driver.quit
-        def safe_quit():
-            try:
-                print_lg("Detaching from live browser (bypassing full quit)...")
-            except:
-                pass
-        driver.quit = safe_quit
         
     try:
         driver.set_window_size(1365, 900)

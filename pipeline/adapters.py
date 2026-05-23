@@ -578,6 +578,13 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
     env_log_msg = f"[Pipeline] Launching LinkedIn automation. Run ID: {record['id']}, Mode: {env.get('PIPELINE_MODE')}"
     print(env_log_msg)
     
+    # Close Playwright session so it releases the browser profile lock
+    import urllib.request
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:4000/close-session?runId={record.get('id') or record.get('runId') or ''}", timeout=3).read()
+    except Exception as err:
+        print(f"[Pipeline] Notice: Could not close Playwright session: {err}")
+        
     command = [python_executable or resolve_linkedin_python_executable(), "pipeline_entry.py"]
     print("LINKEDIN_COMMAND_STARTED", flush=True)
     print(f"[Pipeline] Command: {' '.join(command)}")
