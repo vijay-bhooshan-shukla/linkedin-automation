@@ -282,13 +282,14 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
 
     print_lg("IF YOU HAVE MORE THAN 10 TABS OPENED, PLEASE CLOSE OR BOOKMARK THEM! Or it's highly likely that application will just open browser and not do anything!")
     
-    # Force persistent directory on Render
-    render_profile = "/app/data/chrome/linkedin-profile"
+    # Force persistent directory on Linux/Docker
+    env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
     is_render = (os.name == 'posix' and (os.path.exists("/app") or os.getenv("RENDER") == "true"))
     
     uc_user_data_dir = None
     
     if is_render:
+        render_profile = env_override if env_override else "/app/data/chrome/linkedin-profile"
         os.makedirs(render_profile, exist_ok=True)
         print_lg(f"Render detected. Forcing persistent Chrome profile: {render_profile}")
         options.add_argument('--no-sandbox')
@@ -304,7 +305,6 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument(f"--user-data-dir={render_profile}")
         uc_user_data_dir = render_profile
     else:
-        env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
         profile_dir = find_default_profile_directory()
         if env_override:
             pathlib.Path(env_override).mkdir(parents=True, exist_ok=True)
