@@ -201,16 +201,23 @@ def _detect_chrome_major_version():
     return None
 
 
-def _create_undetected_chrome(options):
+def _create_undetected_chrome(options, user_data_dir=None):
     try:
         import undetected_chromedriver as uc
     except Exception as error:
         raise RuntimeError("undetected_chromedriver is unavailable for this Python environment.") from error
     print_lg("Downloading Chrome Driver... This may take some time. Undetected mode requires download every run!")
     version_main = _detect_chrome_major_version()
+    
+    kwargs = {'options': options}
+    if user_data_dir:
+        kwargs['user_data_dir'] = user_data_dir
+        
     if version_main is None:
-        return uc.Chrome(options=options)
-    return uc.Chrome(options=options, version_main=version_main)
+        return uc.Chrome(**kwargs)
+        
+    kwargs['version_main'] = version_main
+    return uc.Chrome(**kwargs)
 
 
 def _should_prefer_stable_chrome() -> bool:
@@ -279,6 +286,8 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
     render_profile = "/app/data/chrome/linkedin-profile"
     is_render = (os.name == 'posix' and (os.path.exists("/app") or os.getenv("RENDER") == "true"))
     
+    uc_user_data_dir = None
+    
     if is_render:
         os.makedirs(render_profile, exist_ok=True)
         print_lg(f"Render detected. Forcing persistent Chrome profile: {render_profile}")
@@ -293,6 +302,7 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument('--window-size=1365,900')
         options.add_argument('--remote-debugging-port=9222')
         options.add_argument(f"--user-data-dir={render_profile}")
+        uc_user_data_dir = render_profile
     else:
         env_override = os.environ.get("BROWSER_PROFILE_DIR", "").strip()
         profile_dir = find_default_profile_directory()
@@ -300,23 +310,28 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
             pathlib.Path(env_override).mkdir(parents=True, exist_ok=True)
             print_lg(f"Using BROWSER_PROFILE_DIR from environment: {env_override}")
             options.add_argument(f"--user-data-dir={env_override}")
+            uc_user_data_dir = env_override
         elif _running_on_hosted_linux():
             pipeline_profile_dir = _profile_dir_for_attempt(isRetry, force_stable)
             pathlib.Path(pipeline_profile_dir).mkdir(parents=True, exist_ok=True)
             print_lg(f"Using isolated pipeline Chrome profile: {pipeline_profile_dir}")
             options.add_argument(f"--user-data-dir={pipeline_profile_dir}")
+            uc_user_data_dir = pipeline_profile_dir
         elif isRetry:
             print_lg("Will login with a guest profile, browsing history will not be saved in the browser!")
             options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+            uc_user_data_dir = get_default_temp_profile()
         elif profile_dir and not safe_mode:
             options.add_argument(f"--user-data-dir={profile_dir}")
+            uc_user_data_dir = profile_dir
         else:
             print_lg("Logging in with a guest profile, Web history will not be saved!")
             options.add_argument(f"--user-data-dir={get_default_temp_profile()}")
+            uc_user_data_dir = get_default_temp_profile()
             
     if use_stealth_mode:
         print_lg("Creating undetected Chrome driver...")
-        driver = _create_undetected_chrome(options)
+        driver = _create_undetected_chrome(options, user_data_dir=uc_user_data_dir)
     else:
         print_lg("Creating standard Selenium Chrome driver...")
         service = _build_chrome_service()
