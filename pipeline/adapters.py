@@ -599,7 +599,8 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
             "location": config.location if 'config' in locals() else "",
             "maxEasyApply": int(configured_easy_apply_limit)
         }).encode('utf-8')
-        req = urllib.request.Request(f"http://127.0.0.1:4000/start-automation-run", data=req_data, headers={'Content-Type': 'application/json'})
+        port = os.environ.get('LINKEDIN_LOGIN_HELPER_PORT', '8765')
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/start-automation-run", data=req_data, headers={'Content-Type': 'application/json'})
         urllib.request.urlopen(req, timeout=10).read()
     except Exception as err:
         print(f"[Pipeline] Notice: Could not start Playwright automation: {err}")
@@ -611,7 +612,8 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
     
     while True:
         try:
-            req = urllib.request.Request(f"http://127.0.0.1:4000/status?runId={run_id}")
+            port = os.environ.get('LINKEDIN_LOGIN_HELPER_PORT', '8765')
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/status?runId={run_id}")
             res = urllib.request.urlopen(req, timeout=5).read()
             status_data = json.loads(res.decode('utf-8'))
             if status_data.get("status") != "AUTOMATION_RUNNING":
