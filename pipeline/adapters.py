@@ -388,6 +388,8 @@ def _run_subprocess(
                         last_stdout_lines = len(lines)
                         for line in new_lines:
                             line_str = line.strip()
+                            if line_str:
+                                print(line_str, flush=True)
                             if line_str and record:
                                 run_id = record.get("id") or record.get("runId") or ""
                                 if run_id:
@@ -408,6 +410,9 @@ def _run_subprocess(
                         last_stderr_lines = len(lines)
                         for line in new_lines:
                             line_str = line.strip()
+                            if line_str:
+                                import sys
+                                print(line_str, file=sys.stderr, flush=True)
                             if line_str and record:
                                 run_id = record.get("id") or record.get("runId") or ""
                                 if run_id:

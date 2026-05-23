@@ -1238,15 +1238,16 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       if (line.includes('LOGIN_REQUIRED=')) {
         const required = line.includes('LOGIN_REQUIRED=true');
         // If it's explicitly waiting for manual login, DO NOT fail!
-        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING');
+        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING') || manualLoginWaiting;
         if (required && !isWaitingForManual) {
-           handleFailure('LinkedIn session invalid or verification required.');
+           // We let the python script handle manual login fallback!
+           // handleFailure('LinkedIn session invalid or verification required.');
         }
       }
       if (line.includes('CHECKPOINT_REQUIRED=true')) {
-        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING');
+        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING') || manualLoginWaiting;
         if (!isWaitingForManual) {
-          handleFailure('LinkedIn security checkpoint detected.');
+          // handleFailure('LinkedIn security checkpoint detected.');
         }
       }
       if (line.includes('JOB_CARDS_FOUND=')) {
