@@ -1207,7 +1207,9 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         commandStarted = true;
       }
       if (line.includes('Browser launch started')) browserStarted = true;
-      if (line.includes('LINKEDIN_PAGE_LOADED')) linkedinLoaded = true;
+      if (line.includes('LINKEDIN_PAGE_LOADED') || line.includes('MANUAL_LOGIN_WAITING') || line.includes('LOGIN_REQUIRED=')) {
+          linkedinLoaded = true;
+      }
 
       // Check for stage transitions
       for (const matcher of STAGE_MATCHERS) {
