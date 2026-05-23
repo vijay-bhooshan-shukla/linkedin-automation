@@ -56,7 +56,8 @@ function getSession(runId) {
       lastUsedAt: Date.now(),
       browserProfileDir: path.join(getRunDataDir(runId), 'browser-profile'),
       cookiesBackupPath: path.join(getRunDataDir(runId), 'linkedin-cookies.json'),
-      storageStatePath: path.join(getRunDataDir(runId), 'storage-state.json')
+      storageStatePath: path.join(getRunDataDir(runId), 'storage-state.json'),
+      isConnectedViaCDP: false
     });
   }
   const session = sessions.get(runId);
@@ -138,12 +139,20 @@ async function cleanupBrowser(runId) {
   if (!session) return;
   logEvent(runId, 'Cleaning up browser resources...');
   if (session.inactivityTimer) { clearTimeout(session.inactivityTimer); session.inactivityTimer = null; }
-  try { if (session.page && !session.page.isClosed()) await session.page.close().catch(()=>{}); } catch {}
+  
+  if (session.isConnectedViaCDP) {
+    logEvent(runId, 'Disconnecting CDP from Selenium browser instead of closing it...');
+    try { if (session.browser) await session.browser.disconnect().catch(()=>{}); } catch {}
+  } else {
+    try { if (session.page && !session.page.isClosed()) await session.page.close().catch(()=>{}); } catch {}
+    try { if (session.browserContext) await session.browserContext.close().catch(()=>{}); } catch {}
+    try { if (session.browser) await session.browser.close().catch(()=>{}); } catch {}
+  }
+  
   session.page = null;
-  try { if (session.browserContext) await session.browserContext.close().catch(()=>{}); } catch {}
   session.browserContext = null;
-  try { if (session.browser) await session.browser.close().catch(()=>{}); } catch {}
   session.browser = null;
+  session.isConnectedViaCDP = false;
 }
 
 function resetInactivityTimer(runId) {
@@ -208,6 +217,7 @@ async function ensureBrowser(runId) {
       if (session.page) {
         logEvent(runId, 'Successfully connected to existing Selenium Chrome via CDP.');
         session.consecutiveLaunchFailures = 0;
+        session.isConnectedViaCDP = true;
         resetInactivityTimer(runId);
         return session.page;
       }
