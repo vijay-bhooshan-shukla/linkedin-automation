@@ -362,11 +362,15 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
                     if port and port.isdigit():
                         debugger_address = f"127.0.0.1:{port}"
                         options.debugger_address = debugger_address
+                        
+                        # Remove --user-data-dir from arguments since we are attaching
+                        options._arguments = [arg for arg in options._arguments if not arg.startswith("--user-data-dir=")]
+                        
                         print_lg(f"Found active DevToolsActivePort! Attaching to existing live browser at {debugger_address}")
             except Exception as e:
                 print_lg(f"Could not read DevToolsActivePort: {e}")
         
-    if use_stealth_mode and not debugger_address:
+    if use_stealth_mode:
         print_lg("Creating undetected Chrome driver...")
         driver = _create_undetected_chrome(options)
     else:
@@ -376,6 +380,20 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
             driver = webdriver.Chrome(options=options)
         else:
             driver = webdriver.Chrome(service=service, options=options)
+            
+    if debugger_address:
+        # Switch to the first available tab (the one Playwright is using)
+        if len(driver.window_handles) > 0:
+            driver.switch_to.window(driver.window_handles[0])
+            
+        # Prevent driver.quit() from killing the shared Playwright browser process
+        original_quit = driver.quit
+        def safe_quit():
+            try:
+                print_lg("Detaching from live browser (bypassing full quit)...")
+            except:
+                pass
+        driver.quit = safe_quit
         
     try:
         driver.set_window_size(1365, 900)

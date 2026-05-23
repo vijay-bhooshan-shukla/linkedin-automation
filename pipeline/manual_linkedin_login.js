@@ -216,8 +216,10 @@ async function ensureBrowser(runId) {
 
     for (const p of session.browserContext.pages()) if (p !== session.page) await p.close().catch(()=>{});
 
+    // We no longer close new pages automatically, because Selenium might open a new tab when it attaches!
     session.browserContext.on('page', async (newPage) => {
-      await newPage.close().catch(()=>{});
+      // Update session.page so screenshots follow the new tab Selenium opens
+      session.page = newPage;
     });
 
     session.page.on('framenavigated', async (frame) => {
