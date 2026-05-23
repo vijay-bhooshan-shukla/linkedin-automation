@@ -472,15 +472,13 @@ async function clickSubmitButton(runId) {
     }
   }
 
-  if (!clicked) throw new Error('Submit button not found or not visible.');
-
   session.submitClicked = true;
   session.lastAction = 'Submitting login form';
   logEvent(runId, 'LOGIN_SUBMITTED');
 
   // Wait for navigation or URL change
   try {
-    await p.waitForNavigation({ waitUntil: 'networkidle', timeout: 8000 });
+    await p.waitForNavigation({ waitUntil: 'networkidle', timeout: 5000 });
   } catch (err) {
     await p.waitForTimeout(3000); // Wait a bit if navigation didn't explicitly trigger
   }
