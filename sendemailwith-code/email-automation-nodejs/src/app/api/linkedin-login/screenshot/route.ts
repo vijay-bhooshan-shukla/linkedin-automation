@@ -14,8 +14,8 @@ export async function GET(req: Request) {
     const screenshot = await getManualLoginScreenshot(runId);
 
     if (runId) {
-      await appendPipelineLog(runId, 'info', 'SCREENSHOT_UPDATED');
-      await appendPipelineLog(runId, 'info', 'LOGIN_SCREENSHOT_SERVED');
+      // Intentionally avoiding log spam during constant screenshot polling
+      // await appendPipelineLog(runId, 'info', 'SCREENSHOT_UPDATED');
     }
 
     console.log(`[Next.js API] screenshot successfully captured. type=${screenshot.contentType}, size=${screenshot.data.length} bytes`);
