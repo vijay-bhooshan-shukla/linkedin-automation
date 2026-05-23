@@ -1115,6 +1115,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         PYTHONPATH: IS_CONTAINER_RUNTIME ? '/app' : process.cwd(),
         PIPELINE_DATA_DIR: dataDir,
         PIPELINE_ROOT: dataDir,
+        BROWSER_PROFILE_DIR: path.join(dataDir, runId, 'browser-profile'),
       },
     }
   );
@@ -1202,7 +1203,9 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       console.log('[automation stdout]', line);
 
       // Status markers
-      if (line.includes('LINKEDIN_COMMAND_STARTED')) commandStarted = true;
+      if (line.includes('LINKEDIN_COMMAND_STARTED') || line.includes('SCRIPT_STARTED: pipeline.run_once')) {
+        commandStarted = true;
+      }
       if (line.includes('Browser launch started')) browserStarted = true;
       if (line.includes('LINKEDIN_PAGE_LOADED')) linkedinLoaded = true;
 
