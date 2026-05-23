@@ -1134,6 +1134,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
     { pattern: 'Chrome is ready', status: 'browser_launched', note: 'Chrome browser is ready.' },
     { pattern: 'LinkedIn opened', status: 'browser_launched', note: 'LinkedIn opened, checking session...' },
     { pattern: 'LINKEDIN_PAGE_LOADED', status: 'linkedin_loaded', note: 'LinkedIn page loaded successfully.' },
+    { pattern: 'MANUAL_LOGIN_REQUIRED', status: 'manual_login_required', note: 'LinkedIn manual login is required. Please log in using the Chrome browser.' },
     { pattern: 'Now searching for', status: 'applying', note: 'Searching for jobs...' },
     { pattern: 'Trying target job', status: 'applying', note: 'Applying to target job...' },
     { pattern: 'APPLY_ATTEMPT_STARTED', status: 'applying', note: 'Filling application form...' },
@@ -1144,6 +1145,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
   let commandStarted = false;
   let browserStarted = false;
   let linkedinLoaded = false;
+  let manualLoginWaiting = false;
   const processStartedAt = Date.now();
 
   const checkTimeouts = setInterval(() => {
@@ -1168,8 +1170,10 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
        handleFailure('Automation failed to progress past "starting" within 20 seconds.');
     }
     // Global idle timeout: No progress during application
-    if (idleSeconds > 180) {
-       handleFailure('Automation stalled with no progress for 180 seconds.');
+    // If waiting for manual login, allow up to 15 minutes (900 seconds)
+    const timeoutLimit = manualLoginWaiting ? 900 : 180;
+    if (idleSeconds > timeoutLimit) {
+       handleFailure(`Automation stalled with no progress for ${timeoutLimit} seconds.`);
     }
   }, 5000);
 
@@ -1212,6 +1216,13 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         }
       }
 
+      if (line.includes('MANUAL_LOGIN_WAITING')) {
+        manualLoginWaiting = true;
+      }
+      if (line.includes('CONTINUING_JOB_APPLY') || line.includes('LOGIN_SUCCESS')) {
+        manualLoginWaiting = false;
+      }
+
       // Live status updates from signals
       const liveUpdate: LiveStatusUpdate = {};
 
@@ -1223,12 +1234,17 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       }
       if (line.includes('LOGIN_REQUIRED=')) {
         const required = line.includes('LOGIN_REQUIRED=true');
-        if (required) {
+        // If it's explicitly waiting for manual login, DO NOT fail!
+        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING');
+        if (required && !isWaitingForManual) {
            handleFailure('LinkedIn session invalid or verification required.');
         }
       }
       if (line.includes('CHECKPOINT_REQUIRED=true')) {
-        handleFailure('LinkedIn session invalid or verification required (Checkpoint/Captcha).');
+        const isWaitingForManual = line.includes('MANUAL_LOGIN_WAITING');
+        if (!isWaitingForManual) {
+          handleFailure('LinkedIn security checkpoint detected.');
+        }
       }
       if (line.includes('JOB_CARDS_FOUND=')) {
         const match = line.match(/JOB_CARDS_FOUND=(\d+)/);

@@ -5030,3 +5030,681 @@ NEXT_CREDENTIALS_HELPER_URL=http://127.0.0.1:8765/credentials
 [API] /api/dashboard/overview - Success (5ms)
  GET /api/dashboard/overview 200 in 14ms (next.js: 3ms, proxy.ts: 3ms, application-code: 8ms)
  GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1836µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1719µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1800µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1195µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 3ms, proxy.ts: 6ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 2ms, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1486µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1220µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1321µs, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1138µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1348µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1366µs, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1649µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1133µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1212µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1398µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 1258µs, proxy.ts: 14ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1800µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1317µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1294µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1350µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1258µs, proxy.ts: 3ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1253µs, proxy.ts: 3ms, application-code: 7ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1193µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 3ms, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1537µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1121µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1410µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1216µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1865µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 6ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1369µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1094µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1160µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1283µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1505µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1470µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1474µs, proxy.ts: 8ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1156µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1420µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1204µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1849µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 19ms (next.js: 1295µs, proxy.ts: 15ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1114µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1195µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1191µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1233µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1249µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1197µs, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1149µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1202µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1178µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1194µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1182µs, proxy.ts: 5ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1933µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1157µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1303µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 4ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1327µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1168µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1134µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1154µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1173µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1190µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1169µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1466µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1149µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1249µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1208µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1186µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1232µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1481µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1182µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1168µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1753µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 2ms, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1561µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 6ms, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1444µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1138µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1208µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1481µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1593µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 5ms, proxy.ts: 7ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1203µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1211µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1201µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1456µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1914µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1113µs, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1219µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1206µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1242µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1223µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1153µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1123µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1182µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1639µs, proxy.ts: 9ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1141µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1385µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1335µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1129µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1228µs, proxy.ts: 5ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1193µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1129µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1271µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1410µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1115µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1155µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1156µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1255µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1553µs, proxy.ts: 7ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1258µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1710µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1199µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1193µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1255µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1198µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1928µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1158µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 1861µs, proxy.ts: 9ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 4ms, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1312µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1152µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1332µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1705µs, proxy.ts: 9ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1194µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1563µs, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1248µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1411µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1541µs, proxy.ts: 8ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1289µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1228µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1284µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 2ms, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1608µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 2ms, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1190µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 22ms (next.js: 1294µs, proxy.ts: 12ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1224µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1180µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1389µs, proxy.ts: 8ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1260µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1475µs, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1326µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1248µs, proxy.ts: 4ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1214µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1214µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1709µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1114µs, proxy.ts: 2ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1168µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1088µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1185µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 3ms, proxy.ts: 3ms, application-code: 8ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1298µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1191µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1178µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1103µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1175µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1109µs, proxy.ts: 4ms, application-code: 7ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1401µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1193µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1504µs, proxy.ts: 7ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1524µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 2ms, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1133µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1151µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1225µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1545µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1206µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1178µs, proxy.ts: 5ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1150µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1227µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1718µs, proxy.ts: 9ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 1292µs, proxy.ts: 9ms, application-code: 6ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 2ms, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1134µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1940µs, proxy.ts: 5ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 3ms, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1665µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1624µs, proxy.ts: 7ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1256µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1276µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1289µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1183µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1137µs, proxy.ts: 2ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1479µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1115µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1258µs, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1110µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1622µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1141µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1249µs, proxy.ts: 8ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1213µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1308µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1193µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1112µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1190µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1163µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1173µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1512µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1163µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1342µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1507µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 19ms (next.js: 8ms, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1462µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1221µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1188µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1341µs, proxy.ts: 7ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1239µs, proxy.ts: 6ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1100µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1160µs, proxy.ts: 6ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1235µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1194µs, proxy.ts: 6ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1192µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1548µs, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1172µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1253µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1212µs, proxy.ts: 6ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1078µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1077µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1304µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1135µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1258µs, proxy.ts: 11ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1296µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1164µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1233µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1084µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1073µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1171µs, proxy.ts: 5ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1183µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1095µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1155µs, proxy.ts: 4ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1279µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 3ms, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1118µs, proxy.ts: 3ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1259µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1171µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1204µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 2ms, proxy.ts: 6ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1124µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1186µs, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1182µs, proxy.ts: 10ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1144µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1218µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1267µs, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1125µs, proxy.ts: 9ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1128µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1209µs, proxy.ts: 5ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1214µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1579µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1317µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1244µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1803µs, proxy.ts: 6ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 7ms, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1472µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1192µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 2ms, proxy.ts: 5ms, application-code: 5ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1525µs, proxy.ts: 7ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1157µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1157µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 1774µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1197µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1158µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1209µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1379µs, proxy.ts: 6ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 14ms (next.js: 2ms, proxy.ts: 9ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (12ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1246µs, proxy.ts: 3ms, application-code: 15ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1296µs, proxy.ts: 4ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 27ms (next.js: 5ms, proxy.ts: 6ms, application-code: 16ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1215µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1252µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 1936µs, proxy.ts: 9ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 17ms (next.js: 9ms, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1185µs, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1106µs, proxy.ts: 4ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 3ms, proxy.ts: 9ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1329µs, proxy.ts: 5ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1099µs, proxy.ts: 5ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1239µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1225µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1363µs, proxy.ts: 3ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1316µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1130µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1136µs, proxy.ts: 5ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1167µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 11ms (next.js: 1073µs, proxy.ts: 2ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 1406µs, proxy.ts: 5ms, application-code: 8ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1161µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1723µs, proxy.ts: 8ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 4ms, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1080µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1107µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1084µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 4ms, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1106µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1382µs, proxy.ts: 5ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1111µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1136µs, proxy.ts: 10ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1067µs, proxy.ts: 3ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1245µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1118µs, proxy.ts: 6ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 1944µs, proxy.ts: 6ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1178µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1206µs, proxy.ts: 2ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1477µs, proxy.ts: 4ms, application-code: 6ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 2ms, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1250µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1786µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1243µs, proxy.ts: 8ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1078µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1177µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 19ms (next.js: 5ms, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1137µs, proxy.ts: 2ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1445µs, proxy.ts: 4ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1956µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 15ms (next.js: 3ms, proxy.ts: 6ms, application-code: 6ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 2ms, proxy.ts: 5ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1256µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 21ms (next.js: 1318µs, proxy.ts: 15ms, application-code: 5ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1738µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1142µs, proxy.ts: 2ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1453µs, proxy.ts: 2ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1134µs, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1123µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 6ms, proxy.ts: 3ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 12ms (next.js: 1187µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1259µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 1199µs, proxy.ts: 2ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1800µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1225µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (10ms)
+ GET /api/dashboard/overview 200 in 16ms (next.js: 1506µs, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1113µs, proxy.ts: 3ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1139µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1126µs, proxy.ts: 3ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1100µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1093µs, proxy.ts: 6ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1130µs, proxy.ts: 3ms, application-code: 7ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1278µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (9ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1124µs, proxy.ts: 4ms, application-code: 12ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1215µs, proxy.ts: 4ms, application-code: 2ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1104µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1297µs, proxy.ts: 3ms, application-code: 8ms)
+ GET / 500 in 13ms (next.js: 4ms, application-code: 9ms)
+ GET / 500 in 13ms (next.js: 1743µs, application-code: 11ms)
+ GET / 500 in 120ms
+ GET / 200 in 444ms (next.js: 327ms, application-code: 118ms)
+ GET / 200 in 63ms (next.js: 1316µs, application-code: 62ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (23ms)
+ GET /api/dashboard/overview 200 in 61ms (next.js: 26ms, proxy.ts: 5ms, application-code: 30ms)
+ GET /api/pipeline/config 200 in 898ms (next.js: 423ms, proxy.ts: 5ms, application-code: 469ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 844ms (next.js: 326ms, proxy.ts: 5ms, application-code: 513ms)
+ GET / 200 in 44ms (next.js: 21ms, application-code: 23ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1335µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 25ms (next.js: 4ms, proxy.ts: 6ms, application-code: 15ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1266µs, proxy.ts: 3ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1492µs, proxy.ts: 4ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (7ms)
+ GET /api/dashboard/overview 200 in 25ms (next.js: 4ms, proxy.ts: 11ms, application-code: 10ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 10ms (next.js: 1263µs, proxy.ts: 5ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1210µs, proxy.ts: 4ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (11ms)
+ GET /api/dashboard/overview 200 in 17ms (next.js: 1147µs, proxy.ts: 3ms, application-code: 13ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1239µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 20ms (next.js: 4ms, proxy.ts: 8ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1223µs, proxy.ts: 2ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1248µs, proxy.ts: 5ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+ GET / 200 in 46ms (next.js: 26ms, application-code: 20ms)
+[API] /api/dashboard/overview - Success (55ms)
+ GET /api/dashboard/overview 200 in 332ms (next.js: 269ms, proxy.ts: 4ms, application-code: 59ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 5ms, proxy.ts: 4ms, application-code: 3ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 6ms (next.js: 1136µs, proxy.ts: 3ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 14ms (next.js: 2ms, proxy.ts: 4ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1361µs, proxy.ts: 9ms, application-code: 3ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (5ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 2ms, proxy.ts: 3ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 1689µs, proxy.ts: 7ms, application-code: 4ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 7ms (next.js: 1123µs, proxy.ts: 3ms, application-code: 2ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 13ms (next.js: 1133µs, proxy.ts: 4ms, application-code: 9ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 13ms (next.js: 4ms, proxy.ts: 4ms, application-code: 5ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 11ms (next.js: 1281µs, proxy.ts: 6ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (8ms)
+ GET /api/dashboard/overview 200 in 18ms (next.js: 4ms, proxy.ts: 3ms, application-code: 11ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1705µs, proxy.ts: 6ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 269ms (next.js: 214ms, proxy.ts: 4ms, application-code: 51ms)
+ GET / 200 in 52ms (next.js: 23ms, application-code: 29ms)
+[API] /api/dashboard/overview - Success (55ms)
+ GET /api/dashboard/overview 200 in 611ms (next.js: 548ms, proxy.ts: 3ms, application-code: 61ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 12ms (next.js: 1402µs, proxy.ts: 5ms, application-code: 6ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (6ms)
+ GET /api/dashboard/overview 200 in 15ms (next.js: 1701µs, proxy.ts: 5ms, application-code: 8ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 9ms (next.js: 1221µs, proxy.ts: 6ms, application-code: 2ms)
+ GET / 200 in 54ms (next.js: 33ms, application-code: 22ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 25ms (next.js: 15ms, proxy.ts: 6ms, application-code: 4ms)
+[API] /api/dashboard/overview - Start
+[API] /api/dashboard/overview - Success (36ms)
+ GET /api/dashboard/overview 200 in 49ms (next.js: 5ms, proxy.ts: 3ms, application-code: 40ms)
+ GET /api/pipeline/logs?runId=run-temporal-meta 200 in 8ms (next.js: 1110µs, proxy.ts: 4ms, application-code: 2ms)

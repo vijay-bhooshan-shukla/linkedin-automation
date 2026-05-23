@@ -1487,3 +1487,74 @@ Caused by:
     Syntax Error 
 ⚠ Fast Refresh had to perform a full reload due to a runtime error.
 ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected ',', got '}'
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1296:1]
+ 1293 |         }
+ 1294 |       } catch { /* ignore */ }
+ 1295 |     }
+ 1296 |   });
+      :   ^
+ 1297 | 
+ 1298 |   child.stderr.on('data', async (data: Buffer) => {
+ 1298 |     const chunk = data.toString();
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts 
+⨯ ./src/lib/pipeline.ts
+Error:   x Expected ',', got '}'
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1296:1]
+ 1293 |         }
+ 1294 |       } catch { /* ignore */ }
+ 1295 |     }
+ 1296 |   });
+      :   ^
+ 1297 | 
+ 1298 |   child.stderr.on('data', async (data: Buffer) => {
+ 1298 |     const chunk = data.toString();
+      `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./src/lib/pipeline.ts
+./src/app/api/dashboard/overview/route.ts
+[browser] ./src/lib/pipeline.ts
+Error:   x Expected ',', got '}'
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1296:1]
+ 1293 |         }
+ 1294 |       } catch { /* ignore */ }
+ 1295 |     }
+ 1296 |   });
+      :   ^
+ 1297 | 
+ 1298 |   child.stderr.on('data', async (data: Buffer) => {
+ 1298 |     const chunk = data.toString();
+      `----
+
+Caused by:
+    Syntax Error 
+[browser] Uncaught ModuleBuildError: Module build failed (from ./node_modules/next/dist/build/webpack/loaders/next-swc-loader.js):
+Error:   x Expected ',', got '}'
+      ,-[D:\tempoer-automation-project\Automation- Project 1\sendemailwith-code\email-automation-nodejs\src\lib\pipeline.ts:1296:1]
+ 1293 |         }
+ 1294 |       } catch { /* ignore */ }
+ 1295 |     }
+ 1296 |   });
+      :   ^
+ 1297 | 
+ 1298 |   child.stderr.on('data', async (data: Buffer) => {
+ 1298 |     const chunk = data.toString();
+      `----
+
+
+Caused by:
+    Syntax Error
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
+⚠ Fast Refresh had to perform a full reload due to a runtime error.
