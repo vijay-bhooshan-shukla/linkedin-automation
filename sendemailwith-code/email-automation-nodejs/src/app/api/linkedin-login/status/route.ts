@@ -5,16 +5,22 @@ import { safeProxyRequest } from '@/lib/linkedin-login';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  let runId = url.searchParams.get('runId')?.trim() || '';
+
   const dashboard = await findWorkflowDashboard(1).catch(() => null);
   const activeRun = dashboard?.activeRun;
   const runStatus = activeRun?.status || 'idle';
-  const runId = activeRun?.runId || '';
+  
+  if (!runId) {
+    runId = activeRun?.runId || '';
+  }
 
   console.log(`[Next.js API] /api/linkedin-login/status called. runId=${runId}, runStatus=${runStatus}`);
   console.log(`[Next.js API] Proxying to helper: /status`);
 
-  const result = await safeProxyRequest('/status', 'GET');
+  const result = await safeProxyRequest('/status', 'GET', undefined, 60000, runId);
 
   if (result.ok) {
     if (runId) {

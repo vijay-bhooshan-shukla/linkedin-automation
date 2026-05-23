@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   console.log(`[Next.js API] screenshot endpoint called. runId=${runId}`);
 
   try {
-    const screenshot = await getManualLoginScreenshot();
+    const screenshot = await getManualLoginScreenshot(runId);
 
     if (runId) {
       await appendPipelineLog(runId, 'info', 'SCREENSHOT_UPDATED');

@@ -149,6 +149,8 @@ CREATE TABLE IF NOT EXISTS enrichment_cache (
 
 
 class PipelineStore:
+    _initialized_schema = False
+
     def __init__(self, root: str | Path | None = None) -> None:
         self.paths = PipelinePaths.create(root)
         self.paths.ensure_directories()
@@ -162,6 +164,8 @@ class PipelineStore:
         return DbConnection(self.is_postgres, db_str)
 
     def _initialize(self) -> None:
+        if PipelineStore._initialized_schema:
+            return
         print("SQLITE_SCHEMA_MIGRATION_STARTED", flush=True)
         try:
             with self._connect() as connection:
@@ -231,6 +235,7 @@ class PipelineStore:
 
                 connection.commit()
             print("SQLITE_SCHEMA_MIGRATION_COMPLETED", flush=True)
+            PipelineStore._initialized_schema = True
         except Exception as e:
             print(f"SQLITE_SCHEMA_MIGRATION_FAILED: {e}", flush=True)
             print("SQLITE_DATABASE_REPAIR_ATTEMPT=starting", flush=True)

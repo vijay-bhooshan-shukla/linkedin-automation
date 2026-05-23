@@ -7,571 +7,355 @@ const { exec } = require('child_process');
 
 // --- CONFIG & ENVIRONMENT ---
 const HELPER_PORT = Number(process.env.LINKEDIN_LOGIN_HELPER_PORT || 8765);
-const BROWSER_PROFILE_DIR = process.env.PLAYWRIGHT_USER_DATA_DIR || process.env.BROWSER_PROFILE_DIR || '/app/browser-profile';
-const COOKIES_BACKUP_PATH = process.env.COOKIES_BACKUP_PATH || path.join(BROWSER_PROFILE_DIR, 'linkedin_cookies.json');
 
-let browser = null;
-let browserContext = null;
-let page = null;
-let lastAction = 'Initializing';
-let lastError = 'None';
-let typedEmail = false;
-let typedPassword = false;
-let submitClicked = false;
-
-// Browser relaunch loop prevention variables
-let consecutiveLaunchFailures = 0;
-const MAX_CONSECUTIVE_LAUNCH_FAILURES = 3;
-let lastLaunchFailureTime = 0;
-const COOLDOWN_PERIOD_MS = 30000; // 30 seconds cooldown
-
-// Inactivity timer variables
-let inactivityTimer = null;
-const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
-
-const SOCIAL_LOGIN_HOST_MARKERS = [
-  'accounts.google.com',
-  'login.live.com',
-  'microsoftonline.com',
-  'appleid.apple.com'
-];
-
-const EMAIL_SELECTORS = [
-  '#username',
-  'input[name="session_key"]',
-  'input[type="email"]',
-  'input[id*="username"]',
-  'input[id*="email"]',
-  'input[name="session_key"]',
-  'input[autocomplete="username"]'
-];
-
-const PASSWORD_SELECTORS = [
-  '#password',
-  'input[name="session_password"]',
-  'input[type="password"]',
-  'input[id*="password"]',
-  'input[name="session_password"]',
-  'input[autocomplete="current-password"]'
-];
+const SOCIAL_LOGIN_HOST_MARKERS = ['accounts.google.com', 'login.live.com', 'microsoftonline.com', 'appleid.apple.com'];
+const EMAIL_SELECTORS = ['#username', 'input[name="session_key"]', 'input[type="email"]', 'input[id*="username"]', 'input[id*="email"]', 'input[autocomplete="username"]'];
+const PASSWORD_SELECTORS = ['#password', 'input[name="session_password"]', 'input[type="password"]', 'input[id*="password"]', 'input[autocomplete="current-password"]'];
 
 function parseBooleanEnv(value, defaultValue) {
-  if (typeof value !== 'string' || value.trim() === '') {
-    return defaultValue;
-  }
+  if (typeof value !== 'string' || value.trim() === '') return defaultValue;
   return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
 }
-
 const HEADLESS = parseBooleanEnv(process.env.HEADLESS, true);
 
-function logEvent(msg) {
-  const timestamp = new Date().toISOString();
-  console.log(`[${timestamp}] [PLAYWRIGHT HELPER] ${msg}`);
+// Map of runId -> session context
+const sessions = new Map();
+
+function getRunDataDir(runId) {
+  const baseDataDir = process.env.PIPELINE_DATA_DIR || __dirname;
+  return path.join(baseDataDir, 'runs', runId);
 }
 
-function cleanupLockFiles() {
-  logEvent('Removing Chrome lock files if present...');
-  const lockFiles = [
-    path.join(BROWSER_PROFILE_DIR, 'SingletonLock'),
-    path.join(BROWSER_PROFILE_DIR, 'SingletonSocket'),
-    path.join(BROWSER_PROFILE_DIR, 'SingletonCookie')
-  ];
+function getSession(runId) {
+  if (!sessions.has(runId)) {
+    sessions.set(runId, {
+      browser: null,
+      browserContext: null,
+      page: null,
+      lastAction: 'Initializing',
+      lastError: 'None',
+      typedEmail: false,
+      typedPassword: false,
+      submitClicked: false,
+      consecutiveLaunchFailures: 0,
+      lastLaunchFailureTime: 0,
+      inactivityTimer: null,
+      lastUsedAt: Date.now(),
+      browserProfileDir: path.join(getRunDataDir(runId), 'browser-profile'),
+      cookiesBackupPath: path.join(getRunDataDir(runId), 'linkedin-cookies.json')
+    });
+  }
+  const session = sessions.get(runId);
+  session.lastUsedAt = Date.now();
+  return session;
+}
+
+function logEvent(runId, msg) {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] [PLAYWRIGHT HELPER] [runId=${runId || 'N/A'}] ${msg}`);
+}
+
+function cleanupLockFiles(session) {
+  const dir = session.browserProfileDir;
+  logEvent(null, `Removing Chrome lock files in ${dir}...`);
+  const lockFiles = ['SingletonLock', 'SingletonSocket', 'SingletonCookie'].map(f => path.join(dir, f));
   for (const lf of lockFiles) {
     if (fs.existsSync(lf)) {
-      try {
-        fs.unlinkSync(lf);
-        logEvent(`Removed lock file: ${lf}`);
-      } catch (err) {
-        logEvent(`Failed to remove lock file ${lf}: ${err.message}`);
-      }
+      try { fs.unlinkSync(lf); logEvent(null, `Removed lock file: ${lf}`); } catch (err) {}
     }
   }
 }
 
 function isSocialLoginUrl(urlString) {
   if (!urlString) return false;
-  try {
-    const lowered = urlString.toLowerCase();
-    return SOCIAL_LOGIN_HOST_MARKERS.some(marker => lowered.includes(marker));
-  } catch {
-    return false;
-  }
+  try { return SOCIAL_LOGIN_HOST_MARKERS.some(marker => urlString.toLowerCase().includes(marker)); } catch { return false; }
 }
 
-async function saveCookiesFallback(context) {
+async function saveCookiesFallback(session) {
+  if (!session.browserContext) return;
   try {
-    const cookies = await context.cookies();
-    const hasLiAt = cookies.some(c => c.name === 'li_at');
-    if (hasLiAt) {
-      const backupDir = path.dirname(COOKIES_BACKUP_PATH);
-      if (!fs.existsSync(backupDir)) {
-        fs.mkdirSync(backupDir, { recursive: true });
-      }
-      const state = await context.storageState();
-      fs.writeFileSync(COOKIES_BACKUP_PATH, JSON.stringify(state, null, 2), 'utf8');
-      logEvent(`Successfully backed up storage state (cookies & localStorage) to ${COOKIES_BACKUP_PATH}`);
+    const cookies = await session.browserContext.cookies();
+    if (cookies.some(c => c.name === 'li_at')) {
+      const backupDir = path.dirname(session.cookiesBackupPath);
+      if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
+      const state = await session.browserContext.storageState();
+      fs.writeFileSync(session.cookiesBackupPath, JSON.stringify(state, null, 2), 'utf8');
+      logEvent(null, `Successfully backed up storage state to ${session.cookiesBackupPath}`);
     }
-  } catch (err) {
-    logEvent(`Failed to backup cookies/storage state: ${err.message}`);
-  }
+  } catch (err) { logEvent(null, `Failed to backup cookies: ${err.message}`); }
 }
 
-async function loadCookiesFallback(context) {
+async function loadCookiesFallback(session) {
+  if (!session.browserContext) return;
   try {
-    if (fs.existsSync(COOKIES_BACKUP_PATH)) {
-      logEvent(`Found cookies backup at ${COOKIES_BACKUP_PATH}. Checking context...`);
-      const currentCookies = await context.cookies();
-      const hasLiAt = currentCookies.some(c => c.name === 'li_at');
-      if (!hasLiAt) {
-        logEvent('Context has no li_at cookie. Restoring backup cookies...');
-        const fileContent = fs.readFileSync(COOKIES_BACKUP_PATH, 'utf8');
-        const parsed = JSON.parse(fileContent);
-        if (Array.isArray(parsed)) {
-          await context.addCookies(parsed);
-          logEvent('Restored cookies backup from old array format.');
-        } else if (parsed && Array.isArray(parsed.cookies)) {
-          await context.addCookies(parsed.cookies);
-          logEvent('Restored cookies backup from storageState format.');
-        }
+    if (fs.existsSync(session.cookiesBackupPath)) {
+      const currentCookies = await session.browserContext.cookies();
+      if (!currentCookies.some(c => c.name === 'li_at')) {
+        const parsed = JSON.parse(fs.readFileSync(session.cookiesBackupPath, 'utf8'));
+        if (Array.isArray(parsed)) await session.browserContext.addCookies(parsed);
+        else if (parsed && Array.isArray(parsed.cookies)) await session.browserContext.addCookies(parsed.cookies);
       }
     }
-  } catch (err) {
-    logEvent(`Failed to restore cookies backup: ${err.message}`);
-  }
+  } catch (err) { logEvent(null, `Failed to restore cookies: ${err.message}`); }
 }
 
-// Inactivity and running process checks
 function isPythonWorkerRunning() {
   return new Promise((resolve) => {
     const isWin = process.platform === 'win32';
     const cmd = isWin ? 'powershell -Command "Get-Process -ErrorAction SilentlyContinue | Select-Object CommandLine"' : 'ps aux';
-    
-    exec(cmd, (err, stdout, stderr) => {
-      let output = '';
+    exec(cmd, (err, stdout) => {
       if (err) {
-        const fallbackCmd = isWin ? 'wmic process get commandline' : 'ps -ef';
-        exec(fallbackCmd, (err2, stdout2) => {
-          if (err2) {
-            if (isWin) {
-              exec('tasklist', (err3, stdout3) => {
-                resolve(err3 ? false : stdout3.toLowerCase().includes('python'));
-              });
-            } else {
-              resolve(false);
-            }
-            return;
-          }
-          output = stdout2.toLowerCase();
-          const isRunning = output.includes('worker.py') || output.includes('runaibot.py') || output.includes('run_once.py');
-          resolve(isRunning);
+        exec(isWin ? 'wmic process get commandline' : 'ps -ef', (e2, s2) => {
+          if (e2) return resolve(false);
+          resolve(s2.toLowerCase().includes('worker.py'));
         });
         return;
       }
-      output = stdout.toLowerCase();
-      const isRunning = output.includes('worker.py') || output.includes('runaibot.py') || output.includes('run_once.py');
-      resolve(isRunning);
+      resolve(stdout.toLowerCase().includes('worker.py'));
     });
   });
 }
 
-async function cleanupBrowser() {
-  logEvent('Cleaning up browser resources...');
-  if (inactivityTimer) {
-    clearTimeout(inactivityTimer);
-    inactivityTimer = null;
-  }
-  try {
-    if (page && !page.isClosed()) {
-      await page.close().catch(() => {});
-    }
-  } catch {}
-  page = null;
-  try {
-    if (browserContext) {
-      await browserContext.close().catch(() => {});
-    }
-  } catch {}
-  browserContext = null;
-  try {
-    if (browser) {
-      await browser.close().catch(() => {});
-    }
-  } catch {}
-  browser = null;
+async function cleanupBrowser(runId) {
+  const session = sessions.get(runId);
+  if (!session) return;
+  logEvent(runId, 'Cleaning up browser resources...');
+  if (session.inactivityTimer) { clearTimeout(session.inactivityTimer); session.inactivityTimer = null; }
+  try { if (session.page && !session.page.isClosed()) await session.page.close().catch(()=>{}); } catch {}
+  session.page = null;
+  try { if (session.browserContext) await session.browserContext.close().catch(()=>{}); } catch {}
+  session.browserContext = null;
+  try { if (session.browser) await session.browser.close().catch(()=>{}); } catch {}
+  session.browser = null;
 }
 
-function resetInactivityTimer() {
-  if (inactivityTimer) {
-    clearTimeout(inactivityTimer);
-  }
-  inactivityTimer = setTimeout(async () => {
-    logEvent('Inactivity timeout reached. Checking if a Python worker is active...');
+function resetInactivityTimer(runId) {
+  const session = sessions.get(runId);
+  if (!session) return;
+  if (session.inactivityTimer) clearTimeout(session.inactivityTimer);
+  const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 mins
+  session.inactivityTimer = setTimeout(async () => {
+    logEvent(runId, 'Inactivity timeout reached. Checking Python workers...');
     const workerRunning = await isPythonWorkerRunning();
-    if (workerRunning) {
-      logEvent('Python worker is currently running. Postponing browser cleanup...');
-      resetInactivityTimer();
-    } else {
-      logEvent('No active Python worker detected. Closing browser to save memory...');
-      await cleanupBrowser();
+    if (workerRunning) resetInactivityTimer(runId);
+    else {
+      logEvent(runId, 'Closing browser to save memory...');
+      await cleanupBrowser(runId);
     }
   }, INACTIVITY_TIMEOUT_MS);
 }
 
-async function ensureBrowser() {
-  if (browser && browserContext && page && !page.isClosed()) {
+// Global cleanup interval for stale sessions
+setInterval(async () => {
+  const now = Date.now();
+  for (const [runId, session] of sessions.entries()) {
+    if (now - session.lastUsedAt > 20 * 60 * 1000) { // 20 mins strict cutoff
+      logEvent(runId, 'Session strictly inactive for 20 mins. Force cleaning up and deleting map entry...');
+      await cleanupBrowser(runId);
+      sessions.delete(runId);
+    }
+  }
+}, 5 * 60 * 1000);
+
+async function ensureBrowser(runId) {
+  const session = getSession(runId);
+  if (session.browser && session.browserContext && session.page && !session.page.isClosed()) {
     try {
-      await page.url();
-      resetInactivityTimer();
-      return page;
+      await session.page.url();
+      resetInactivityTimer(runId);
+      return session.page;
     } catch (err) {
-      logEvent(`Existing browser check failed: ${err.message}. Re-initializing...`);
-      await cleanupBrowser();
+      logEvent(runId, `Existing browser check failed: ${err.message}. Re-initializing...`);
+      await cleanupBrowser(runId);
     }
   }
 
-  // Prevent relaunch loops
-  if (consecutiveLaunchFailures >= MAX_CONSECUTIVE_LAUNCH_FAILURES) {
-    const timeSinceLastFailure = Date.now() - lastLaunchFailureTime;
+  const MAX_CONSECUTIVE_LAUNCH_FAILURES = 3;
+  const COOLDOWN_PERIOD_MS = 30000;
+  if (session.consecutiveLaunchFailures >= MAX_CONSECUTIVE_LAUNCH_FAILURES) {
+    const timeSinceLastFailure = Date.now() - session.lastLaunchFailureTime;
     if (timeSinceLastFailure < COOLDOWN_PERIOD_MS) {
-      const waitSeconds = Math.ceil((COOLDOWN_PERIOD_MS - timeSinceLastFailure) / 1000);
-      throw new Error(`Browser launch is in cooldown due to repeated failures. Please wait ${waitSeconds} seconds.`);
+      throw new Error(`Browser launch is in cooldown. Wait ${Math.ceil((COOLDOWN_PERIOD_MS - timeSinceLastFailure)/1000)}s.`);
     } else {
-      logEvent('Cooldown expired. Resetting browser launch failures counter.');
-      consecutiveLaunchFailures = 0;
+      session.consecutiveLaunchFailures = 0;
     }
   }
 
-  cleanupLockFiles();
-  fs.mkdirSync(BROWSER_PROFILE_DIR, { recursive: true });
-
-  logEvent(`Launching persistent Playwright Chromium context with minimal memory args (headless=${HEADLESS})...`);
+  cleanupLockFiles(session);
+  fs.mkdirSync(session.browserProfileDir, { recursive: true });
 
   try {
-    browserContext = await chromium.launchPersistentContext(BROWSER_PROFILE_DIR, {
+    session.browserContext = await chromium.launchPersistentContext(session.browserProfileDir, {
       headless: HEADLESS,
       viewport: { width: 1280, height: 720 },
       args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--disable-extensions',
-        '--disable-background-networking',
-        '--disable-sync',
-        '--mute-audio',
-        '--no-first-run',
-        '--disable-background-timer-throttling',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding',
-        '--js-flags=--max-old-space-size=128',
+        '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu',
+        '--disable-extensions', '--disable-background-networking', '--disable-sync', '--mute-audio',
+        '--no-first-run', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding', '--js-flags=--max-old-space-size=128',
         '--disable-features=site-per-process,TranslateUI,BlinkGenPropertyTrees'
       ],
-      recordVideo: undefined,
-      recordHar: undefined,
-      devtools: false
+      recordVideo: undefined, recordHar: undefined, devtools: false
     });
 
-    browser = browserContext.browser();
-    if (fs.existsSync(COOKIES_BACKUP_PATH)) {
-      await loadCookiesFallback(browserContext);
-    }
+    session.browser = session.browserContext.browser();
+    await loadCookiesFallback(session);
 
-    const pages = browserContext.pages();
-    page = pages.length > 0 ? pages[0] : await browserContext.newPage();
+    const pages = session.browserContext.pages();
+    session.page = pages.length > 0 ? pages[0] : await session.browserContext.newPage();
 
-    // Optimize memory by routing and blocking heavy/unnecessary requests
-    await page.route('**/*', (route) => {
-      const request = route.request();
-      const urlString = request.url().toLowerCase();
-      const resourceType = request.resourceType();
-
-      // Block non-essential heavy resources
-      if (['image', 'media', 'font'].includes(resourceType)) {
-        return route.abort().catch(() => {});
-      }
-
-      // Block tracking, advertising and telemetry scripts
-      const blockPatterns = [
-        'google-analytics.com',
-        'googletagmanager.com',
-        'doubleclick.net',
-        'adnxs.com',
-        'adsystem.com',
-        'analytics',
-        'tracking',
-        'telemetry',
-        'beacon',
-        'amplitude.com',
-        'sentry.io'
-      ];
-      if (blockPatterns.some(pattern => urlString.includes(pattern))) {
-        return route.abort().catch(() => {});
-      }
-
-      route.continue().catch(() => {});
+    await session.page.route('**/*', (route) => {
+      const rt = route.request().resourceType();
+      if (['image', 'media', 'font'].includes(rt)) return route.abort().catch(()=>{});
+      const urlString = route.request().url().toLowerCase();
+      const blockPatterns = ['google-analytics.com', 'googletagmanager.com', 'doubleclick.net', 'adnxs.com', 'adsystem.com', 'analytics', 'tracking', 'telemetry', 'beacon', 'amplitude.com', 'sentry.io'];
+      if (blockPatterns.some(pattern => urlString.includes(pattern))) return route.abort().catch(()=>{});
+      route.continue().catch(()=>{});
     });
 
-    // Close any other pages just in case
-    for (const p of browserContext.pages()) {
-      if (p !== page) {
-        await p.close().catch(() => {});
-      }
-    }
+    for (const p of session.browserContext.pages()) if (p !== session.page) await p.close().catch(()=>{});
 
-    // Limit to only one page. Close new pages/tabs immediately.
-    browserContext.on('page', async (newPage) => {
-      logEvent('Closing unexpected new page/tab to keep only one page active...');
-      await newPage.close().catch(() => {});
+    session.browserContext.on('page', async (newPage) => {
+      await newPage.close().catch(()=>{});
     });
 
-    // Install navigation handler to block social logins
-    page.on('framenavigated', async (frame) => {
-      if (frame === page.mainFrame()) {
-        const currentUrl = page.url();
+    session.page.on('framenavigated', async (frame) => {
+      if (frame === session.page.mainFrame()) {
+        const currentUrl = session.page.url();
         if (isSocialLoginUrl(currentUrl)) {
-          logEvent(`Blocking social redirect: ${currentUrl}`);
-          lastAction = 'Blocked social redirect and returned to LinkedIn login';
-          try {
-            await page.goto('https://www.linkedin.com/login');
-          } catch (err) {
-            logEvent(`Navigation failed after blocking: ${err.message}`);
-          }
+          logEvent(runId, `Blocking social redirect: ${currentUrl}`);
+          session.lastAction = 'Blocked social redirect';
+          try { await session.page.goto('https://www.linkedin.com/login'); } catch (err) {}
         }
       }
     });
 
-    // Navigate to LinkedIn login if blank/empty
-    const currentUrl = page.url();
+    const currentUrl = session.page.url();
     if (currentUrl === 'about:blank' || currentUrl.startsWith('chrome://')) {
-      logEvent('Browser is blank. Navigating to LinkedIn login page...');
-      await page.goto('https://www.linkedin.com/login').catch(err => {
-        logEvent(`Initial navigation failed: ${err.message}`);
-      });
+      await session.page.goto('https://www.linkedin.com/login').catch(()=>{});
     }
 
-    consecutiveLaunchFailures = 0;
-    logEvent('Browser is ready.');
-    resetInactivityTimer();
-    return page;
+    session.consecutiveLaunchFailures = 0;
+    logEvent(runId, 'Browser is ready.');
+    resetInactivityTimer(runId);
+    return session.page;
   } catch (err) {
-    consecutiveLaunchFailures++;
-    lastLaunchFailureTime = Date.now();
-    logEvent(`Error during browser launch (failure #${consecutiveLaunchFailures}): ${err.message}`);
-    await cleanupBrowser();
+    session.consecutiveLaunchFailures++;
+    session.lastLaunchFailureTime = Date.now();
+    logEvent(runId, `Launch failure #${session.consecutiveLaunchFailures}: ${err.message}`);
+    await cleanupBrowser(runId);
     throw err;
   }
 }
 
-async function ensureBrowserReady() {
-  logEvent('Verifying browser readiness...');
+async function ensureBrowserReady(runId) {
+  const session = getSession(runId);
   let needsRecreate = false;
-  if (!browser || !browserContext || !page || page.isClosed()) {
+  if (!session.browser || !session.browserContext || !session.page || session.page.isClosed()) {
     needsRecreate = true;
-    logEvent('page crashed: Browser context or page is not initialized/closed');
   } else {
-    try {
-      await page.url();
-    } catch (err) {
-      logEvent(`page crashed: Browser page is crashed or unresponsive: ${err.message}`);
-      needsRecreate = true;
-    }
+    try { await session.page.url(); } catch { needsRecreate = true; }
   }
 
   if (needsRecreate) {
-    logEvent('context recreated: Recreating browser context and page...');
-    await cleanupBrowser();
-    cleanupLockFiles(); // removes stale lock files from PLAYWRIGHT_USER_DATA_DIR
-    await ensureBrowser();
-    logEvent('browser restarted: Context recreated successfully.');
-    
-    // Navigate back to linkedin login since browser context crashed
-    try {
-      logEvent('Navigating back to https://www.linkedin.com/login after recreation...');
-      await page.goto('https://www.linkedin.com/login');
-      logEvent(`current LinkedIn URL: ${page.url()} | current page title: ${await page.title()}`);
-    } catch (err) {
-      logEvent(`Failed to navigate to LinkedIn login: ${err.message}`);
-    }
+    await cleanupBrowser(runId);
+    cleanupLockFiles(session);
+    await ensureBrowser(runId);
+    try { await session.page.goto('https://www.linkedin.com/login'); } catch {}
     return;
   }
 
-  // If not recreated, but page is blank/chrome://, navigate to LinkedIn login
   try {
-    const currentUrl = page.url();
+    const currentUrl = session.page.url();
     if (currentUrl === 'about:blank' || currentUrl.startsWith('chrome://')) {
-      logEvent(`Current URL is blank or chrome internal (${currentUrl}). Navigating to LinkedIn login...`);
-      await page.goto('https://www.linkedin.com/login');
-      logEvent(`current LinkedIn URL: ${page.url()} | current page title: ${await page.title()}`);
+      await session.page.goto('https://www.linkedin.com/login');
     }
-  } catch (err) {
-    logEvent(`Failed to navigate blank page to LinkedIn login: ${err.message}`);
-  }
+  } catch {}
 }
 
-
-async function detectStatus(p) {
-  // Check if browser/page is crashed/closed
-  try {
-    await p.url();
-  } catch (err) {
-    logEvent(`page crashed: Browser page is crashed or closed inside detectStatus: ${err.message}`);
-    return 'BROWSER_CRASHED';
-  }
+async function detectStatus(session) {
+  const p = session.page;
+  try { await p.url(); } catch { return 'BROWSER_CRASHED'; }
 
   const currentUrl = p.url().toLowerCase();
-  
-  if (isSocialLoginUrl(currentUrl)) {
-    return 'SOCIAL_LOGIN_IN_PROGRESS';
-  }
+  if (isSocialLoginUrl(currentUrl)) return 'SOCIAL_LOGIN_IN_PROGRESS';
 
   const cookies = await p.context().cookies();
-  const hasLiAt = cookies.some(c => c.name === 'li_at');
-
-  if (hasLiAt || currentUrl.includes('/feed') || currentUrl.includes('/jobs') || currentUrl.includes('/mynetwork') || currentUrl.includes('/in/')) {
-    await saveCookiesFallback(p.context());
+  if (cookies.some(c => c.name === 'li_at') || currentUrl.includes('/feed') || currentUrl.includes('/jobs') || currentUrl.includes('/in/')) {
+    await saveCookiesFallback(session);
     return 'LOGIN_SUCCESS';
   }
 
-  const challengeUrls = ['/checkpoint', '/challenge', '/captcha', '/verify', '/security/check'];
-  const isChallengeUrl = challengeUrls.some(m => currentUrl.includes(m));
+  const challengeUrls = ['/checkpoint', '/challenge', '/captcha', '/verify', '/security'];
+  if (challengeUrls.some(m => currentUrl.includes(m))) return 'LOGIN_CHALLENGE_REQUIRED';
 
-  let pageTitle = '';
-  try { pageTitle = (await p.title()).toLowerCase(); } catch {}
+  let pageTitle = ''; try { pageTitle = (await p.title()).toLowerCase(); } catch {}
+  let pageSource = ''; try { pageSource = (await p.content()).toLowerCase(); } catch {}
 
-  let pageSource = '';
-  try { pageSource = (await p.content()).toLowerCase(); } catch {}
-
-  const challengeMarkers = [
-    'security verification', 'verification code', 'enter code', 
-    'pin', 'checkpoint', 'verify your identity',
-    'please solve this puzzle'
-  ];
-  const isChallengeContent = challengeMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m));
-
-  if (isChallengeUrl || isChallengeContent) {
-    if (currentUrl.includes('linkedin.com/login') && !isChallengeContent) {
-      return 'LOGIN_REQUIRED';
-    }
-    logEvent(`LOGIN_CHALLENGE_REQUIRED detected. URL: ${p.url()} | Title: ${await p.title()}`);
+  const challengeMarkers = ['security verification', 'verification code', 'checkpoint', 'verify your identity', 'puzzle'];
+  if (challengeMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m))) {
+    if (currentUrl.includes('linkedin.com/login') && !challengeMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m))) return 'LOGIN_REQUIRED';
     return 'LOGIN_CHALLENGE_REQUIRED';
   }
 
-  const failedMarkers = ['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password'];
-  const isFailedContent = failedMarkers.some(m => pageSource.includes(m));
-  if (isFailedContent) {
+  if (['invalid credentials', 'incorrect password', 'couldn’t sign you in', 'error-for-password'].some(m => pageSource.includes(m))) {
     return 'LOGIN_FAILED';
   }
 
   if (currentUrl.includes('linkedin.com/login')) {
-    // Wait for the fields to be attached/visible
     try {
       await Promise.all([
-        p.waitForSelector('input[name="session_key"]', { timeout: 2000 }),
-        p.waitForSelector('input[name="session_password"]', { timeout: 2000 })
+        p.waitForSelector('input[name="session_key"]', { timeout: 1000 }),
+        p.waitForSelector('input[name="session_password"]', { timeout: 1000 })
       ]);
-    } catch (err) {
-      logEvent(`Wait for login key/password fields timed out: ${err.message}`);
-    }
-
-    // Check if fields are visible
+    } catch {}
+    
     let fieldsFound = false;
     try {
-      const emailVisible = await p.locator('input[name="session_key"]').isVisible().catch(() => false);
-      const passwordVisible = await p.locator('input[name="session_password"]').isVisible().catch(() => false);
-      if (emailVisible && passwordVisible) {
+      if (await p.locator('input[name="session_key"]').isVisible() && await p.locator('input[name="session_password"]').isVisible()) {
         fieldsFound = true;
       }
     } catch {}
 
-    if (fieldsFound) {
-      return 'LOGIN_REQUIRED';
-    }
-
-    // If fields are not found, print current URL and page title
-    let actualUrl = 'N/A';
-    let actualTitle = 'N/A';
-    try { actualUrl = p.url(); } catch {}
-    try { actualTitle = await p.title(); } catch {}
-    logEvent(`LOGIN_FIELDS_NOT_FOUND. current LinkedIn URL: ${actualUrl} | current page title: ${actualTitle}`);
-
-    const loadingMarkers = ['loading', 'wait', 'authentic', 'process'];
-    const isLoading = loadingMarkers.some(m => pageTitle.includes(m) || pageSource.includes(m));
-    if (isLoading) {
-      return 'LOGIN_IN_PROGRESS';
-    }
+    if (fieldsFound) return 'LOGIN_REQUIRED';
+    if (['loading', 'wait', 'authentic', 'process'].some(m => pageTitle.includes(m) || pageSource.includes(m))) return 'LOGIN_IN_PROGRESS';
     return 'LOGIN_FIELDS_NOT_FOUND';
   }
 
   return 'LOGIN_IN_PROGRESS';
 }
 
-async function getCurrentState(p) {
+async function getCurrentState(runId) {
+  const session = getSession(runId);
+  const p = session.page;
   const currentUrl = p ? p.url() : 'N/A';
   let pageTitle = 'N/A';
-  if (p) {
-    try { pageTitle = await p.title(); } catch {}
-  }
+  if (p) { try { pageTitle = await p.title(); } catch {} }
 
   const cookies = p ? await p.context().cookies() : [];
   const hasLinkedInCookie = cookies.some(c => c.name === 'li_at');
-  const status = p ? await detectStatus(p) : 'IDLE';
+  const status = p ? await detectStatus(session) : 'IDLE';
 
   return {
-    ok: true,
-    status,
-    currentUrl,
-    pageTitle,
-    driverAlive: !!p,
-    hasLinkedInCookie,
-    typedEmail,
-    typedPassword,
-    loginFormDetected: true,
-    submitClicked,
-    challengeDetected: status === 'LOGIN_CHALLENGE_REQUIRED',
-    authCookiesDetected: hasLinkedInCookie,
-    lastError: lastError === 'None' ? '' : lastError,
-    lastLoginAction: lastAction,
-    windowSize: { width: 1365, height: 900 },
+    ok: true, status, currentUrl, pageTitle, driverAlive: !!p, hasLinkedInCookie,
+    typedEmail: session.typedEmail, typedPassword: session.typedPassword, loginFormDetected: true,
+    submitClicked: session.submitClicked, challengeDetected: status === 'LOGIN_CHALLENGE_REQUIRED',
+    authCookiesDetected: hasLinkedInCookie, lastError: session.lastError === 'None' ? '' : session.lastError,
+    lastLoginAction: session.lastAction,
     telemetry: {
-      seleniumUrl: currentUrl,
-      pageTitle,
-      driverAlive: !!p,
-      lastAction,
-      windowSize: { width: 1365, height: 900 },
-      typedEmail,
-      typedPassword,
-      submitButtonFound: true,
-      submitButtonText: 'Sign in',
-      submitClicked,
-      socialRedirectBlocked: false,
-      challengeDetected: status === 'LOGIN_CHALLENGE_REQUIRED',
-      authCookiesExist: hasLinkedInCookie,
-      finalStatus: status,
-      lastError,
-      startupUrl: 'N/A',
-      finalUrlAfterLaunch: currentUrl,
-      linkedinLoaded: currentUrl.includes('linkedin.com'),
-      lastUpdate: Date.now()
+      seleniumUrl: currentUrl, pageTitle, driverAlive: !!p, lastAction: session.lastAction,
+      typedEmail: session.typedEmail, typedPassword: session.typedPassword, submitClicked: session.submitClicked,
+      challengeDetected: status === 'LOGIN_CHALLENGE_REQUIRED', authCookiesExist: hasLinkedInCookie,
+      finalStatus: status, lastError: session.lastError, finalUrlAfterLaunch: currentUrl,
+      linkedinLoaded: currentUrl.includes('linkedin.com'), lastUpdate: Date.now()
     }
   };
 }
 
-async function fillField(p, fieldType, value) {
-  let selectors;
-  if (fieldType === 'email') {
-    selectors = EMAIL_SELECTORS;
-  } else if (fieldType === 'password') {
-    selectors = PASSWORD_SELECTORS;
-  } else if (fieldType === 'code') {
-    selectors = [
-      'input[name="pin"]',
-      'input[name="verification_code"]',
-      'input[id*="code"]',
-      'input[aria-label*="code"]'
-    ];
-  } else {
-    throw new Error(`Unsupported field type: ${fieldType}`);
-  }
+async function fillField(runId, fieldType, value) {
+  const session = getSession(runId);
+  const p = session.page;
+  let selectors = fieldType === 'email' ? EMAIL_SELECTORS : fieldType === 'password' ? PASSWORD_SELECTORS : ['input[name="pin"]', 'input[name="verification_code"]', 'input[id*="code"]'];
 
   let found = false;
   for (const selector of selectors) {
@@ -582,84 +366,40 @@ async function fillField(p, fieldType, value) {
           await el.click();
           await el.fill('');
           await el.fill(value);
-          if (fieldType === 'email') typedEmail = true;
-          if (fieldType === 'password') typedPassword = true;
-          lastAction = `Filled ${fieldType}`;
-          found = true;
-          break;
+          if (fieldType === 'email') session.typedEmail = true;
+          if (fieldType === 'password') session.typedPassword = true;
+          session.lastAction = `Filled ${fieldType}`;
+          found = true; break;
         }
       }
       if (found) break;
     } catch {}
   }
-
-  if (!found) {
-    throw new Error(`Could not find visible element for field ${fieldType}`);
-  }
+  if (!found) throw new Error(`Could not find visible element for field ${fieldType}`);
 }
 
-async function clickSubmitButton(p) {
-  const submitSelector = 'button[type="submit"], input[type="submit"]';
-  const elements = await p.$$(submitSelector);
+async function clickSubmitButton(runId) {
+  const session = getSession(runId);
+  const p = session.page;
+  const elements = await p.$$('button[type="submit"], input[type="submit"]');
   let clicked = false;
   for (const el of elements) {
     if (await el.isVisible()) {
       await el.click();
-      submitClicked = true;
-      lastAction = 'Submitting login form';
-      clicked = true;
-      break;
+      session.submitClicked = true;
+      session.lastAction = 'Submitting login form';
+      clicked = true; break;
     }
   }
-  if (!clicked) {
-    throw new Error('Submit button not found or not visible.');
-  }
-}
-
-async function submitCode(p, code) {
-  await fillField(p, 'code', code);
-  // Try to find submit button
-  const submitSelectors = [
-    'button[type="submit"]',
-    '#email-pin-submit-button',
-    'button:has-text("Submit")',
-    'button:has-text("Verify")',
-    'button:has-text("Continue")',
-    'input[type="submit"]'
-  ];
-  let submitEl = null;
-  for (const selector of submitSelectors) {
-    try {
-      const elements = await p.$$(selector);
-      for (const el of elements) {
-        if (await el.isVisible()) {
-          submitEl = el;
-          break;
-        }
-      }
-      if (submitEl) break;
-    } catch {}
-  }
-  if (!submitEl) {
-    throw new Error('Submit button for challenge code not found or not visible.');
-  }
-  await submitEl.click();
-  lastAction = 'Submitted challenge verification code';
+  if (!clicked) throw new Error('Submit button not found or not visible.');
 }
 
 async function getRequestBody(req) {
   return new Promise((resolve) => {
     let body = '';
-    req.on('data', chunk => {
-      body += chunk.toString();
-    });
+    req.on('data', chunk => body += chunk.toString());
     req.on('end', () => {
-      if (!body) return resolve({});
-      try {
-        resolve(JSON.parse(body));
-      } catch {
-        resolve({});
-      }
+      try { resolve(body ? JSON.parse(body) : {}); } catch { resolve({}); }
     });
   });
 }
@@ -669,332 +409,165 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
-// --- HTTP SERVER ---
 const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const pathname = parsedUrl.pathname;
   const method = req.method;
 
-  logEvent(`Incoming request: ${method} ${pathname}`);
-  resetInactivityTimer();
+  if (pathname === '/health' && method === 'GET') return sendJson(res, 200, { status: 'ok', ok: true });
+
+  const body = method === 'POST' ? await getRequestBody(req) : {};
+  const runId = parsedUrl.query.runId || body.runId || null;
+
+  if (pathname === '/close-session') {
+    if (!runId) return sendJson(res, 400, { ok: false, error: 'Missing runId' });
+    await cleanupBrowser(runId);
+    sessions.delete(runId);
+    return sendJson(res, 200, { ok: true, status: 'SESSION_CLOSED' });
+  }
+
+  if (pathname === '/debug-ping' && method === 'GET') return sendJson(res, 200, { ok: true, status: 'PONG', activeSessions: Array.from(sessions.keys()) });
+  if (pathname === '/' && (method === 'GET' || method === 'HEAD')) return sendJson(res, 200, { ok: true, status: 'MANUAL_LOGIN_HELPER_READY' });
+
+  if (!runId) {
+    return sendJson(res, 400, { ok: false, error: 'Missing runId parameter or body field' });
+  }
+
+  const session = getSession(runId);
+  resetInactivityTimer(runId);
 
   try {
-    if (pathname === '/health' && method === 'GET') {
-      return sendJson(res, 200, { status: 'ok', ok: true });
-    }
-
-    if (pathname === '/debug-ping' && method === 'GET') {
-      const isAlive = !!page && !page.isClosed();
-      let currentUrl = 'N/A';
-      if (isAlive) {
-        try { currentUrl = page.url(); } catch {}
-      }
-      return sendJson(res, 200, {
-        ok: true,
-        status: 'PONG',
-        driverAlive: isAlive,
-        currentUrl,
-        routes: ['/health', '/debug-ping', '/start', '/status', '/screenshot', '/control', '/credentials', '/fill-field', '/click-login', '/submit-code', '/validate-session']
-      });
-    }
-
-    if (pathname === '/' && (method === 'GET' || method === 'HEAD')) {
-      return sendJson(res, 200, {
-        ok: true,
-        status: 'MANUAL_LOGIN_HELPER_READY',
-        routes: ['/health', '/debug-ping', '/start', '/status', '/screenshot', '/control', '/credentials', '/fill-field', '/click-login', '/submit-code', '/validate-session']
-      });
-    }
-
-    // All other endpoints require page to be running
-    await ensureBrowserReady();
-    const p = page;
+    await ensureBrowserReady(runId);
+    const p = session.page;
 
     if (pathname === '/start' && method === 'POST') {
-      const body = await getRequestBody(req);
       const email = (body.email || body.linkedinEmail || '').trim();
       const password = body.password || body.linkedinPassword || '';
-      
       if (email && password) {
-        try {
-          await fillField(p, 'email', email);
-          await fillField(p, 'password', password);
-        } catch (err) {
-          logEvent(`Failed to pre-fill start credentials: ${err.message}`);
-        }
+        try { await fillField(runId, 'email', email); await fillField(runId, 'password', password); } catch {}
       }
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, state);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
-    if (pathname === '/status' && method === 'GET') {
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, state);
+    if (pathname === '/status' && (method === 'GET' || method === 'POST')) return sendJson(res, 200, await getCurrentState(runId));
+
+    if (pathname === '/check' && method === 'POST') {
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
     if (pathname === '/screenshot' && method === 'GET') {
       try {
-        await ensureBrowserReady();
-        const activePage = page;
-        if (!activePage || activePage.isClosed()) {
-          throw new Error('Page is closed or unavailable');
-        }
-
-        const screenshot = await activePage.screenshot({
-          type: 'jpeg',
-          quality: 50,
-          fullPage: false,
-          timeout: 5000
-        });
+        await ensureBrowserReady(runId);
+        if (!session.page || session.page.isClosed()) throw new Error('Page is closed');
+        const screenshot = await session.page.screenshot({ type: 'jpeg', quality: 50, fullPage: false, timeout: 5000 });
         res.writeHead(200, { 'Content-Type': 'image/jpeg' });
         return res.end(screenshot);
       } catch (err) {
-        logEvent(`Screenshot failed: ${err.message}`);
-        const isCrash = err.message.includes('Target crashed') || 
-                        err.message.includes('closed') || 
-                        err.message.includes('navigation') || 
-                        err.message.includes('corrupt') ||
-                        err.message.includes('context');
-        if (isCrash) {
-          logEvent('Playwright target crashed during screenshot. Triggering restart...');
-          try {
-            await cleanupBrowser();
-            await ensureBrowserReady();
-          } catch (restartErr) {
-            logEvent(`Failed to restart browser after screenshot crash: ${restartErr.message}`);
-          }
-          return sendJson(res, 200, { 
-            status: "BROWSER_RESTARTED", 
-            message: "Browser crashed and was restarted" 
-          });
+        if (err.message.includes('Target crashed') || err.message.includes('closed') || err.message.includes('context')) {
+          await cleanupBrowser(runId);
+          await ensureBrowserReady(runId);
+          return sendJson(res, 200, { status: "BROWSER_RESTARTED", message: "Browser crashed and was restarted" });
         }
         return sendJson(res, 500, { ok: false, error: err.message });
       }
     }
 
     if (pathname === '/fill-field' && method === 'POST') {
-      const body = await getRequestBody(req);
       const field = (body.field || body.type || '').toLowerCase();
       const value = body.value || '';
-
-      if (!field || !value) {
-        return sendJson(res, 400, { ok: false, status: 'MISSING_PARAMS', error: 'Missing field type or value' });
-      }
-
-      await fillField(p, field, value);
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, state);
+      if (!field || !value) return sendJson(res, 400, { ok: false, error: 'Missing field or value' });
+      await fillField(runId, field, value);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
     if (pathname === '/click-login' && method === 'POST') {
-      const body = await getRequestBody(req);
       const email = (body.email || body.linkedinEmail || '').trim();
       const password = body.password || body.linkedinPassword || '';
-
-      if (email && password) {
-        try {
-          await fillField(p, 'email', email);
-          await fillField(p, 'password', password);
-        } catch {}
-      }
-
-      await clickSubmitButton(p);
-      // Wait up to 5 seconds to detect post-submit url change
+      if (email && password) { try { await fillField(runId, 'email', email); await fillField(runId, 'password', password); } catch {} }
+      await clickSubmitButton(runId);
       await p.waitForTimeout(5000);
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, state);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
     if (pathname === '/credentials' && method === 'POST') {
-      const body = await getRequestBody(req);
       const email = (body.email || body.linkedinEmail || '').trim();
       const password = body.password || body.linkedinPassword || '';
-
-      if (!email || !password) {
-        return sendJson(res, 400, { ok: false, status: 'MISSING_CREDENTIALS', error: 'Missing email/password' });
-      }
-
-      await fillField(p, 'email', email);
-      await fillField(p, 'password', password);
-      await clickSubmitButton(p);
+      if (!email || !password) return sendJson(res, 400, { ok: false, error: 'Missing email/password' });
+      await fillField(runId, 'email', email);
+      await fillField(runId, 'password', password);
+      await clickSubmitButton(runId);
       await p.waitForTimeout(5000);
-      
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, {
-        ok: true,
-        status: 'LOGIN_SUBMITTED',
-        typedEmail: true,
-        typedPassword: true,
-        submitClicked: true,
-        challengeDetected: state.status === 'LOGIN_CHALLENGE_REQUIRED',
-        authCookiesDetected: state.hasLinkedInCookie,
-        lastLoginAction: lastAction,
-        currentUrl: state.currentUrl
-      });
+      const state = await getCurrentState(runId);
+      return sendJson(res, 200, { ok: true, status: 'LOGIN_SUBMITTED', currentUrl: state.currentUrl });
+    }
+
+    if (pathname === '/submit' && method === 'POST') {
+      const email = (body.username || body.email || body.linkedinEmail || '').trim();
+      const password = body.password || body.linkedinPassword || '';
+      if (email && password) { try { await fillField(runId, 'email', email); await fillField(runId, 'password', password); } catch {} }
+      await clickSubmitButton(runId);
+      await p.waitForTimeout(5000);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
     if (pathname === '/submit-code' && method === 'POST') {
-      const body = await getRequestBody(req);
-      const code = body.code || '';
-      if (!code) {
-        return sendJson(res, 400, { ok: false, error: 'Missing verification code' });
+      if (!body.code) return sendJson(res, 400, { ok: false, error: 'Missing code' });
+      await fillField(runId, 'code', body.code);
+      const submitSelectors = ['button[type="submit"]', '#email-pin-submit-button', 'button:has-text("Submit")', 'button:has-text("Verify")', 'button:has-text("Continue")'];
+      for (const selector of submitSelectors) {
+        try { const els = await p.$$(selector); for (const el of els) { if (await el.isVisible()) { await el.click(); break; } } } catch {}
       }
-
-      await submitCode(p, code);
       await p.waitForTimeout(5000);
-      const state = await getCurrentState(p);
-      return sendJson(res, 200, state);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
     if (pathname === '/validate-session' && method === 'GET') {
       const originalUrl = p.url();
-      await p.goto('https://www.linkedin.com/jobs/').catch(() => {});
+      await p.goto('https://www.linkedin.com/jobs/').catch(()=>{});
       await p.waitForTimeout(2000);
-      
-      const currentUrl = p.url();
-      const authenticated = currentUrl.includes('linkedin.com/jobs') && !currentUrl.includes('login');
-      
-      if (!authenticated) {
-        await p.goto(originalUrl || 'https://www.linkedin.com/login').catch(() => {});
-      }
-      
+      const authenticated = p.url().includes('linkedin.com/jobs') && !p.url().includes('login');
+      if (!authenticated) await p.goto(originalUrl || 'https://www.linkedin.com/login').catch(()=>{});
       const cookies = await p.context().cookies();
-      const hasLinkedInCookie = cookies.some(c => c.name === 'li_at');
-
-      return sendJson(res, 200, {
-        ok: true,
-        authenticated,
-        hasLinkedInCookie,
-        currentUrl: p.url()
-      });
+      return sendJson(res, 200, { ok: true, authenticated, hasLinkedInCookie: cookies.some(c => c.name === 'li_at'), currentUrl: p.url() });
     }
 
     if (pathname === '/control' && method === 'POST') {
-      const body = await getRequestBody(req);
-      const action = (body.action || '').trim().toLowerCase();
-
-      logEvent(`Control action: ${action}`);
-
-      if (action === 'click') {
-        const x = Math.round(Number(body.x || 0));
-        const y = Math.round(Number(body.y || 0));
-        await p.mouse.click(x, y);
-        lastAction = `Manual click at ${x},${y}`;
-      } else if (action === 'type') {
-        const text = String(body.text || '');
-        await p.keyboard.type(text);
-        lastAction = 'Manual text input';
-      } else if (action === 'key') {
-        const key = String(body.key || '');
-        await p.keyboard.press(key);
-        lastAction = `Manual key ${key.toUpperCase()}`;
-      } else if (action === 'scroll') {
-        const deltaY = Number(body.deltaY || 500);
-        await p.evaluate((sc) => window.scrollBy(0, sc), deltaY);
-        lastAction = 'Manual scroll';
-      } else if (action === 'navigate') {
-        const urlString = String(body.url || '');
-        if (!urlString.startsWith('http://') && !urlString.startsWith('https://')) {
-          return sendJson(res, 400, { ok: false, error: 'URL must start with http:// or https://' });
-        }
-        await p.goto(urlString);
-        lastAction = 'Manual navigation';
-      } else if (action === 'back') {
-        await p.goBack();
-        lastAction = 'Manual back';
-      } else if (action === 'refresh') {
-        await p.reload();
-        lastAction = 'Manual refresh';
-      } else if (action === 'reset_login_page') {
-        logEvent('Resetting login page...');
-        try {
-          await p.goto('https://www.linkedin.com/logout');
-          await p.waitForTimeout(1000);
-        } catch {}
-
+      if (body.action === 'reset_login_page') {
+        try { await p.goto('https://www.linkedin.com/logout'); await p.waitForTimeout(1000); } catch {}
         await p.context().clearCookies();
-        await p.evaluate(() => {
-          window.localStorage.clear();
-          window.sessionStorage.clear();
-        });
-
-        // Delete cookies backup if it exists
-        if (fs.existsSync(COOKIES_BACKUP_PATH)) {
-          try {
-            fs.unlinkSync(COOKIES_BACKUP_PATH);
-            logEvent(`Deleted cookies backup file: ${COOKIES_BACKUP_PATH}`);
-          } catch (err) {
-            logEvent(`Failed to delete cookies backup file: ${err.message}`);
-          }
-        }
-
+        await p.evaluate(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
+        if (fs.existsSync(session.cookiesBackupPath)) { try { fs.unlinkSync(session.cookiesBackupPath); } catch {} }
         await p.goto('https://www.linkedin.com/login');
-        typedEmail = false;
-        typedPassword = false;
-        submitClicked = false;
-        lastAction = 'Reset LinkedIn Login Page';
-      } else {
-        return sendJson(res, 400, { ok: false, error: `Unsupported control action: ${action}` });
+        session.typedEmail = false; session.typedPassword = false; session.submitClicked = false;
       }
-
       await p.waitForTimeout(400);
-      const state = await getCurrentState(p);
-      state.controlStatus = 'CONTROL_OK';
-      return sendJson(res, 200, state);
+      return sendJson(res, 200, await getCurrentState(runId));
     }
 
-    // Default 404
-    return sendJson(res, 404, { ok: false, error: 'Route not found', route: pathname });
+    return sendJson(res, 404, { ok: false, error: 'Route not found' });
 
   } catch (err) {
-    logEvent(`Unhandled error: ${err.message}`);
-    lastError = err.stack || err.message;
-    
-    const isCrash = err.message.includes('Target crashed') || 
-                    err.message.includes('closed') || 
-                    err.message.includes('navigation') || 
-                    err.message.includes('corrupt') ||
-                    err.message.includes('context');
-    if (isCrash) {
-      logEvent('Playwright target crashed during request. Triggering cleanup...');
-      try {
-        await cleanupBrowser();
-      } catch (cleanupErr) {
-        logEvent(`Failed to cleanup browser: ${cleanupErr.message}`);
-      }
+    session.lastError = err.stack || err.message;
+    if (err.message.includes('Target crashed') || err.message.includes('closed') || err.message.includes('context')) {
+      try { await cleanupBrowser(runId); } catch {}
     }
-    return sendJson(res, 500, { ok: false, error: err.message, stack: err.stack });
+    return sendJson(res, 500, { ok: false, error: err.message });
   }
 });
 
 let shutdownStarted = false;
-
 async function shutdown(exitCode) {
-  if (shutdownStarted) {
-    return;
-  }
+  if (shutdownStarted) return;
   shutdownStarted = true;
-  logEvent('Shutdown requested. Closing HTTP server and browser...');
-  await new Promise((resolve) => {
-    server.close(() => resolve());
-  }).catch(() => {});
-  await cleanupBrowser();
+  await new Promise(r => server.close(r)).catch(()=>{});
+  for (const runId of sessions.keys()) {
+    await cleanupBrowser(runId);
+  }
   process.exit(exitCode);
 }
-
-process.on('SIGTERM', () => {
-  void shutdown(0);
-});
-
-process.on('SIGINT', () => {
-  void shutdown(0);
-});
+process.on('SIGTERM', () => shutdown(0));
+process.on('SIGINT', () => shutdown(0));
 
 server.listen(HELPER_PORT, '0.0.0.0', () => {
-  logEvent(`Server is running on http://0.0.0.0:${HELPER_PORT}`);
-  
-  // Pre-warm context in background
-  ensureBrowser().catch(err => {
-    logEvent(`Error pre-warming browser: ${err.message}`);
-  });
+  console.log(`[PLAYWRIGHT HELPER] Server running on port ${HELPER_PORT}`);
 });

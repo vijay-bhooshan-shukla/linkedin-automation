@@ -233,8 +233,7 @@ export default function LinkedInManualLoginModal({
     setIsChecking(true);
     setError(null);
     try {
-      // Direct call to proxy status
-      const res = await fetch('/api/linkedin-login/status', { method: 'GET' });
+      const res = await fetch(`/api/linkedin-login/status?runId=${encodeURIComponent(runId)}`, { method: 'GET' });
       const result = await res.json();
       if (result.ok === false || result.error) {
         setError(result.error || 'Failed to verify LinkedIn login status.');

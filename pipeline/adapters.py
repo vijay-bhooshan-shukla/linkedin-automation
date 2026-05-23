@@ -564,6 +564,7 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         "PIPELINE_MODE": "1",
         "PIPELINE_RUN_ID": record.get("id") or record.get("runId") or "",
         "PIPELINE_OUTPUT_DIR": record.get("run_dir") or "",
+        "BROWSER_PROFILE_DIR": str(Path(record.get("run_dir") or "") / "browser-profile"),
         "PIPELINE_APPLIED_CSV_PATH": record.get("applied_csv_path") or "",
         "PIPELINE_EXTERNAL_CSV_PATH": record.get("external_jobs_csv_path") or "",
         "PIPELINE_RECRUITERS_CSV_PATH": record.get("recruiters_csv_path") or "",
@@ -577,6 +578,16 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
     env_log_msg = f"[Pipeline] Launching LinkedIn automation. Run ID: {record['id']}, Mode: {env.get('PIPELINE_MODE')}"
     print(env_log_msg)
     
+    import urllib.request
+    import json
+    try:
+        run_id = record.get("id") or record.get("runId") or ""
+        req = urllib.request.Request("http://127.0.0.1:8765/close-session", data=json.dumps({"runId": run_id}).encode('utf-8'), headers={'Content-Type': 'application/json'}, method='POST')
+        with urllib.request.urlopen(req, timeout=5) as response:
+            pass
+    except Exception as e:
+        pass
+
     command = [python_executable or resolve_linkedin_python_executable(), "pipeline_entry.py"]
     print("LINKEDIN_COMMAND_STARTED", flush=True)
     print(f"[Pipeline] Command: {' '.join(command)}")

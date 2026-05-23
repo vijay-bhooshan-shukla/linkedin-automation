@@ -172,9 +172,15 @@ export async function safeProxyRequest(
   pathname: string,
   method: 'GET' | 'POST',
   body?: Record<string, unknown>,
-  timeoutMs = 60000
+  timeoutMs = 60000,
+  runId?: string
 ): Promise<SafeProxyResponse> {
-  const url = helperUrl(pathname);
+  const finalRunId = runId || (body?.runId as string | undefined) || '';
+  const urlObj = new URL(helperUrl(pathname));
+  if (finalRunId) {
+    urlObj.searchParams.set('runId', finalRunId);
+  }
+  const url = urlObj.toString();
   
   const emailPresent = !!(body?.email || body?.username || body?.linkedinEmail);
   const passwordPresent = !!(body?.password || body?.linkedinPassword);
@@ -295,10 +301,10 @@ export async function postManualLoginJson<T = unknown>(
   return result as T;
 }
 
-export async function getManualLoginScreenshot(): Promise<{ data: Buffer; contentType: string }> {
+export async function getManualLoginScreenshot(runId: string): Promise<{ data: Buffer; contentType: string }> {
   await ensureManualLoginHelper();
   console.log('[linkedin-login] Forwarding request to helper');
-  const url = helperUrl('/screenshot');
+  const url = helperUrl(`/screenshot?runId=${encodeURIComponent(runId)}`);
   const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
