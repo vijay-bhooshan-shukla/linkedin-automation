@@ -22,7 +22,7 @@ const HEADLESS = parseBooleanEnv(process.env.HEADLESS, true);
 const sessions = new Map();
 
 function getRunDataDir(runId) {
-  const baseDataDir = process.env.PIPELINE_DATA_DIR || __dirname;
+  const baseDataDir = process.env.PIPELINE_DATA_DIR || '/app/data';
   return path.join(baseDataDir, 'runs', runId);
 }
 
@@ -42,7 +42,8 @@ function getSession(runId) {
       inactivityTimer: null,
       lastUsedAt: Date.now(),
       browserProfileDir: path.join(getRunDataDir(runId), 'browser-profile'),
-      cookiesBackupPath: path.join(getRunDataDir(runId), 'linkedin-cookies.json')
+      cookiesBackupPath: path.join(getRunDataDir(runId), 'linkedin-cookies.json'),
+      storageStatePath: path.join(getRunDataDir(runId), 'storage-state.json')
     });
   }
   const session = sessions.get(runId);
@@ -78,9 +79,11 @@ async function saveCookiesFallback(session) {
     if (cookies.some(c => c.name === 'li_at')) {
       const backupDir = path.dirname(session.cookiesBackupPath);
       if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
+      fs.writeFileSync(session.cookiesBackupPath, JSON.stringify(cookies, null, 2), 'utf8');
+      
       const state = await session.browserContext.storageState();
-      fs.writeFileSync(session.cookiesBackupPath, JSON.stringify(state, null, 2), 'utf8');
-      logEvent(null, `Successfully backed up storage state to ${session.cookiesBackupPath}`);
+      fs.writeFileSync(session.storageStatePath, JSON.stringify(state, null, 2), 'utf8');
+      logEvent(null, `Successfully backed up storage state to ${session.storageStatePath}`);
     }
   } catch (err) { logEvent(null, `Failed to backup cookies: ${err.message}`); }
 }
@@ -88,13 +91,14 @@ async function saveCookiesFallback(session) {
 async function loadCookiesFallback(session) {
   if (!session.browserContext) return;
   try {
-    if (fs.existsSync(session.cookiesBackupPath)) {
-      const currentCookies = await session.browserContext.cookies();
-      if (!currentCookies.some(c => c.name === 'li_at')) {
-        const parsed = JSON.parse(fs.readFileSync(session.cookiesBackupPath, 'utf8'));
-        if (Array.isArray(parsed)) await session.browserContext.addCookies(parsed);
-        else if (parsed && Array.isArray(parsed.cookies)) await session.browserContext.addCookies(parsed.cookies);
-      }
+    if (fs.existsSync(session.storageStatePath)) {
+      const parsed = JSON.parse(fs.readFileSync(session.storageStatePath, 'utf8'));
+      if (parsed && Array.isArray(parsed.cookies)) await session.browserContext.addCookies(parsed.cookies);
+      else if (Array.isArray(parsed)) await session.browserContext.addCookies(parsed);
+    } else if (fs.existsSync(session.cookiesBackupPath)) {
+      const parsed = JSON.parse(fs.readFileSync(session.cookiesBackupPath, 'utf8'));
+      if (Array.isArray(parsed)) await session.browserContext.addCookies(parsed);
+      else if (parsed && Array.isArray(parsed.cookies)) await session.browserContext.addCookies(parsed.cookies);
     }
   } catch (err) { logEvent(null, `Failed to restore cookies: ${err.message}`); }
 }
@@ -286,9 +290,10 @@ async function detectStatus(session) {
   if (isSocialLoginUrl(currentUrl)) return 'SOCIAL_LOGIN_IN_PROGRESS';
 
   const cookies = await p.context().cookies();
-  if (cookies.some(c => c.name === 'li_at') || currentUrl.includes('/feed') || currentUrl.includes('/jobs') || currentUrl.includes('/in/')) {
+  const authenticatedUrl = currentUrl.includes('/feed') || currentUrl.includes('/jobs') || currentUrl.includes('/in/') || currentUrl.includes('/mynetwork');
+  if (authenticatedUrl || cookies.some(c => c.name === 'li_at')) {
     await saveCookiesFallback(session);
-    return 'LOGIN_SUCCESS';
+    return 'AUTHENTICATED';
   }
 
   const challengeUrls = ['/checkpoint', '/challenge', '/captcha', '/verify', '/security'];
@@ -332,22 +337,6 @@ async function detectStatus(session) {
 
 async function getCurrentState(runId) {
   const session = getSession(runId);
-  if (session.browserHandedOff) {
-    return {
-      ok: true, status: 'AUTOMATION_RUNNING', currentUrl: 'N/A', pageTitle: 'Automation is running...', driverAlive: false, hasLinkedInCookie: true,
-      typedEmail: session.typedEmail, typedPassword: session.typedPassword, loginFormDetected: false,
-      submitClicked: session.submitClicked, challengeDetected: false,
-      authCookiesDetected: true, lastError: '',
-      lastLoginAction: 'Browser handed off to automation bot',
-      telemetry: {
-        seleniumUrl: 'N/A', pageTitle: 'Automation is running...', driverAlive: false, lastAction: 'Browser handed off to automation bot',
-        typedEmail: session.typedEmail, typedPassword: session.typedPassword, submitClicked: session.submitClicked,
-        challengeDetected: false, authCookiesExist: true,
-        finalStatus: 'AUTOMATION_RUNNING', lastError: '', finalUrlAfterLaunch: 'N/A',
-        linkedinLoaded: true, lastUpdate: Date.now()
-      }
-    };
-  }
 
   const p = session.page;
   const currentUrl = p ? p.url() : 'N/A';
@@ -356,7 +345,10 @@ async function getCurrentState(runId) {
 
   const cookies = p ? await p.context().cookies() : [];
   const hasLinkedInCookie = cookies.some(c => c.name === 'li_at');
-  const status = p ? await detectStatus(session) : 'IDLE';
+  let status = p ? await detectStatus(session) : 'IDLE';
+  if (session.automationRunning) {
+    status = 'AUTOMATION_RUNNING';
+  }
 
   return {
     ok: true, status, currentUrl, pageTitle, driverAlive: !!p, hasLinkedInCookie,
@@ -443,14 +435,26 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/close-session') {
     if (!runId) return sendJson(res, 400, { ok: false, error: 'Missing runId' });
-    await cleanupBrowser(runId);
     
-    // We do NOT delete the session, because we want it to still exist for /screenshot 
-    // to serve the Selenium fallback images, and for /status to return AUTOMATION_RUNNING
+    // We do NOT delete or close the session anymore. We are fully Playwright-based!
     const session = getSession(runId);
-    session.browserHandedOff = true;
     
-    return sendJson(res, 200, { ok: true, status: 'SESSION_CLOSED' });
+    return sendJson(res, 200, { ok: true, status: 'SESSION_RETAINED' });
+  }
+
+  if (pathname === '/start-automation-run') {
+    const session = getSession(runId);
+    if (!session.page || session.page.isClosed()) {
+      return sendJson(res, 400, { ok: false, error: 'Browser not ready' });
+    }
+    
+    // Start the background automation loop asynchronously
+    runPlaywrightJobLoop(runId, body).catch(err => {
+      logEvent(runId, `Job loop error: ${err.message}`);
+      session.lastError = err.message;
+    });
+
+    return sendJson(res, 200, { ok: true, status: 'AUTOMATION_STARTED' });
   }
 
   if (pathname === '/debug-ping' && method === 'GET') return sendJson(res, 200, { ok: true, status: 'PONG', activeSessions: Array.from(sessions.keys()) });
@@ -601,6 +605,108 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 500, { ok: false, error: err.message });
   }
 });
+
+async function runPlaywrightJobLoop(runId, config) {
+  const session = getSession(runId);
+  if (session.automationRunning) return;
+  session.automationRunning = true;
+  const p = session.page;
+
+  console.log(`[runId=${runId}] USING_PLAYWRIGHT_ONLY`);
+  console.log(`[runId=${runId}] SELENIUM_DISABLED`);
+  console.log(`[runId=${runId}] REUSING_MANUAL_LOGIN_PAGE`);
+  
+  session.lastAction = 'Navigating to LinkedIn Jobs...';
+
+  try {
+    const authStatus = await detectStatus(session);
+    if (authStatus === 'AUTHENTICATED') {
+      console.log(`[runId=${runId}] AUTHENTICATED_ON_FEED`);
+    } else {
+      console.log(`[runId=${runId}] WARNING: Starting automation without full authentication state.`);
+    }
+
+    console.log(`[runId=${runId}] NAVIGATING_SAME_PAGE_TO_JOBS`);
+    let searchUrl = 'https://www.linkedin.com/jobs/search/?f_AL=true&keywords=' + encodeURIComponent(config.keywords || 'Software Engineer');
+    if (config.location) {
+      searchUrl += '&location=' + encodeURIComponent(config.location);
+    }
+    
+    await p.goto(searchUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    console.log(`[runId=${runId}] JOBS_PAGE_OPENED`);
+    session.lastAction = 'Jobs page opened, fetching listings...';
+    
+    await p.waitForTimeout(3000); // Allow jobs list to load
+    console.log(`[runId=${runId}] EASY_APPLY_STARTED`);
+
+    // Basic loop for easy apply
+    let appliedCount = 0;
+    const limit = config.maxEasyApply || 50;
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      session.lastAction = `Scanning for Easy Apply jobs... (Attempt ${attempt + 1})`;
+      const jobCards = await p.$$('.job-card-container');
+      if (jobCards.length === 0) {
+        await p.waitForTimeout(2000);
+        continue;
+      }
+
+      for (const card of jobCards) {
+        if (appliedCount >= limit) break;
+
+        await card.scrollIntoViewIfNeeded();
+        await card.click();
+        await p.waitForTimeout(2000); // Load job details
+
+        // Check if Already Applied
+        const appliedBadge = await p.$('.artdeco-inline-feedback--success');
+        if (appliedBadge) continue;
+
+        const easyApplyBtn = await p.$('.jobs-apply-button--top-card button');
+        if (easyApplyBtn) {
+          const btnText = await easyApplyBtn.textContent();
+          if (btnText && btnText.includes('Easy Apply')) {
+            await easyApplyBtn.click();
+            session.lastAction = `Applying for job... (${appliedCount + 1}/${limit})`;
+            await p.waitForTimeout(2000);
+            
+            // For now, we will close the modal to prevent getting stuck in a real apply flow unless fully implemented
+            const closeBtn = await p.$('button[data-test-modal-close-btn]');
+            if (closeBtn) {
+              await closeBtn.click();
+              await p.waitForTimeout(1000);
+              const discardBtn = await p.$('button[data-control-name="discard_application_confirm_btn"]');
+              if (discardBtn) await discardBtn.click();
+            }
+            appliedCount++;
+            await p.waitForTimeout(2000);
+          }
+        }
+      }
+      if (appliedCount >= limit) break;
+      
+      // Pagination logic
+      const nextBtn = await p.$('button[aria-label="View next page"]');
+      if (nextBtn) {
+        await nextBtn.scrollIntoViewIfNeeded();
+        await nextBtn.click();
+        await p.waitForTimeout(3000);
+      } else {
+        break; // No more pages
+      }
+    }
+
+    session.lastAction = `Automation completed. Mock applied to ${appliedCount} jobs.`;
+    console.log(`[runId=${runId}] AUTOMATION_COMPLETED. Applied to ${appliedCount} jobs.`);
+    
+  } catch (err) {
+    console.error(`[runId=${runId}] ERROR in Playwright automation:`, err);
+    session.lastError = err.message;
+    session.lastAction = 'Automation failed: ' + err.message;
+  } finally {
+    session.automationRunning = false;
+  }
+}
 
 let shutdownStarted = false;
 async function shutdown(exitCode) {

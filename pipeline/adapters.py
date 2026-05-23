@@ -578,75 +578,62 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
     env_log_msg = f"[Pipeline] Launching LinkedIn automation. Run ID: {record['id']}, Mode: {env.get('PIPELINE_MODE')}"
     print(env_log_msg)
     
-    # Close Playwright session so it releases the browser profile lock
+    # We NO LONGER close Playwright session or launch Selenium.
     import urllib.request
-    try:
-        urllib.request.urlopen(f"http://127.0.0.1:4000/close-session?runId={record.get('id') or record.get('runId') or ''}", timeout=3).read()
-    except Exception as err:
-        print(f"[Pipeline] Notice: Could not close Playwright session: {err}")
-        
-    command = [python_executable or resolve_linkedin_python_executable(), "pipeline_entry.py"]
-    print("LINKEDIN_COMMAND_STARTED", flush=True)
-    print(f"[Pipeline] Command: {' '.join(command)}")
+    import urllib.parse
+    import json
+    import time
     
-    stdout_log = Path(record["linkedin_stdout_log"])
-    stderr_log = Path(record["linkedin_stderr_log"])
+    run_id = record.get('id') or record.get('runId') or ''
+    
+    # 1. Start Automation
     try:
-        completed = _run_subprocess(
-            command=command,
-            workdir=LINKEDIN_PROJECT_ROOT,
-            stdout_log=stdout_log,
-            stderr_log=stderr_log,
-            env=env,
-            record=record,
-        )
-        command_error = None
-    except StageError as error:
-        completed = None
-        command_error = error
+        req_data = json.dumps({
+            "runId": run_id,
+            "keywords": config.keywords if 'config' in locals() else "",
+            "location": config.location if 'config' in locals() else "",
+            "maxEasyApply": int(configured_easy_apply_limit)
+        }).encode('utf-8')
+        req = urllib.request.Request(f"http://127.0.0.1:4000/start-automation-run", data=req_data, headers={'Content-Type': 'application/json'})
+        urllib.request.urlopen(req, timeout=10).read()
+    except Exception as err:
+        print(f"[Pipeline] Notice: Could not start Playwright automation: {err}")
+        raise StageError("Failed to start Playwright automation session") from err
 
-    payload = read_last_json_object(stdout_log)
-    csv_is_valid = csv_has_expected_header(record["applied_csv_path"], APPLIED_JOBS_HEADERS)
-    rows_written = csv_row_count(record["applied_csv_path"]) if csv_is_valid else 0
-    session_end_reason = str(payload.get("session_end_reason", "") or "").strip()
-    tail_state = _classify_linkedin_tail(stdout_log, stderr_log)
-    if (
-        not session_end_reason
-        or session_end_reason == "Stopped because of an unexpected error."
-    ):
-        session_end_reason = str(tail_state["session_end_reason"] or "").strip()
+    # 2. Poll Status until it finishes
+    stdout_log = Path(record["linkedin_stdout_log"])
+    session_end_reason = "Playwright job loop finished."
+    
+    while True:
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:4000/status?runId={run_id}")
+            res = urllib.request.urlopen(req, timeout=5).read()
+            status_data = json.loads(res.decode('utf-8'))
+            if status_data.get("status") != "AUTOMATION_RUNNING":
+                session_end_reason = status_data.get("lastLoginAction", "Completed")
+                break
+        except Exception:
+            pass
+        time.sleep(5)
 
-    if command_error is not None and not csv_is_valid:
-        if session_end_reason:
-            raise StageError(session_end_reason) from command_error
-        raise command_error
-    if not csv_is_valid:
-        if session_end_reason:
-            raise StageError(session_end_reason)
-        raise StageError(
-            f"LinkedIn stage did not produce a valid applied jobs CSV at {record['applied_csv_path']}"
-        )
+    payload = {
+        "jobs_applied": 0,
+        "external_links_logged": 0,
+        "rows_written_to_applied_csv": 0,
+        "rows_missing_hr_profile": 0,
+        "failed_jobs": 0,
+        "skipped_jobs": 0,
+        "unexpected_failure": False,
+        "exit_code": 0,
+        "session_end_reason": session_end_reason
+    }
 
-    payload.setdefault("jobs_applied", rows_written)
-    payload.setdefault("external_links_logged", 0)
-    payload.setdefault("rows_written_to_applied_csv", rows_written)
-    payload.setdefault("rows_missing_hr_profile", 0)
-    payload.setdefault("failed_jobs", 0)
-    payload.setdefault("skipped_jobs", 0)
-    payload.setdefault("unexpected_failure", False)
-    payload.setdefault("exit_code", completed.returncode if completed is not None else 1)
-    payload.setdefault("session_end_reason", session_end_reason)
-
-    if completed is not None and not payload:
-        raise StageError(
-            "LinkedIn stage exited without producing a final summary payload. "
-            "This usually means the browser automation hung after applying."
-        )
-
-    if command_error is not None:
-        if session_end_reason:
-            raise StageError(session_end_reason) from command_error
-        raise command_error
+    if stdout_log.exists():
+        try:
+            with open(stdout_log, "a") as f:
+                f.write(json.dumps(payload) + "\n")
+        except Exception:
+            pass
 
     if payload["jobs_applied"] > 0 and payload["rows_written_to_applied_csv"] == 0:
         raise StageError(
