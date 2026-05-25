@@ -2,7 +2,7 @@
 set -eu
 
 export HEADLESS="${HEADLESS:-true}"
-export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=256}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=128}"
 export RUN_WORKER_IN_WEB="${RUN_WORKER_IN_WEB:-true}"
 export PIPELINE_WORKSPACE_ROOT="${PIPELINE_WORKSPACE_ROOT:-/app}"
 export PIPELINE_DATA_DIR="${PIPELINE_DATA_DIR:-/app/data/pipeline}"

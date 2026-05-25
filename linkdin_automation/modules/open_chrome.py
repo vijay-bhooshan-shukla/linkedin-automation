@@ -260,6 +260,7 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument('--disable-sync')
         options.add_argument('--disable-notifications')
         options.add_argument('--disable-crash-reporter')
+        options.add_argument('--disable-features=Translate,OptimizationHints,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions')
         options.add_argument('--password-store=basic')
         options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
