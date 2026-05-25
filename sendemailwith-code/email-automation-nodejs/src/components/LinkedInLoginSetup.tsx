@@ -230,9 +230,9 @@ export default function LinkedInLoginSetup() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* LinkedIn Authentication Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover-lift scroll-reveal-left">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
               <Shield className="h-5 w-5" />
             </div>
             <div>
@@ -246,22 +246,22 @@ export default function LinkedInLoginSetup() {
               <span className="text-sm font-medium text-slate-700">Status</span>
               <div className="flex items-center gap-2">
                 {loginStatus === 'LOGIN_SUCCESS' || loginStatus === 'SESSION_REUSED' ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
                     <CheckCircle2 className="h-3 w-3" />
                     CONNECTED (SESSION_REUSED)
                   </span>
                 ) : loginStatus === 'LOGIN_IN_PROGRESS' || loginStatus === 'LOGIN_SUBMITTED' ? (
-                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 border border-amber-200">
                     <RefreshCw className="h-3 w-3 animate-spin" />
                     IN PROGRESS
                   </span>
                 ) : loginStatus === 'LOGIN_CHALLENGE_REQUIRED' ? (
-                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
+                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-300">
                     <Key className="h-3 w-3" />
                     OTP REQUIRED
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 border border-rose-200">
                     <AlertTriangle className="h-3 w-3" />
                     {loginStatus.replace('_', ' ')}
                   </span>
@@ -270,14 +270,14 @@ export default function LinkedInLoginSetup() {
             </div>
 
             {currentUrl && (
-              <div className="text-xs text-slate-500 break-all space-y-1">
+              <div className="text-xs text-slate-500 break-all space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <div><strong>Current URL:</strong> {currentUrl}</div>
                 <div><strong>Page Title:</strong> {pageTitle}</div>
               </div>
             )}
 
-            {actionSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 font-medium">{actionSuccess}</div>}
-            {actionError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 font-medium">{actionError}</div>}
+            {actionSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 border border-emerald-150 font-medium">{actionSuccess}</div>}
+            {actionError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 border border-rose-150 font-medium">{actionError}</div>}
 
             <div className="space-y-3 border-t border-slate-100 pt-4">
               <label className="block text-xs font-semibold text-slate-700">LinkedIn Credentials Login</label>
@@ -287,20 +287,20 @@ export default function LinkedInLoginSetup() {
                   placeholder="LinkedIn Email"
                   value={linkedinEmail}
                   onChange={(e) => setLinkedinEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs focus-glow outline-none"
                 />
                 <input
                   type="password"
                   placeholder="LinkedIn Password"
                   value={linkedinPassword}
                   onChange={(e) => setLinkedinPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 p-2 text-xs focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs focus-glow outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleTriggerLogin}
                   disabled={isStatusLoading || isLoginLoading || isCookiesLoading || !linkedinEmail || !linkedinPassword}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-xs font-semibold text-white px-4 py-2.5 transition shadow-sm hover:shadow-amber-100 disabled:opacity-50 disabled:cursor-not-allowed btn-press"
                 >
                   <Key className={`h-3 w-3 ${isLoginLoading ? 'animate-spin' : ''}`} />
                   Attempt Credentials Login
@@ -313,7 +313,7 @@ export default function LinkedInLoginSetup() {
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={isStatusLoading || isLoginLoading || isCookiesLoading}
-                className="flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 active:bg-slate-300 transition disabled:opacity-50 btn-press"
               >
                 <RefreshCw className={`h-3 w-3 ${isStatusLoading ? 'animate-spin' : ''}`} />
                 Check Status
@@ -322,7 +322,7 @@ export default function LinkedInLoginSetup() {
                 type="button"
                 onClick={handleValidateSession}
                 disabled={isStatusLoading || isLoginLoading || isCookiesLoading}
-                className="flex items-center gap-2 rounded-xl bg-emerald-100 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-200 transition disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 active:bg-emerald-200 transition disabled:opacity-50 btn-press"
               >
                 <CheckCircle2 className={`h-3 w-3 ${isStatusLoading ? 'animate-spin' : ''}`} />
                 Validate Session
@@ -339,13 +339,13 @@ export default function LinkedInLoginSetup() {
                 onChange={(e) => setCookiesJson(e.target.value)}
                 placeholder='[{"name": "li_at", "value": "AQED...", "domain": ".linkedin.com"}, ...]'
                 rows={5}
-                className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-xs font-mono focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-xs font-mono focus-glow outline-none"
               />
               <button
                 type="button"
                 onClick={handleImportCookies}
                 disabled={isStatusLoading || isLoginLoading || isCookiesLoading || !cookiesJson.trim()}
-                className="mt-2 flex w-full justify-center items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-850 transition disabled:opacity-50"
+                className="mt-2 flex w-full justify-center items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white px-4 py-2.5 transition shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed btn-press"
               >
                 <Upload className={`h-3 w-3 ${isCookiesLoading ? 'animate-spin' : ''}`} />
                 Import Cookies
@@ -355,10 +355,10 @@ export default function LinkedInLoginSetup() {
         </div>
 
         {/* Resume PDF Upload Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover-lift flex flex-col justify-between scroll-reveal-right">
           <div>
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
                 <FileText className="h-5 w-5" />
               </div>
               <div>
@@ -366,12 +366,12 @@ export default function LinkedInLoginSetup() {
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-xs text-slate-500">Upload your default application resume</span>
                   {resumeExists ? (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-250">
                       <CheckCircle2 className="h-2.5 w-2.5" />
                       Uploaded
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 border border-amber-250">
                       <AlertTriangle className="h-2.5 w-2.5" />
                       Missing
                     </span>
@@ -381,7 +381,7 @@ export default function LinkedInLoginSetup() {
             </div>
 
             <form onSubmit={handleResumeUpload} className="mt-6 space-y-4">
-              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center hover:bg-slate-100/55 transition relative">
+              <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center hover:bg-amber-50/40 hover:border-amber-400 transition-all duration-300 relative group">
                 <input
                   type="file"
                   accept=".pdf"
@@ -389,21 +389,21 @@ export default function LinkedInLoginSetup() {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
                 <div className="space-y-2">
-                  <Upload className="mx-auto h-8 w-8 text-slate-400" />
-                  <div className="text-xs font-semibold text-slate-700">
+                  <Upload className="mx-auto h-8 w-8 text-slate-400 group-hover:text-amber-500 transition-colors" />
+                  <div className="text-xs font-semibold text-slate-700 group-hover:text-slate-900">
                     {resumeFile ? `Selected: ${resumeFile.name}` : 'Click or drag PDF here to upload'}
                   </div>
                   <div className="text-[10px] text-slate-400">PDF documents only, max size 10MB</div>
                 </div>
               </div>
 
-              {resumeSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 font-medium">{resumeSuccess}</div>}
-              {resumeError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 font-medium">{resumeError}</div>}
+              {resumeSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-700 border border-emerald-150 font-medium">{resumeSuccess}</div>}
+              {resumeError && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700 border border-rose-150 font-medium">{resumeError}</div>}
 
               <button
                 type="submit"
                 disabled={isResumeUploading || !resumeFile}
-                className="flex w-full justify-center items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-850 transition disabled:opacity-50"
+                className="flex w-full justify-center items-center gap-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-xs font-semibold text-white px-4 py-2.5 transition shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed btn-press"
               >
                 <Upload className={`h-3 w-3 ${isResumeUploading ? 'animate-spin' : ''}`} />
                 {isResumeUploading ? 'Uploading...' : 'Upload PDF'}
@@ -413,7 +413,7 @@ export default function LinkedInLoginSetup() {
 
           <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-500 space-y-1">
             <div><strong>Active Resume Path:</strong></div>
-            <div className="font-mono text-[10px] break-all bg-slate-50 p-2 rounded-lg border border-slate-100">
+            <div className="font-mono text-[10px] break-all bg-slate-50 p-2.5 rounded-lg border border-slate-100">
               {resumePath}
             </div>
           </div>
@@ -421,10 +421,10 @@ export default function LinkedInLoginSetup() {
       </div>
 
       {/* Headless Browser View Card */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover-lift scroll-reveal">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
               <ImageIcon className="h-5 w-5" />
             </div>
             <div>
@@ -436,7 +436,7 @@ export default function LinkedInLoginSetup() {
             <button
               type="button"
               onClick={() => setScreenshotTime(Date.now())}
-              className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 transition"
+              className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 active:bg-slate-300 transition btn-press"
             >
               <Eye className="h-3 w-3" />
               Refresh Preview
@@ -444,11 +444,11 @@ export default function LinkedInLoginSetup() {
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 p-2">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 p-2 shadow-inner">
           <img
             src={`/api/pipeline/login-screenshot?t=${screenshotTime}`}
             alt="LinkedIn Server Browser Screenshot"
-            className="w-full rounded-xl object-contain bg-slate-900 aspect-video shadow-inner"
+            className="w-full rounded-xl object-contain bg-slate-900 aspect-video shadow-2xl transition duration-500 hover:scale-[1.01]"
             onError={(e) => {
               // Hide error console log spam
               e.currentTarget.style.display = 'none';

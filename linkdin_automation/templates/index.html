@@ -3,81 +3,189 @@
 <html>
 <head>
     <title>Applied Jobs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;850&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-top: 20px;
+        :root {
+            --primary-amber: #d97706;
+            --primary-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --background: #f8fafc;
+            --card: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(226, 232, 240, 0.8);
+            --foreground: #0f172a;
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #f4f4f4;
-            font-weight: bold;
-        }
-        tr:nth-child(even) { background-color: #f8f8f8; }
-        a {
-            color: #0066cc;
-            text-decoration: none;
-        }
-        a:hover { text-decoration: underline; }
-        button {
-            padding: 6px 10px;
-            cursor: pointer;
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(245, 158, 11, 0.04), transparent 30%),
+                radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.05), transparent 28%),
+                linear-gradient(180deg, #fbfbfd 0%, #f4f6f8 100%);
+            background-attachment: fixed;
         }
         .container {
             max-width: 1400px;
             margin: 0 auto;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        .sl-column {
-            width: 50px;
-            text-align: center;
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.25rem;
+            font-weight: 850;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin: 0 0 10px 0;
+            position: relative;
+            display: inline-block;
+        }
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 48px;
+            height: 4px;
+            border-radius: 99px;
+            background: var(--primary-gradient);
+        }
+        .sub-header {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.02);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            font-size: 0.88rem;
+        }
+        th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            border-bottom: 2px solid rgba(226, 232, 240, 0.8);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background-color: rgba(245, 158, 11, 0.012);
+        }
+        a {
+            color: var(--primary-amber);
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        a:hover {
+            color: #b45309;
+            text-decoration: underline;
+        }
+        td.applied-column button {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px -3px rgba(217, 119, 6, 0.25);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-left: 6px;
+        }
+        td.applied-column button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px -2px rgba(217, 119, 6, 0.35);
+        }
+        td.applied-column button:active {
+            transform: translateY(0) scale(0.96);
         }
         .sort-button {
             background: none;
             border: none;
             cursor: pointer;
-            padding: 0 5px;
-            font-size: 12px;
+            padding: 0 4px;
+            font-size: 14px;
+            color: #94a3b8;
+            transition: color 0.2s ease;
         }
         .sort-button:hover {
-            color: #0066cc;
+            color: var(--primary-amber);
+        }
+        .sl-column {
+            width: 70px;
+            text-align: center;
+            font-weight: 600;
+            color: #64748b;
         }
         .applied-column {
-            width: 120px;
+            width: 140px;
             text-align: center;
+            font-weight: 600;
         }
         .tick {
-            color: #4CAF50;
-            font-weight: bold;
+            color: #10b981;
+            font-weight: 700;
+            margin-right: 4px;
+            display: inline-block;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Applied Jobs History</h1>
-        <table id="jobsTable">
-            <thead>
-                <tr>
-                    <th class="sl-column">Sl No</th>
-                    <th>
-                        Date
-                        <button class="sort-button" onclick="sortByDate()">&#8597;</button>
-                    </th>
-                    <th>Company Name</th>
-                    <th>Position</th>
-                    <th class="applied-column">Submitted</th>
-                    <th>HR Name</th>
-                    <th>HR Position</th>
-                    <th>HR Profile Link</th>
-                </tr>
-            </thead>
-            <tbody id="jobsBody"></tbody>
-        </table>
+        <p class="sub-header">Review, sort, and track all job applications automated through your LinkedIn pipeline.</p>
+        
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table id="jobsTable">
+                    <thead>
+                        <tr>
+                            <th class="sl-column">Sl No</th>
+                            <th>
+                                Date
+                                <button class="sort-button" onclick="sortByDate()">&#8597;</button>
+                            </th>
+                            <th>Company Name</th>
+                            <th>Position</th>
+                            <th class="applied-column">Submitted</th>
+                            <th>HR Name</th>
+                            <th>HR Position</th>
+                            <th>HR Profile Link</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobsBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <script>

@@ -90,6 +90,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
   const [activeConfigSection, setActiveConfigSection] = useState('personals');
   const [selectedTab, setSelectedTab] = useState<PreviewTab>('applied');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'login-setup'>('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -133,7 +134,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
         : activeRun.status === 'linkedin_running'
           ? 'Applying Jobs'
           : activeRun.status === 'rocketreach_running'
-            ? 'Enriching Recruiters'
+            ? 'Running LinkedIn Job Applier'
             : (activeRun.status === 'waiting_review' || activeRun.status === 'manual_review') && activeRun.counts.dedupedSendableRows > 0
               ? 'Ready To Send'
               : activeRun.status.replaceAll('_', ' ');
@@ -215,6 +216,28 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
     void loadDashboard();
     void loadConfig();
   }, [loadConfig, loadDashboard]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -50px 0px' }
+    );
+
+    const elements = document.querySelectorAll('.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right');
+    elements.forEach((el) => observer.observe(el));
+
+    return () => {
+      elements.forEach((el) => observer.unobserve(el));
+    };
+  }, [activeTab]);
 
   useEffect(() => {
     const files = configPayload?.editable.files;
@@ -628,18 +651,18 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
         headers,
         body: JSON.stringify({ runId: activeRun.runId }),
       });
-      await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to resume RocketReach enrichment.');
-      setPageMessage(`Resuming enrichment for ${activeRun.runId}. The pipeline will check for the ROCKETREACH_API_KEY and continue if found.`);
+      await readApiJson<{ run: WorkflowRunSummary }>(response, 'Failed to resume LinkedIn Job Applier system.');
+      setPageMessage(`Resuming applier automation for ${activeRun.runId}. The pipeline will check the config and continue.`);
       await loadDashboard({ quiet: true });
     } catch (error: unknown) {
-      setPageError(error instanceof Error ? error.message : 'Failed to resume RocketReach enrichment.');
+      setPageError(error instanceof Error ? error.message : 'Failed to resume LinkedIn Job Applier system.');
     } finally {
       setIsStartingRun(false);
     }
   };
 
   const handleRecruiterEnriched = async (payload: ManualRecruiterEnrichmentResponse) => {
-    setPageMessage(`Manual RocketReach enrichment completed. Sendable contacts: ${payload.stats.sendable_rows}/${payload.stats.total}.`);
+    setPageMessage(`Manual LinkedIn Job Applier system completed. Sendable contacts: ${payload.stats.sendable_rows}/${payload.stats.total}.`);
     await loadDashboard({ quiet: true });
   };
 
@@ -688,10 +711,10 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
     },
     {
       id: 'rocketreach',
-      label: 'RocketReach Data',
+      label: 'LinkedIn Automation Job Applier System',
       status: 'idle',
-      description: 'Fetch recruiter emails and save the enrichment output.',
-      detail: 'Use the enrichment panel for manual CSV enrichment.',
+      description: 'Run the job applier and extract recruiter contact profiles.',
+      detail: 'Use the enrichment panel for manual CSV uploads.',
     },
     {
       id: 'email',
@@ -704,36 +727,62 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
 
   return (
     <div className="workflow-app-shell">
-      <aside className="workflow-sidebar">
+      {isSidebarOpen && (
+        <div 
+          className="sidebar-backdrop" 
+          onClick={() => setIsSidebarOpen(false)} 
+          aria-hidden="true"
+        />
+      )}
+      <aside className={`workflow-sidebar animate-fade-right ${isSidebarOpen ? 'sidebar-open' : ''}`}>
         <div>
-          <div className="brand-lockup">
-            <div className="brand-badge">
-              <Rocket className="h-5 w-5" />
+          <div className="brand-lockup justify-between w-full">
+            <div className="flex items-center gap-14">
+              <div className="brand-badge">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-950">LinkedIn Automation</h1>
+                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Job Applier System</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-950">RocketFlow</h1>
-              <p className="text-sm text-slate-500">Automation workflows</p>
-            </div>
+            <button 
+              type="button" 
+              className="icon-surface mobile-sidebar-close-btn"
+              onClick={() => setIsSidebarOpen(false)}
+              aria-label="Close sidebar"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           <nav className="mt-10 space-y-2">
             <button
               type="button"
               className={`sidebar-link w-full text-left flex items-center gap-2 ${activeTab === 'dashboard' ? 'sidebar-link-active' : ''}`}
-              onClick={() => setActiveTab('dashboard')}
+              onClick={() => {
+                setActiveTab('dashboard');
+                setIsSidebarOpen(false);
+              }}
             >
               Dashboard
             </button>
             <button
               type="button"
               className={`sidebar-link w-full text-left flex items-center gap-2 ${activeTab === 'login-setup' ? 'sidebar-link-active' : ''}`}
-              onClick={() => setActiveTab('login-setup')}
+              onClick={() => {
+                setActiveTab('login-setup');
+                setIsSidebarOpen(false);
+              }}
             >
               LinkedIn Session & Resume
             </button>
             <a
               href="/linkedin-login"
               className="sidebar-link w-full text-left flex items-center gap-2"
+              onClick={() => setIsSidebarOpen(false)}
             >
               Manual LinkedIn Login
             </a>
@@ -751,9 +800,14 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
       </aside>
 
       <div className="workflow-main">
-        <header className="workflow-topbar">
+        <header className="workflow-topbar animate-fade-down">
           <div className="flex items-center gap-3">
-            <button type="button" className="icon-surface">
+            <button 
+              type="button" 
+              className="icon-surface mobile-menu-btn"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open menu"
+            >
               <Menu className="h-5 w-5" />
             </button>
             <div className="search-shell">
@@ -780,12 +834,12 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
             <LinkedInLoginSetup />
           ) : (
             <>
-          <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <section className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between animate-fade-down">
             <div>
-              <p className="eyebrow">Automation Workflows</p>
-              <h2 className="text-4xl font-semibold tracking-tight text-slate-950">Fresh-run command center</h2>
+              <p className="eyebrow">Active Pipeline</p>
+              <h2 className="text-4xl font-semibold tracking-tight text-slate-950">Campaign Command Center</h2>
               <p className="mt-2 max-w-3xl text-base text-slate-600">
-                Start a brand-new LinkedIn-first run, clear stale conflicts automatically, track login/apply progress, then continue to recruiter enrichment and email review from one live dashboard.
+                Execute high-performance LinkedIn application runs, dynamically capture hiring manager profiles, and review personalized outreach campaigns from one unified operations hub.
               </p>
               <p className="mt-3 text-sm font-medium text-slate-500">
                 Current focus: {activeRunLabel}
@@ -906,7 +960,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
             />
           ) : null}
 
-          <section className="mb-6 grid gap-4 md:grid-cols-4">
+          <section className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4 animate-fade-down">
             <div className="metric-card">
               <span className="metric-label">Applied Rows</span>
               <strong>{activeRun?.counts.appliedRows ?? 0}</strong>
@@ -940,83 +994,106 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
 
           <section className="dashboard-grid">
             <div className="space-y-6">
-              <WorkflowStageCard
-                index={1}
-                stage={stageCards[0]}
-                accentClass="accent-indigo"
-                icon={<BriefcaseBusiness className="h-5 w-5" />}
-                primaryLabel={activeRun?.retryEligible ? (isStartingRun ? 'Retrying...' : 'Retry Login') : (isStartingRun ? 'Starting...' : 'Start Automation')}
-                onPrimary={activeRun?.retryEligible ? handleRetryPipeline : () => void handleStartPipeline()}
-                disabledPrimary={isStartingRun}
-                secondaryLabel="Reload"
-                onSecondary={() => void loadDashboard()}
-                downloadArtifact={activeRun?.artifacts.find((artifact) => artifact.key === 'appliedCsv') ?? null}
-                onDownload={activeRun ? () => handleArtifactDownload(activeRun.runId, 'appliedCsv') : undefined}
-              />
+              <div className="scroll-reveal-left">
+                <WorkflowStageCard
+                  index={1}
+                  stage={stageCards[0]}
+                  accentClass="accent-indigo"
+                  icon={<BriefcaseBusiness className="h-5 w-5" />}
+                  primaryLabel={activeRun?.retryEligible ? (isStartingRun ? 'Retrying...' : 'Retry Login') : (isStartingRun ? 'Starting...' : 'Start Automation')}
+                  onPrimary={activeRun?.retryEligible ? handleRetryPipeline : () => void handleStartPipeline()}
+                  disabledPrimary={isStartingRun}
+                  secondaryLabel="Reload"
+                  onSecondary={() => void loadDashboard()}
+                  downloadArtifact={activeRun?.artifacts.find((artifact) => artifact.key === 'appliedCsv') ?? null}
+                  onDownload={activeRun ? () => handleArtifactDownload(activeRun.runId, 'appliedCsv') : undefined}
+                />
+              </div>
 
-              <WorkflowStageCard
-                index={2}
-                stage={stageCards[1]}
-                accentClass="accent-sky"
-                icon={<Users className="h-5 w-5" />}
-                primaryLabel={activeRun?.status === 'linkedin_completed_rocketreach_on_hold' ? (isStartingRun ? 'Resuming...' : 'Continue RocketReach') : 'Open Upload'}
-                onPrimary={activeRun?.status === 'linkedin_completed_rocketreach_on_hold' ? handleContinueRocketReach : () => scrollToRef(enrichmentRef)}
-                disabledPrimary={!activeRun || isStartingRun || ['rocketreach_running', 'email_running', 'waiting_review', 'sending', 'completed', 'manual_review'].includes(activeRun.status)}
-                secondaryLabel="Download CSV"
-                onSecondary={activeRun ? () => handleArtifactDownload(activeRun.runId, 'recruitersCsv') : undefined}
-                disabledSecondary={!activeRun?.artifacts.find((artifact) => artifact.key === 'recruitersCsv' && artifact.available)}
-                downloadArtifact={null}
-              />
+              <div className="scroll-reveal-left">
+                <WorkflowStageCard
+                  index={2}
+                  stage={stageCards[1]}
+                  accentClass="accent-sky"
+                  icon={<Users className="h-5 w-5" />}
+                  primaryLabel={activeRun?.status === 'linkedin_completed_rocketreach_on_hold' ? (isStartingRun ? 'Resuming...' : 'Continue LinkedIn Automation') : 'Open Upload'}
+                  onPrimary={activeRun?.status === 'linkedin_completed_rocketreach_on_hold' ? handleContinueRocketReach : () => scrollToRef(enrichmentRef)}
+                  disabledPrimary={!activeRun || isStartingRun || ['rocketreach_running', 'email_running', 'waiting_review', 'sending', 'completed', 'manual_review'].includes(activeRun.status)}
+                  secondaryLabel="Download CSV"
+                  onSecondary={activeRun ? () => handleArtifactDownload(activeRun.runId, 'recruitersCsv') : undefined}
+                  disabledSecondary={!activeRun?.artifacts.find((artifact) => artifact.key === 'recruitersCsv' && artifact.available)}
+                  downloadArtifact={null}
+                />
+              </div>
 
-              <WorkflowStageCard
-                index={3}
-                stage={stageCards[2]}
-                accentClass="accent-violet"
-                icon={<Mail className="h-5 w-5" />}
-                primaryLabel={status === 'paused' || status === 'stopped' ? 'Resume' : 'Start'}
-                onPrimary={() => {
-                  scrollToRef(sendRef);
-                  handleEmailStart();
-                }}
-                disabledPrimary={Boolean(sendBlockedReason) || contacts.length === 0}
-                secondaryLabel="Edit Template"
-                onSecondary={() => scrollToRef(templateRef)}
-                downloadArtifact={activeRun?.artifacts.find((artifact) => artifact.key === 'sendReportCsv') ?? null}
-                onDownload={activeRun ? () => handleArtifactDownload(activeRun.runId, 'sendReportCsv') : undefined}
-              />
-
-              <div ref={enrichmentRef}>
-                <RecruiterEnricher 
-                  onEnriched={(payload) => void handleRecruiterEnriched(payload)} 
-                  bridgeUrl={localBridgeUrl}
+              <div className="scroll-reveal-left">
+                <WorkflowStageCard
+                  index={3}
+                  stage={stageCards[2]}
+                  accentClass="accent-violet"
+                  icon={<Mail className="h-5 w-5" />}
+                  primaryLabel={status === 'paused' || status === 'stopped' ? 'Resume' : 'Start'}
+                  onPrimary={() => {
+                    scrollToRef(sendRef);
+                    handleEmailStart();
+                  }}
+                  disabledPrimary={Boolean(sendBlockedReason) || contacts.length === 0}
+                  secondaryLabel="Edit Template"
+                  onSecondary={() => scrollToRef(templateRef)}
+                  downloadArtifact={activeRun?.artifacts.find((artifact) => artifact.key === 'sendReportCsv') ?? null}
+                  onDownload={activeRun ? () => handleArtifactDownload(activeRun.runId, 'sendReportCsv') : undefined}
                 />
               </div>
             </div>
 
             <div className="space-y-6">
-              <WorkflowProgressPanel run={activeRun} />
-
-              <div className="workflow-card">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="eyebrow">Sender Identity</p>
-                    <h3 className="text-2xl font-semibold text-slate-950">Campaign Settings</h3>
-                  </div>
-                </div>
-                <label className="mt-5 block text-sm font-medium text-slate-700">Sender Name</label>
-                <input
-                  type="text"
-                  value={senderName}
-                  onChange={(e) => setSenderName(e.target.value)}
-                  placeholder="e.g. Om Patel"
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
-                />
-                <p className="mt-3 text-xs text-slate-500">
-                  Used as <code className="rounded bg-slate-100 px-1 py-0.5">{'{{sendername}}'}</code> in your email template.
-                </p>
+              <div className="scroll-reveal">
+                <WorkflowProgressPanel run={activeRun} />
               </div>
 
-              <div ref={templateRef}>
+              <div className="scroll-reveal">
+                <div className="workflow-card">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="eyebrow">Sender Identity</p>
+                      <h3 className="text-2xl font-semibold text-slate-950">Campaign Settings</h3>
+                    </div>
+                  </div>
+                  <label className="mt-5 block text-sm font-medium text-slate-700">Sender Name</label>
+                  <input
+                    type="text"
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="e.g. Om Patel"
+                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus-glow"
+                  />
+                  <p className="mt-3 text-xs text-slate-500">
+                    Used as <code className="rounded bg-slate-100 px-1 py-0.5">{'{{sendername}}'}</code> in your email template.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="scroll-reveal-right">
+                <WorkflowPreviewPanel run={activeRun} selectedTab={selectedTab} onTabChange={setSelectedTab} />
+              </div>
+              <div className="scroll-reveal-right">
+                <SMTPSettings />
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-8 grid gap-6 md:grid-cols-2">
+            <div ref={enrichmentRef} className="scroll-reveal-left">
+              <RecruiterEnricher 
+                onEnriched={(payload) => void handleRecruiterEnriched(payload)} 
+                bridgeUrl={localBridgeUrl}
+              />
+            </div>
+
+            <div className="space-y-6">
+              <div ref={templateRef} className="scroll-reveal">
                 <TemplateEditor
                   templateBody={templateBody}
                   setTemplateBody={setTemplateBody}
@@ -1027,7 +1104,7 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
                 />
               </div>
 
-              <div ref={sendRef}>
+              <div ref={sendRef} className="scroll-reveal">
                 <SendDashboard
                   status={status}
                   total={contacts.length}
@@ -1045,18 +1122,13 @@ export default function DashboardHome({ initialDashboard }: DashboardHomeProps) 
                 />
               </div>
             </div>
-
-            <div className="space-y-6">
-              <WorkflowPreviewPanel run={activeRun} selectedTab={selectedTab} onTabChange={setSelectedTab} />
-              <SMTPSettings />
-            </div>
           </section>
 
-          <section className="mt-8">
+          <section className="mt-8 scroll-reveal">
             <LiveLogs runId={activeRun?.runId ?? null} bridgeUrl={localBridgeUrl} />
           </section>
 
-          <section className="mt-8">
+          <section className="mt-8 scroll-reveal">
             <WorkflowRunsTable runs={dashboard.recentRuns} onDownload={handleArtifactDownload} />
           </section>
             </>

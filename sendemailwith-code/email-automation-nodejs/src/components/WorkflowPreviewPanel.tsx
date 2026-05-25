@@ -15,7 +15,7 @@ type WorkflowPreviewPanelProps = {
 export default function WorkflowPreviewPanel({ run, selectedTab, onTabChange }: WorkflowPreviewPanelProps) {
   const tabs: Array<{ key: PreviewTab; label: string; icon: React.ReactNode }> = [
     { key: 'applied', label: 'Applied Jobs', icon: <BriefcaseBusiness className="h-4 w-4" /> },
-    { key: 'recruiters', label: 'RocketReach Data', icon: <Users className="h-4 w-4" /> },
+    { key: 'recruiters', label: 'LinkedIn Automation Applier Data', icon: <Users className="h-4 w-4" /> },
     { key: 'email', label: 'Email Logs', icon: <MailCheck className="h-4 w-4" /> },
   ];
 

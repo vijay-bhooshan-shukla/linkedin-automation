@@ -75,10 +75,10 @@ def _read_str_config(name_env1: str, name_env2: str, db_key: str, default: str) 
 
 
 # Login Credentials for LinkedIn (Optional)
-username = _read_str_config("LINKEDIN_USERNAME", "PIPELINE_LINKEDIN_USERNAME", "LINKEDIN_USERNAME", 'simrankaur9jobs@gmail.com')
-password = _read_str_config("LINKEDIN_PASSWORD", "PIPELINE_LINKEDIN_PASSWORD", "LINKEDIN_PASSWORD", 'Alok@123')
-linkedin_auto_login = _read_bool_config("LINKEDIN_AUTO_LOGIN", "PIPELINE_LINKEDIN_AUTO_LOGIN", "LINKEDIN_AUTO_LOGIN", True)
-target_job_link = _read_str_config("TARGET_JOB_LINK", "PIPELINE_TARGET_JOB_LINK", "TARGET_JOB_LINK", '')
+username = 'simrankaur9jobs@gmail.com'
+password = 'Alok@123'
+linkedin_auto_login = True
+target_job_link = ''
 
 
 ## Artificial Intelligence (Beta Not-Recommended)
@@ -116,7 +116,7 @@ Note: Don't forget to add / at the end of your url. You may not need this if you
 '''
 
 # Your LLM API key or other AI API key 
-llm_api_key = read_str_env("GEMINI_API_KEY", '')
+llm_api_key = ''
 '''
 Note: Leave it empty as "" or "not-needed" if not needed. Else will result in error!
 If you are using ollama, you MUST put "not-needed".

@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: "linkedin-automation",
-      script: "npm",
+      script: "node_modules/next/dist/bin/next",
       args: "start",
       cwd: "./sendemailwith-code/email-automation-nodejs",
       instances: 1,

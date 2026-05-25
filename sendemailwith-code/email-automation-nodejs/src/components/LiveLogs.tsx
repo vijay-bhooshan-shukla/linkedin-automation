@@ -45,7 +45,7 @@ export default function LiveLogs({ runId, bridgeUrl }: LiveLogsProps) {
   if (!runId) return null;
 
   return (
-    <div className={`workflow-card flex flex-col transition-all duration-300 ${isExpanded ? 'fixed inset-4 z-50 h-auto' : 'h-[400px]'}`}>
+    <div className={`workflow-card flex flex-col transition-all duration-300 ${isExpanded ? 'fixed inset-4 z-50 h-auto' : 'h-[760px]'}`}>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Terminal className="h-5 w-5 text-slate-600" />

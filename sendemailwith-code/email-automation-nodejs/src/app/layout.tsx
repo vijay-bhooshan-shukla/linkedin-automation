@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RocketFlow Dashboard",
-  description: "Workflow dashboard for LinkedIn apply, RocketReach enrichment, and email outreach.",
+  title: "LinkedIn Automation - Job Applier System",
+  description: "Premium SaaS dashboard for LinkedIn apply automation, recruiter contact enrichment, and targeted email outreach.",
 };
 
 export default function RootLayout({

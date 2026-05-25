@@ -19,12 +19,12 @@ version:    2024.11.28.16.00
 # >>>>>>>>>>> Easy Apply Questions & Inputs <<<<<<<<<<<
 
 # Your legal name
-first_name = 'Simran'
-middle_name = ''
-last_name = 'kaur'
+first_name = 'Vijay'
+middle_name = 'Bhooshan'
+last_name = 'Shukla'
 
 # Phone number (required), make sure it's valid.
-phone_number = '8477669880'
+phone_number = '8052868590'
 
 # What is your current city?
 current_city = 'Delhi'
@@ -43,7 +43,7 @@ country = 'India'
 ethnicity = 'Decline'
 
 # How do you identify yourself? If left empty as "", tool will not answer the question. However, note that some companies make compulsory to be answered
-gender = 'Female'
+gender = 'Male'
 
 # Are you physically disabled or have a history/record of having a disability? If left empty as "", tool will not answer the question. However, note that some companies make it compulsory to be answered
 disability_status = 'Decline'

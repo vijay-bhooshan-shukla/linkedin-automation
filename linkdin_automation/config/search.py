@@ -19,7 +19,7 @@ version:    26.01.20.5.08
 
 # These Sentences are Searched in LinkedIn
 # Enter your search terms inside '[ ]' with quotes ' "searching title" ' for each search followed by comma ', ' Eg: ["Software Engineer", "Software Developer", "Selenium Developer"]
-search_terms = ['Full Stack Developer', 'MERN Stack Developer', 'Frontend Developer', 'Backend Developer', 'React js Developer', 'Node js Developer', 'Automation Developer', 'Selenium Developer']
+search_terms = ['Full Stack Developer', 'MERN Stack Developer', 'Frontend Developer', 'Backend Developer', 'Business Developer', 'React js Developer', 'Node js Developer', 'Automation Developer', 'Selenium Develop']
 
 # Search location, this will be filled in "City, state, or zip code" search box. If left empty as "", tool will not fill it.
 search_location = 'Melbourne,Victoria,Australia'

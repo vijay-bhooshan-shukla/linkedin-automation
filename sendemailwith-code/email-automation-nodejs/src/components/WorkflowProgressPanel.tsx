@@ -35,7 +35,7 @@ export default function WorkflowProgressPanel({ run }: WorkflowProgressPanelProp
         : run.status === 'linkedin_running'
           ? 'Applying Jobs'
           : run.status === 'rocketreach_running'
-            ? 'Enriching Recruiters'
+            ? 'Running LinkedIn Job Applier'
             : (run.status === 'waiting_review' || run.status === 'manual_review') && run.counts.dedupedSendableRows > 0
               ? 'Ready To Send'
               : run.status.replaceAll('_', ' ');

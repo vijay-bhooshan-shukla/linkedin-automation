@@ -531,7 +531,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
     },
     {
       id: 'rocketreach',
-      label: 'RocketReach Data',
+      label: 'LinkedIn Automation Job Applier System',
       status:
         status === 'failed' && counts.appliedRows > 0 && counts.recruiterRows === 0 ? 'failed'
           : status === 'rocketreach_running' ? 'running'
@@ -539,7 +539,7 @@ function buildStageStates(manifest: PipelineManifest, counts: WorkflowCounts): W
               : counts.recruiterRows > 0 || ['email_running', 'waiting_review', 'sending', 'completed', 'manual_review'].includes(status) ? 'completed'
                 : counts.appliedRows > 0 || status === 'queued' ? 'queued'
                   : 'idle',
-      description: 'Fetch recruiter emails and save the enrichment output.',
+      description: 'Run the job applier and extract recruiter contact profiles.',
       detail: status === 'linkedin_completed_rocketreach_on_hold'
         ? (manifest.note || 'RocketReach on hold: API key missing.')
         : rocketreachDetail,

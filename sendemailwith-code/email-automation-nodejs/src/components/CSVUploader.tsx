@@ -113,21 +113,21 @@ export default function CSVUploader({ onDataLoaded }: CSVUploaderProps) {
   };
 
   return (
-    <div className={`border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center transition-all duration-300 ${
-      isSuccess ? 'border-green-400 bg-green-50' : 'border-gray-300 bg-gray-50'
-    } ${isUploading ? 'opacity-70 animate-pulse' : 'hover:bg-gray-100'}`}>
+    <div className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center transition-all duration-300 group ${
+      isSuccess ? 'border-green-400 bg-green-50/50' : 'border-slate-200 bg-slate-50/40 hover:bg-amber-50/20 hover:border-amber-400'
+    } ${isUploading ? 'opacity-70 animate-pulse' : ''}`}>
       
       {isSuccess ? (
         <div className="flex flex-col items-center animate-scale-up">
-          <div className="w-10 h-10 mb-3 bg-green-100 rounded-full flex items-center justify-center">
+          <div className="w-10 h-10 mb-3 bg-green-100 rounded-full flex items-center justify-center border border-green-200">
              <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
           </div>
           <p className="mb-2 text-sm font-semibold text-green-700">File Processed Successfully!</p>
         </div>
       ) : (
         <>
-          <UploadCloud className={`w-10 h-10 mb-3 ${isUploading ? 'text-blue-500 animate-bounce' : 'text-gray-400'}`} />
-          <p className="mb-2 text-sm text-gray-500">{isUploading ? 'Parsing CSV...' : 'Upload CSV containing recipients data'}</p>
+          <UploadCloud className={`w-10 h-10 mb-3 transition-colors ${isUploading ? 'text-amber-500 animate-bounce' : 'text-slate-400 group-hover:text-amber-500'}`} />
+          <p className="mb-2 text-sm text-gray-500 group-hover:text-gray-700 transition-colors">{isUploading ? 'Parsing CSV...' : 'Upload CSV containing recipients data'}</p>
         </>
       )}
 
@@ -136,7 +136,7 @@ export default function CSVUploader({ onDataLoaded }: CSVUploaderProps) {
         accept=".csv" 
         disabled={isUploading}
         onChange={handleFileUpload} 
-        className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer disabled:cursor-not-allowed" 
+        className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer disabled:cursor-not-allowed transition-all" 
       />
       {error && <p className="text-red-500 text-sm mt-3 animate-bounce">{error}</p>}
       
