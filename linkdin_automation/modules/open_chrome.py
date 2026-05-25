@@ -265,7 +265,6 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
         import tempfile
-        import os
         cache_dir = os.path.join(tempfile.gettempdir(), 'chrome-cache')
         options.add_argument(f'--disk-cache-dir={cache_dir}')
         options.add_argument('--window-size=1365,900')

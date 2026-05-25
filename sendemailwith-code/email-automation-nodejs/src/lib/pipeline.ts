@@ -1128,7 +1128,7 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
       env: {
         ...process.env,
         PYTHONUNBUFFERED: '1',
-        PYTHONPATH: IS_CONTAINER_RUNTIME ? '/app' : process.cwd(),
+        PYTHONPATH: IS_CONTAINER_RUNTIME ? '/app' : WORKSPACE_ROOT,
         PIPELINE_DATA_DIR: dataDir,
         PIPELINE_ROOT: dataDir,
         BROWSER_PROFILE_DIR: path.join(dataDir, runId, 'browser-profile'),
