@@ -264,8 +264,10 @@ def createChromeSession(isRetry: bool = False, force_stable: bool = False, force
         options.add_argument('--password-store=basic')
         options.add_argument('--use-mock-keychain')
         options.add_argument('--disable-blink-features=AutomationControlled')
-        options.add_argument('--js-flags=--max-old-space-size=64')
-        options.add_argument('--disk-cache-dir=/tmp/chrome-cache')
+        import tempfile
+        import os
+        cache_dir = os.path.join(tempfile.gettempdir(), 'chrome-cache')
+        options.add_argument(f'--disk-cache-dir={cache_dir}')
         options.add_argument('--window-size=1365,900')
         options.add_argument('--no-first-run')
         options.add_argument('--no-default-browser-check')
