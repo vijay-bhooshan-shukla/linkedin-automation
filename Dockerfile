@@ -1,7 +1,6 @@
 FROM node:20-bookworm
 
-RUN useradd -m -u 1000 user
-ENV HOME=/home/user
+ENV HOME=/home/node
 
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production \
@@ -76,9 +75,9 @@ WORKDIR /app
 RUN chmod +x /app/scripts/start-saas.sh /app/scripts/start-worker.sh \
     && mkdir -p /app/data/pipeline /app/browser-profile /app/data/debug /app/data/resumes/default /app/data/logs \
     && ln -sf /usr/bin/chromium /usr/bin/google-chrome \
-    && chown -R user:user /app
+    && chown -R node:node /app
 
-USER user
+USER node
 EXPOSE 7860
 
 CMD ["/app/scripts/start-saas.sh"]
