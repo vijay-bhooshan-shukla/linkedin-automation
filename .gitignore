@@ -14,9 +14,15 @@ build/
 .tmp-tests/
 .test-artifacts/
 logs/
+pipeline/logs/
+pipeline/pipeline.db
+temporal.db
+temporal.db-journal
+run-*/
+run-ui-*/
+**/*.pyc
+**/__pycache__/
 !sendemailwith-code/email-automation-nodejs/src/app/api/pipeline/logs/
 !sendemailwith-code/email-automation-nodejs/src/app/api/pipeline/logs/route.ts
 output.txt
 .git/
-# Ignore nested git directories if we want to commit everything to one repo
-# But git doesn't ignore .git folders this way, we have to delete them or move them.
