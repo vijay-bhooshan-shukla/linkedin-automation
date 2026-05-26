@@ -26,3 +26,14 @@ run-ui-*/
 !sendemailwith-code/email-automation-nodejs/src/app/api/pipeline/logs/route.ts
 output.txt
 .git/
+chrome-profile/
+browser-profile/
+all resumes/
+all excels/
+scratch/
+screenshots/
+*.png
+*.pdf
+*.jpg
+*.jpeg
+*.gif
