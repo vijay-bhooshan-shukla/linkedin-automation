@@ -564,6 +564,16 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         configured_easy_apply_limit = runtime_env.get("PIPELINE_MAX_EASY_APPLY", "").strip() or os.environ.get("PIPELINE_MAX_EASY_APPLY", "50").strip() or "50"
     pipeline_enable_popups = os.environ.get(LINKEDIN_POPUPS_ENV_VAR, "").strip()
 
+    # Check if headless mode is requested in either system environment or runtime config
+    requested_headless = False
+    for env_dict in (runtime_env, os.environ):
+        for var_name in ("HEADLESS", "PIPELINE_CHROME_HEADLESS", "PIPELINE_RUN_IN_BACKGROUND"):
+            if env_dict.get(var_name, "").strip().lower() in {"1", "true", "yes", "on"}:
+                requested_headless = True
+                break
+        if requested_headless:
+            break
+
     env = {
         **runtime_env,
         "PIPELINE_MODE": "1",
@@ -578,7 +588,7 @@ def run_linkedin_stage(record: dict, python_executable: str | None = None) -> di
         "PIPELINE_SCREENSHOTS_DIR": str(Path(record.get("log_dir") or ".").parent / "screenshots"),
         "PIPELINE_RUN_NON_STOP": "false",
         "PIPELINE_MAX_EASY_APPLY": configured_easy_apply_limit,
-        "PIPELINE_RUN_IN_BACKGROUND": "true" if os.name != 'nt' else "false",
+        "PIPELINE_RUN_IN_BACKGROUND": "true" if (requested_headless or os.name != 'nt') else "false",
     }
     if runtime_env.get("PIPELINE_LINKEDIN_AUTO_LOGIN") and not env.get("LINKEDIN_AUTO_LOGIN"):
         env["LINKEDIN_AUTO_LOGIN"] = runtime_env["PIPELINE_LINKEDIN_AUTO_LOGIN"]

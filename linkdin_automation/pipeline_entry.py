@@ -7,6 +7,7 @@ import traceback
 
 
 if __name__ == "__main__":
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     run_id = os.environ.get("PIPELINE_RUN_ID", "").strip() or "manual"
     output_dir = os.environ.get("PIPELINE_OUTPUT_DIR", "").strip() or os.getcwd()
     print(f"[pipeline_entry] run_id={run_id} output_dir={output_dir}")
