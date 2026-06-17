@@ -626,7 +626,7 @@ class PipelineStore:
     def get_next_queued_run(self) -> dict | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT * FROM runs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1"
+                "SELECT * FROM runs WHERE status = 'queued' AND (orchestration_backend IS NULL OR orchestration_backend != 'direct') ORDER BY created_at ASC LIMIT 1"
             ).fetchone()
             result = dict(row) if row else None
         return result
@@ -731,6 +731,8 @@ class PipelineStore:
     def recover_interrupted_runs(self) -> list[dict]:
         recovered: list[dict] = []
         for record in self.list_runs():
+            if record.get('orchestration_backend') == 'direct':
+                continue
             status = record['status']
             if status in {'linkedin_running', 'rocketreach_running', 'email_running'}:
                 recovered.append(

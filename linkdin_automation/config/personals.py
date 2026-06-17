@@ -19,7 +19,7 @@ version:    2024.11.28.16.00
 # >>>>>>>>>>> Easy Apply Questions & Inputs <<<<<<<<<<<
 
 # Your legal name
-first_name = 'Vijay'
+first_name = 'Akash'
 middle_name = 'Bhooshan'
 last_name = 'Shukla'
 

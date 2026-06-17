@@ -214,6 +214,8 @@ class PipelineStageManager:
 
         resumed: list[dict] = []
         for record in self.store.list_runs():
+            if record.get("orchestration_backend") == "direct":
+                continue
             if record["status"] != "blocked_runtime":
                 continue
             resumed.append(

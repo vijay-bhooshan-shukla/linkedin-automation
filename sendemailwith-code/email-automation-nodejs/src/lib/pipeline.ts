@@ -1132,9 +1132,9 @@ async function launchAutomationProcess(runId: string, args: string[]): Promise<v
         PIPELINE_DATA_DIR: dataDir,
         PIPELINE_ROOT: dataDir,
         BROWSER_PROFILE_DIR: path.join(dataDir, runId, 'browser-profile'),
-        HEADLESS: 'true',
-        PIPELINE_CHROME_HEADLESS: 'true',
-        PIPELINE_RUN_IN_BACKGROUND: 'true',
+        HEADLESS: process.env.HEADLESS === 'false' ? 'false' : 'true',
+        PIPELINE_CHROME_HEADLESS: process.env.PIPELINE_CHROME_HEADLESS === 'false' ? 'false' : 'true',
+        PIPELINE_RUN_IN_BACKGROUND: process.env.PIPELINE_RUN_IN_BACKGROUND === 'false' ? 'false' : 'true',
       },
     }
   );
